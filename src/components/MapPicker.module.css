@@ -24,9 +24,9 @@
   min-width: 0;
 }
 
-/* As tall as the search box. */
+/* Level with the middle of the 46px search box. */
 .search > button {
-  min-height: 46px;
+  margin-bottom: 5px;
 }
 
 .groups {

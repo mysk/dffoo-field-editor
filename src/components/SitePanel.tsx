@@ -323,7 +323,7 @@ export function SitePanel(props: {
       )}
 
             <div className={styles.actions}>
-        <Button variant="danger" size="sm" className="game-button" data-tone="danger" startIcon={<TrashIcon size={16} />} onClick={() => props.onChange(clearHex(file, at))}>
+        <Button variant="danger" className="game-button" data-tone="danger" startIcon={<TrashIcon size={16} />} onClick={() => props.onChange(clearHex(file, at))}>
           Delete
         </Button>
       </div>
