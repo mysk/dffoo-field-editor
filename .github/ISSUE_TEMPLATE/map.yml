@@ -1,0 +1,31 @@
+name: Send in a map
+description: A map you have built, finished or not.
+title: "Map: "
+body:
+  - type: input
+    id: chapter
+    attributes:
+      label: Chapter or event
+      description: The name and number on the map.
+      placeholder: "Ch. 4: Snowy Peaks of Crudelis #4"
+    validations:
+      required: true
+  - type: textarea
+    id: map
+    attributes:
+      label: Your map
+      description: Press Save in the editor, then paste the link here or drag in the JSON file.
+    validations:
+      required: true
+  - type: textarea
+    id: sources
+    attributes:
+      label: Where is it from?
+      description: Links to the videos, screenshots or guides you used.
+    validations:
+      required: true
+  - type: textarea
+    id: unsure
+    attributes:
+      label: Anything missing or unsure?
+      description: What you could not find, or are not certain about. Please don't guess.

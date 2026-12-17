@@ -1,6 +1,14 @@
 {
   "name": "field-editor",
   "private": true,
+  "description": "Rebuild the chapter maps of DISSIDIA FINAL FANTASY OPERA OMNIA in your browser",
+  "license": "MIT",
+  "author": "Mysk",
+  "homepage": "https://mysk.github.io/field-editor/",
+  "repository": "github:mysk/field-editor",
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "predev": "tsx scripts/export-schema.ts",
     "dev": "next dev",

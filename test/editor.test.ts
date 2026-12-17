@@ -63,14 +63,18 @@ describe('stage names', () => {
 });
 
 describe('example map', () => {
+  it('is named after its field number in four digits', () => {
+    expect([1, 230, 1887].map(fieldFileName)).toEqual(['field-0001.json', 'field-0230.json', 'field-1887.json']);
+  });
+
   it('finds no problems when the installed resources are loaded', () => {
-    const data = JSON.parse(readFileSync(join(root, 'examples', 'field-001.json'), 'utf8')) as { field: number };
+    const data = JSON.parse(readFileSync(join(root, 'examples', 'field-0001.json'), 'utf8')) as { field: number };
     const problems = checkFields([{ name: fieldFileName(data.field), data }], nameTables());
     expect(problems).toEqual([]);
   });
 
   it('reports a battle that is both a strong enemy and a side quest', () => {
-    const data = JSON.parse(readFileSync(join(root, 'examples', 'field-001.json'), 'utf8')) as { field: number; sites: { kind: string; hex: [number, number]; strong_enemy?: true; side_quest?: true }[] };
+    const data = JSON.parse(readFileSync(join(root, 'examples', 'field-0001.json'), 'utf8')) as { field: number; sites: { kind: string; hex: [number, number]; strong_enemy?: true; side_quest?: true }[] };
     const battle = data.sites.find((site) => site.kind === 'battle')!;
     battle.strong_enemy = true;
     battle.side_quest = true;
@@ -79,7 +83,7 @@ describe('example map', () => {
   });
 
   it('reports a site that is both the start and the goal', () => {
-    const data = JSON.parse(readFileSync(join(root, 'examples', 'field-001.json'), 'utf8')) as { field: number; sites: { kind: string; hex: [number, number]; revealed_by?: number | null; goal?: true }[] };
+    const data = JSON.parse(readFileSync(join(root, 'examples', 'field-0001.json'), 'utf8')) as { field: number; sites: { kind: string; hex: [number, number]; revealed_by?: number | null; goal?: true }[] };
     const start = data.sites.find((site) => site.revealed_by === null)!;
     start.goal = true;
     const problems = checkFields([{ name: fieldFileName(data.field), data }], nameTables());
@@ -87,7 +91,7 @@ describe('example map', () => {
   });
 
   it('reports a revealed hex that touches nothing already showing', () => {
-    const data = JSON.parse(readFileSync(join(root, 'examples', 'field-001.json'), 'utf8')) as { field: number; sites: { quest_id?: number; hex?: [number, number] }[] };
+    const data = JSON.parse(readFileSync(join(root, 'examples', 'field-0001.json'), 'utf8')) as { field: number; sites: { quest_id?: number; hex?: [number, number] }[] };
     data.sites.find((site) => site.quest_id === 305)!.hex = [2, 2];
     const problems = checkFields([{ name: fieldFileName(data.field), data }], nameTables());
     expect(problems.map((problem) => problem.message)).toContainEqual(expect.stringMatching(/reveals hexes that touch nothing already showing: \w+ at 2, 2$/));
@@ -95,7 +99,12 @@ describe('example map', () => {
 });
 
 describe('field links', () => {
-  const example = (): FieldFile => fieldFileSchema.parse(JSON.parse(readFileSync(join(root, 'examples', 'field-001.json'), 'utf8')));
+  it('opens the example map from the README', async () => {
+    const link = /^\[chapter-1\]: (\S+)$/m.exec(readFileSync(join(root, 'README.md'), 'utf8'))![1];
+    expect(await decodeField(linkToken(link)!)).toEqual(JSON.parse(readFileSync(join(root, 'examples', 'field-0001.json'), 'utf8')));
+  });
+
+  const example = (): FieldFile => fieldFileSchema.parse(JSON.parse(readFileSync(join(root, 'examples', 'field-0001.json'), 'utf8')));
 
   it('round-trips a field through a link token', async () => {
     const field = example();
@@ -284,7 +293,7 @@ describe('gates', () => {
 });
 
 describe('map effects and rewards', () => {
-  const example = (): FieldFile => fieldFileSchema.parse(JSON.parse(readFileSync(join(root, 'examples', 'field-001.json'), 'utf8')));
+  const example = (): FieldFile => fieldFileSchema.parse(JSON.parse(readFileSync(join(root, 'examples', 'field-0001.json'), 'utf8')));
 
   it('keeps the Torsions, the cutscene initial clear bonus and their key order through format and compile', () => {
     const field = example();
@@ -311,7 +320,7 @@ describe('map effects and rewards', () => {
   });
 
   it('rejects a Torsion on a path, treasure or gate', () => {
-    const data = JSON.parse(readFileSync(join(root, 'examples', 'field-001.json'), 'utf8')) as { sites: { kind: string; torsion?: boolean }[] };
+    const data = JSON.parse(readFileSync(join(root, 'examples', 'field-0001.json'), 'utf8')) as { sites: { kind: string; torsion?: boolean }[] };
     data.sites.find((site) => site.kind === 'path')!.torsion = true;
     expect(fieldFileSchema.safeParse(data).success).toBe(false);
   });
