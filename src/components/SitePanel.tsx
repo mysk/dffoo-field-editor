@@ -82,6 +82,8 @@ export function SitePanel(props: {
   onClose: () => void;
   /** Let the next clicked hex be where these stairs lead. */
   onLink: (questId: number) => void;
+  /** Let the next clicked empty hex be where this site goes. */
+  onMove: () => void;
   onShow: (hex: HexAt) => void;
 }) {
   const { file, at, resources } = props;
@@ -364,6 +366,7 @@ export function SitePanel(props: {
         </div>
       )}
       <div className={styles.actions}>
+        <Button variant="secondary" onClick={props.onMove}>Move</Button>
         <Button variant="danger" className="game-button" data-tone="danger" onClick={() => props.onChange(clearHex(file, at))}>
           Delete
         </Button>

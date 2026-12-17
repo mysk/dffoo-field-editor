@@ -13,6 +13,7 @@ Rebuild the chapter maps of DISSIDIA FINAL FANTASY OPERA OMNIA in your browser.
 
 - Opens any of the game's 375 chapters and events on its own painting and hex grid.
 - Places cutscenes, battles, treasure, paths, gates and stairs, with the game's own names and icons.
+- Moves anything placed on the wrong hex to an empty one.
 - Sets a battle's enemies, missions and rewards for Normal and Hard.
 - Lists what is missing or does not join up.
 - Saves a map, finished or not, as a link or a JSON file.
