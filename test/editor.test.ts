@@ -95,6 +95,11 @@ describe('example map', () => {
 });
 
 describe('field links', () => {
+  it('opens the example map from the README', async () => {
+    const link = /^\[chapter-1\]: (\S+)$/m.exec(readFileSync(join(root, 'README.md'), 'utf8'))![1];
+    expect(await decodeField(linkToken(link)!)).toEqual(JSON.parse(readFileSync(join(root, 'examples', 'field-001.json'), 'utf8')));
+  });
+
   const example = (): FieldFile => fieldFileSchema.parse(JSON.parse(readFileSync(join(root, 'examples', 'field-001.json'), 'utf8')));
 
   it('round-trips a field through a link token', async () => {
