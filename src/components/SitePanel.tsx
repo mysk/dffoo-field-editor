@@ -1,12 +1,12 @@
 import { useMemo, type ReactNode } from 'react';
 import { Combobox as BaseCombobox } from '@base-ui/react/combobox';
-import { Button, CheckIcon, Checkbox, CloseIcon, Combobox, GAME_HEX_FRAME, GameIcon, gameIconSrc, IconButton, PlusIcon, Select, Tab, TabList, TabPanel, Tabs, TextField, TrashIcon } from '@dff-oo/omnia-ui';
+import { Button, CheckIcon, Checkbox, CloseIcon, Combobox, GAME_HEX_FRAME, GameIcon, gameIconSrc, IconButton, Select, Tab, TabList, TabPanel, Tabs, TextField } from '@dff-oo/omnia-ui';
 import { MISSION_TYPES } from '../lib/field/compile';
 import { DIFFICULTIES, battleFor, hardKeys, withHard, type Difficulty } from '../lib/field/difficulty';
 import type { MissionFile, RewardFile, FieldFile, FieldSiteFile } from '../lib/field/schema';
 import type { Resources } from '../lib/resources';
 import { KINDS, adjacentPaths, changeKind, clearHex, defaultReveal, extendPath, gateRequirement, newSite, questHexes, sameHex, siteAt, siteLabel, type HexAt, type Kind } from '../lib/edit';
-import { difficultySrc, kindIcon, mapIcon, siteIcon, stairsIcon, torsionSrc } from '../lib/game-icons';
+import { difficultySrc, kindIcon, mapIcon, siteIcon, torsionSrc } from '../lib/game-icons';
 import { HEX_HALF_EDGE, HEX_HALF_HEIGHT, HEX_HALF_WIDTH } from '../lib/field/hex';
 import { mapName } from '../lib/field-map';
 import { namedOptions, stageOptions, type Option } from '../lib/options';
@@ -268,9 +268,8 @@ export function SitePanel(props: {
             <Button
               key={direction}
               size="sm"
-              variant={site.direction === direction ? 'primary' : 'ghost'}
+              variant={site.direction === direction ? 'primary' : 'secondary'}
               aria-pressed={site.direction === direction}
-              startIcon={<GameIcon name={stairsIcon(direction)} size={20} />}
               onClick={() => put({ ...site, direction })}
             >
               {direction === 'up' ? 'Up' : 'Down'}
@@ -289,7 +288,7 @@ export function SitePanel(props: {
               {sameHex(site.to, at) ? 'Pick a hex' : 'Change'}
             </Button>
             {!sameHex(site.to, at) && (
-              <Button size="sm" variant="ghost" onClick={() => props.onShow(site.to)}>
+              <Button size="sm" variant="secondary" onClick={() => props.onShow(site.to)}>
                 Go there
               </Button>
             )}
@@ -323,7 +322,7 @@ export function SitePanel(props: {
       )}
 
             <div className={styles.actions}>
-        <Button variant="danger" className="game-button" data-tone="danger" startIcon={<TrashIcon size={16} />} onClick={() => props.onChange(clearHex(file, at))}>
+        <Button variant="danger" className="game-button" data-tone="danger" onClick={() => props.onChange(clearHex(file, at))}>
           Delete
         </Button>
       </div>
@@ -532,7 +531,7 @@ function BattleFields(props: {
           {own.length > 0 ? (
             <div className={styles.hardNote}>
               <p className={styles.meta}>Hard has its own {own.map((key) => CONTENT_LABELS[key]).join(', ')}. The rest follows Normal.</p>
-              <Button size="sm" variant="ghost" onClick={() => props.onChange(battleFor(site, 'normal'))}>
+              <Button size="sm" variant="secondary" onClick={() => props.onChange(battleFor(site, 'normal'))}>
                 Reset to Normal
               </Button>
             </div>
@@ -595,9 +594,8 @@ function BattleContent(props: { site: Battle; resources: Resources; options: Pan
             {site.waves.length > 1 && (
               <Button
                 size="sm"
-                variant="ghost"
+                variant="secondary"
                 className={styles.waveRemove}
-                startIcon={<TrashIcon size={16} />}
                 onClick={() => setWaves(site.waves.filter((_, i) => i !== waveIndex))}
               >
                 Remove wave<span className="omnia-sr-only"> {waveIndex + 1}</span>
@@ -641,16 +639,14 @@ function BattleContent(props: { site: Battle; resources: Resources; options: Pan
             })}
             <Button
               size="sm"
-              variant="ghost"
               className={styles.add}
-              startIcon={<PlusIcon size={16} />}
               onClick={() => setWaves(site.waves.map((row, i) => (i === waveIndex ? [...row, { ...row[row.length - 1] }] : row)))}
             >
               Add enemy<span className="omnia-sr-only"> to wave {waveIndex + 1}</span>
             </Button>
           </Group>
         ))}
-        <Button size="sm" className={styles.add} startIcon={<PlusIcon size={16} />} onClick={() => setWaves([...site.waves, [{ enemy: 1, level: 1 }]])}>
+        <Button size="sm" className={styles.add} onClick={() => setWaves([...site.waves, [{ enemy: 1, level: 1 }]])}>
           Add wave
         </Button>
       </Group>
@@ -814,9 +810,8 @@ function RewardList(props: {
           {props.rewards.length > props.minimum && (
             <Button
               size="sm"
-              variant="ghost"
+              variant="secondary"
               className={styles.waveRemove}
-              startIcon={<TrashIcon size={16} />}
               onClick={() => props.onChange(props.rewards.filter((_, i) => i !== index))}
             >
               Remove reward<span className="omnia-sr-only"> {index + 1}</span>
@@ -830,7 +825,7 @@ function RewardList(props: {
           />
         </Group>
       ))}
-      <Button size="sm" variant="ghost" className={styles.add} startIcon={<PlusIcon size={16} />} onClick={() => props.onChange([...props.rewards, { gil: 1000 }])}>
+      <Button size="sm" className={styles.add} onClick={() => props.onChange([...props.rewards, { gil: 1000 }])}>
         Add reward
       </Button>
     </Group>

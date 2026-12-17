@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Button, Callout, CopyField, Dialog, DialogClose, DownloadIcon, GameIcon } from '@dff-oo/omnia-ui';
+import { Button, Callout, CopyField, Dialog, DialogClose, GameIcon } from '@dff-oo/omnia-ui';
 import type { FieldFile } from '../lib/field/schema';
 import { downloadField, fieldFileName } from '../lib/edit';
 import { mapIcon } from '../lib/game-icons';
@@ -53,7 +53,6 @@ export function SaveField(props: {
           <Button
             variant="primary"
             className="game-button"
-            startIcon={<DownloadIcon size={16} />}
             disabled={!props.file}
             onClick={() => {
               if (props.file) downloadField(fieldFileName(props.file.field), props.file);

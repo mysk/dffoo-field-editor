@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Button, Callout, Dialog, DialogClose, GameIcon, TextArea, UploadIcon } from '@dff-oo/omnia-ui';
+import { Button, Callout, Dialog, DialogClose, GameIcon, TextArea } from '@dff-oo/omnia-ui';
 import { mapIcon } from '../lib/game-icons';
 import { readDraft } from '../lib/field/draft';
 import type { FieldFile } from '../lib/field/schema';
@@ -82,7 +82,7 @@ export function LoadField(props: {
       description="Paste a share link, or choose a JSON file."
       actions={
         <>
-          <Button className={`${styles.footerStart} game-button`} startIcon={<UploadIcon size={16} />} onClick={() => fileInput.current?.click()}>
+          <Button className={`${styles.footerStart} game-button`} onClick={() => fileInput.current?.click()}>
             Choose JSON file…
           </Button>
           <DialogClose render={<Button className="game-button" />}>Cancel</DialogClose>
