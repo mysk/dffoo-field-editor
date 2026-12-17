@@ -208,6 +208,7 @@ export function compileFieldFile(authored: FieldFile, difficulty: Difficulty = '
       sites.push(row);
       continue;
     }
+    const ally = allyOf(site);
     const row: FieldSite = {
       questId: site.quest_id,
       name: site.kind === 'battle' ? site.name : '',
@@ -217,12 +218,11 @@ export function compileFieldFile(authored: FieldFile, difficulty: Difficulty = '
       hexY: site.hex[1],
       hexZ: site.level ?? 0,
       revealedBy: site.revealed_by,
-      charaIcon: site.kind === 'cutscene' ? site.chara_icon ?? -1 : -1,
+      charaIcon: ally ?? -1,
       symbolLabel: site.torsion ? 1 : -1,
     };
     if (site.kind === 'battle') row.battle = battleFromSite(site, offset);
     if (site.kind === 'cutscene' && site.clear_bonus) row.clearBonus = site.clear_bonus.map((entry) => rewardFromFile(entry));
-    const ally = allyOf(site);
     if (ally !== undefined) {
       row.joins = ally;
       joins.set(site.quest_id, ally);

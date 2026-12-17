@@ -297,7 +297,8 @@ describe('allies', () => {
     field: 7,
     sites: [
       { ...cutscene(1, [1, 1], null), chara_icon: 1, joins: true, clear_bonus: [{ gems: 50 }, { item_type: 7, item_id: 42, num: 2 }] },
-      { ...cutscene(2, [1, 2], 1, true), chara_icon: 9, joins: true },
+      { ...cutscene(2, [1, 2], 1), chara_icon: 9 },
+      { ...cutscene(3, [1, 3], 2, true), chara_icon: 9, joins: true },
     ],
   };
 
@@ -306,9 +307,10 @@ describe('allies', () => {
     if (!('file' in read)) throw new Error(read.errors.join());
     expect(read.file.sites.map((site) => site.kind === 'cutscene' && site.clear_bonus)).toEqual([
       [{ gems: 50 }, { item_type: 7, item_id: 42, num: 2 }, { ally: 1 }],
+      undefined,
       [{ ally: 9 }],
     ]);
-    expect(JSON.stringify(read.file)).not.toContain('joins');
+    expect(JSON.stringify(read.file)).not.toMatch(/joins|chara_icon/);
     expect(checkFields([{ name: 'old.json', data: old }], nameTables())).toEqual([]);
   });
 
@@ -321,10 +323,11 @@ describe('allies', () => {
       { item_type: 7, item_id: 42, item_num: 2 },
     ]);
     expect(compiled.joins.get(1)).toBe(1);
+    expect(compiled.sites[0].charaIcon).toBe(1);
   });
 
   it('only lets a cutscene give an ally', () => {
-    const chest = { kind: 'treasure', quest_id: 3, hex: [1, 3], revealed_by: 1, treasure: [{ ally: 1 }] };
+    const chest = { kind: 'treasure', quest_id: 4, hex: [1, 4], revealed_by: 1, treasure: [{ ally: 1 }] };
     expect(readDraft({ field: 7, sites: [...old.sites, chest] }, '(file)')).toHaveProperty('errors');
   });
 });

@@ -344,7 +344,6 @@ export function SitePanel(props: {
               rewards={site.clear_bonus ?? []}
               items={options.items}
               characters={options.characters}
-              ally={site.chara_icon}
               minimum={0}
               onChange={(clear_bonus) => put({ ...site, clear_bonus: clear_bonus.length ? clear_bonus : undefined })}
             />
@@ -441,15 +440,6 @@ function PlacedFields(props: { site: Placed; options: PanelOptions; onChange: (s
   const optional = (key: string | null) => (key === null ? undefined : Number(key));
   return (
     <>
-      {site.kind === 'cutscene' && (
-        <Combobox
-          label="Character icon"
-          options={options.characters}
-          value={site.chara_icon === undefined ? null : String(site.chara_icon)}
-          clearable
-          onValueChange={(key) => props.onChange({ ...site, chara_icon: optional(key) })}
-        />
-      )}
       {site.kind === 'battle' && (
         <Combobox
           label="Stage"
@@ -776,8 +766,6 @@ function RewardEditor(props: {
   optional?: boolean;
   items: Option[];
   characters?: Option[];
-  /** The character to start from when Ally is picked. */
-  ally?: number;
   context: string;
   onChange: (reward: CutsceneRewardFile | null) => void;
 }) {
@@ -802,7 +790,7 @@ function RewardEditor(props: {
           if (next === 'none') props.onChange(null);
           else if (next === 'gems') props.onChange({ gems: amount });
           else if (next === 'gil') props.onChange({ gil: amount });
-          else if (next === 'ally') props.onChange({ ally: props.ally ?? Number(props.characters?.[0]?.value ?? 1) });
+          else if (next === 'ally') props.onChange({ ally: Number(props.characters?.[0]?.value ?? 1) });
           else if (next === 'item') {
             const [type, id] = (props.items[0]?.value ?? '11:2').split(':').map(Number);
             props.onChange({ item_type: type, item_id: id, num: amount });
@@ -848,7 +836,6 @@ function RewardList(props: {
   rewards: CutsceneRewardFile[];
   items: Option[];
   characters?: Option[];
-  ally?: number;
   minimum: number;
   onChange: (rewards: CutsceneRewardFile[]) => void;
 }) {
@@ -861,7 +848,6 @@ function RewardList(props: {
             reward={reward}
             items={props.items}
             characters={props.characters}
-            ally={props.ally}
             context={`${props.label.toLowerCase()} ${index + 1}`}
             onChange={(next) => next && props.onChange(props.rewards.map((row, i) => (i === index ? next : row)))}
           />

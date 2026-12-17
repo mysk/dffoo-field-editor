@@ -25,7 +25,7 @@ import { EMPTY_RESOURCES, loadResources, type Resources } from '../lib/resources
 import { checkFields, type NameTables } from '../lib/field/check';
 import type { Difficulty } from '../lib/field/difficulty';
 import { HEX_EVEN_COLUMN_SHIFT, HEX_HALF_HEIGHT, HEX_HALF_WIDTH, HEX_STEP_X, HEX_STEP_Y, fieldImageRect, hexOutline, hexPixel } from '../lib/field/hex';
-import type { FieldFile, FieldSiteFile } from '../lib/field/schema';
+import { allyOf, type FieldFile, type FieldSiteFile } from '../lib/field/schema';
 import { imageSrc } from '../lib/images';
 import { SITE_NAME, tabTitle } from '../lib/site';
 import { gateRequirement, questHexes, siteAt, siteLabel, fieldFileName, levelOf, sameHex, type HexAt } from '../lib/edit';
@@ -820,9 +820,8 @@ export function Editor() {
                 const icon = siteIcon(site);
                 if (!icon || site.kind === 'path') return null;
                 const { cx, cy } = hexPixel(site.hex[0], site.hex[1]);
-                const shown = site.kind === 'cutscene' && site.chara_icon
-                  ? characters.get(site.chara_icon)
-                  : undefined;
+                const ally = allyOf(site);
+                const shown = ally === undefined ? undefined : characters.get(ally);
                 if (shown?.image_id === undefined) {
                   return (
                     <image

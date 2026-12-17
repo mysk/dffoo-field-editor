@@ -109,7 +109,6 @@
       "hex": [8,11],
       "revealed_by": 354,
       "before_talk": 2,
-      "chara_icon": 14,
       "clear_bonus": [{"gems":50},{"ally":14}],
       "torsion": true,
       "notes": "Sazh joins."
@@ -156,7 +155,6 @@
       "hex": [12,9],
       "revealed_by": 356,
       "before_talk": 7,
-      "chara_icon": 9,
       "clear_bonus": [{"gems":50},{"ally":9}],
       "notes": "Clearing this opens four sites at once. The client then shows the Sites tutorial (58)."
     },
@@ -198,7 +196,6 @@
       "hex": [13,13],
       "revealed_by": 357,
       "before_talk": 15,
-      "chara_icon": 1,
       "clear_bonus": [{"gems":50},{"ally":1},{"item_type":7,"item_id":42,"num":2}],
       "notes": "306 must still be uncleared when 1-9 clears, or the client skips the summon binding tutorial (78)."
     },
@@ -279,7 +276,6 @@
       "hex": [7,7],
       "revealed_by": 360,
       "before_talk": 17,
-      "chara_icon": 8,
       "clear_bonus": [{"gems":50},{"ally":8}]
     },
     {"kind":"path","hexes":[[13,6]],"first_quest_id":211,"revealed_by":364},
@@ -312,7 +308,6 @@
       "hex": [8,3],
       "revealed_by": 361,
       "before_talk": 20,
-      "chara_icon": 11,
       "clear_bonus": [{"gems":50},{"ally":11}]
     },
     {

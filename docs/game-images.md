@@ -9,7 +9,7 @@ The images in [public/images](../public/images) come from the game. Do not edit 
 | `icons-colour/` | The sidebar's pictures. The game has no coloured icons for events, so these are its blue ones coloured from its art |
 | `title/` | The world map and logo on the start page. DISSIDIA is from the client, and the two lines under it are from the official art |
 | `ui/` | The window frame and the blue and red buttons |
-| `characters/` | The heads on cutscenes that have a character icon, by `image_id` in [src/data/characters.json](../src/data/characters.json) |
+| `characters/` | The heads on cutscenes that give an ally, by `image_id` in [src/data/characters.json](../src/data/characters.json) |
 
 ## The map list
 

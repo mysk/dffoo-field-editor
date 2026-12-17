@@ -75,7 +75,6 @@ export const cutsceneSchema = z
   .object({
     kind: z.literal('cutscene'),
     ...placed,
-    chara_icon: z.number().int().positive().optional(),
     /** What first watching it gives, in the order the game shows it: the original's Initial Clear Bonus and Ally. */
     clear_bonus: z.array(cutsceneRewardSchema).optional(),
   })
@@ -216,7 +215,7 @@ export type RewardFile = z.infer<typeof rewardSchema>;
 export type CutsceneRewardFile = z.infer<typeof cutsceneRewardSchema>;
 export type MissionFile = z.infer<typeof missionSchema>;
 
-/** The character a cutscene makes an ally, if it does. */
+/** The character a cutscene makes an ally, if it does. The map shows their head on its hex. */
 export function allyOf(site: FieldSiteFile): number | undefined {
   if (site.kind !== 'cutscene') return undefined;
   for (const reward of site.clear_bonus ?? []) if ('ally' in reward) return reward.ally;

@@ -266,7 +266,6 @@ function referenceProblems(file: string, field: FieldFile, names: NameTables): F
   };
   for (const site of field.sites) {
     if (site.kind === 'path' || site.kind === 'gate' || site.kind === 'stairs') continue;
-    if (site.kind === 'cutscene' && site.chara_icon) expect('character', site.chara_icon, names.characters);
     if (site.kind !== 'treasure' && site.grants_summon) expect('summon', site.grants_summon, names.summons);
     if (site.kind === 'cutscene' && site.before_talk) expect('talk', site.before_talk, names.talks);
     if (site.kind === 'cutscene') {
