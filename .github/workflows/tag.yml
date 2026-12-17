@@ -1,0 +1,32 @@
+name: Tag
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: tag
+
+jobs:
+  tag:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      # Each commit since the last tag gets the next patch number. To start a new series, push a tag such as 0.1.0 by hand.
+      - name: Tag new commits
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          last=$(git tag --merged HEAD --sort=-v:refname | grep -Em1 '^[0-9]+\.[0-9]+\.[0-9]+$')
+          series=${last%.*}
+          patch=${last##*.}
+          for commit in $(git rev-list --reverse --first-parent "$last..HEAD"); do
+            patch=$((patch + 1))
+            git tag -a "$series.$patch" -m "$(git log -1 --format=%s "$commit")" "$commit"
+            git push origin "refs/tags/$series.$patch"
+          done
