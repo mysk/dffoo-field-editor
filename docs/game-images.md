@@ -13,7 +13,7 @@ The images in [public/images](../public/images) come from the game. Do not edit 
 
 ## The map list
 
-[src/lib/field-maps.json](../src/lib/field-maps.json) lists every painting: 375 fields, 439 maps and 282 distinct pictures.
+[src/lib/field-maps.json](../src/lib/field-maps.json) lists every painting: 375 fields and 439 maps, which share 276 pictures.
 
 - A field has its id, name, `group`, `act` (story only) and `maps`, one for each level.
 - `width` and `height` are the size the game draws a map, in stage pixels. The pictures are square, so they have to be stretched to that size. The thumbnails already have the right proportions.
