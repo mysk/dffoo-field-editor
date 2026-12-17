@@ -3,7 +3,7 @@ import { Combobox as BaseCombobox } from '@base-ui/react/combobox';
 import { Button, CheckIcon, Checkbox, CloseIcon, Combobox, GameIcon, gameIconSrc, IconButton, type Option, Select, Tab, TabList, TabPanel, Tabs, TextField } from '../ui';
 import { MISSION_TYPES, missionReward } from '../lib/field/compile';
 import { DIFFICULTIES, battleFor, hardKeys, withHard, type Difficulty } from '../lib/field/difficulty';
-import type { CutsceneRewardFile, MissionFile, RewardFile, FieldFile, FieldSiteFile } from '../lib/field/schema';
+import { rewardKind, type CutsceneRewardFile, type MissionFile, type RewardFile, type FieldFile, type FieldSiteFile } from '../lib/field/schema';
 import type { Resources } from '../lib/resources';
 import { KINDS, adjacentPaths, changeKind, clearHex, defaultReveal, extendPath, gateRequirement, newSite, questHexes, sameHex, siteAt, siteLabel, type HexAt, type Kind } from '../lib/edit';
 import { fieldClearMarker } from '../lib/field/check';
@@ -764,13 +764,15 @@ function RewardEditor(props: {
   reward: CutsceneRewardFile | null;
   /** Offer None. A list has its own way to remove a reward. */
   optional?: boolean;
+  /** Kinds the rest of the list already has, and so not offered. */
+  taken?: string[];
   items: Option[];
   characters?: Option[];
   context: string;
   onChange: (reward: CutsceneRewardFile | null) => void;
 }) {
   const { reward } = props;
-  const kind = !reward ? 'none' : 'gems' in reward ? 'gems' : 'gil' in reward ? 'gil' : 'ally' in reward ? 'ally' : 'item';
+  const kind = reward ? rewardKind(reward) : 'none';
   const amount = !reward ? 1 : 'gems' in reward ? reward.gems : 'gil' in reward ? reward.gil : 'ally' in reward ? 1 : reward.num;
   const setAmount = (value: number) => {
     const n = Math.max(1, value);
@@ -783,7 +785,8 @@ function RewardEditor(props: {
     <div className={styles.reward}>
       <Select
         label={<Label text="Reward" context={props.context} />}
-        options={[...(props.optional ? [NO_REWARD] : []), ...REWARD_KINDS, ...(props.characters ? [ALLY_KIND] : [])]}
+        options={[...(props.optional ? [NO_REWARD] : []), ...REWARD_KINDS, ...(props.characters ? [ALLY_KIND] : [])]
+          .filter((option) => !props.taken?.includes(option.value))}
         value={kind}
         onValueChange={(next) => {
           if (next === kind) return;
@@ -792,8 +795,7 @@ function RewardEditor(props: {
           else if (next === 'gil') props.onChange({ gil: amount });
           else if (next === 'ally') props.onChange({ ally: Number(props.characters?.[0]?.value ?? 1) });
           else if (next === 'item') {
-            const [type, id] = (props.items[0]?.value ?? '11:2').split(':').map(Number);
-            props.onChange({ item_type: type, item_id: id, num: amount });
+            props.onChange(firstItem(props.items, amount));
           }
         }}
       />
@@ -831,6 +833,12 @@ function RewardEditor(props: {
   );
 }
 
+const firstItem = (items: Option[], num: number): RewardFile => {
+  const [type, id] = (items[0]?.value ?? '11:2').split(':').map(Number);
+  return { item_type: type, item_id: id, num };
+};
+
+/** Rewards in the order the game gives them. Only items can appear more than once. */
 function RewardList(props: {
   label: string;
   rewards: CutsceneRewardFile[];
@@ -839,6 +847,7 @@ function RewardList(props: {
   minimum: number;
   onChange: (rewards: CutsceneRewardFile[]) => void;
 }) {
+  const kinds = props.rewards.map(rewardKind);
   return (
     <Group legend={props.label} className={styles.card}>
       {props.rewards.map((reward, index) => (
@@ -848,6 +857,7 @@ function RewardList(props: {
             reward={reward}
             items={props.items}
             characters={props.characters}
+            taken={kinds.filter((kind, i) => i !== index && kind !== 'item')}
             context={`${props.label.toLowerCase()} ${index + 1}`}
             onChange={(next) => next && props.onChange(props.rewards.map((row, i) => (i === index ? next : row)))}
           />
@@ -860,7 +870,7 @@ function RewardList(props: {
           )}
         </div>
       ))}
-      <Button size="sm" className={styles.add} onClick={() => props.onChange([...props.rewards, { gems: 50 }])}>
+      <Button size="sm" className={styles.add} onClick={() => props.onChange([...props.rewards, kinds.includes('gems') ? firstItem(props.items, 1) : { gems: 50 }])}>
         Add reward
       </Button>
     </Group>

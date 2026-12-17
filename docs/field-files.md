@@ -42,7 +42,7 @@ These are shared:
 
 ## Rewards and missions
 
-A reward is `{"gems": 20}`, `{"gil": 1000}`, or an item as `{"item_type": 11, "item_id": 2, "num": 1}`. A cutscene can also give an ally, `{"ally": 1}`, by character id, and the map shows that character's head on the hex. The game shows a cutscene's rewards in the order they are listed.
+A reward is `{"gems": 20}`, `{"gil": 1000}`, or an item as `{"item_type": 11, "item_id": 2, "num": 1}`. A list can have several items, but gems, gil and an ally only once each. A cutscene can also give an ally, `{"ally": 1}`, by character id, and the map shows that character's head on the hex. The game shows a cutscene's rewards in the order they are listed.
 
 Older files have `chara_icon` and `joins` on a cutscene in place of an ally. The editor still opens them and turns the two into one, after the other rewards.
 

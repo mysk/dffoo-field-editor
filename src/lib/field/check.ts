@@ -3,7 +3,7 @@ import { leaksPastGate, visibleWhenGateOpens } from './gates';
 import { compileFieldFile, type CompiledFile } from './compile';
 import { readDraft } from './draft';
 import { fieldFor } from './difficulty';
-import { fieldFileSchema, type MissionFile, type RewardFile, type FieldFile } from './schema';
+import { rewardKind, type CutsceneRewardFile, fieldFileSchema, type MissionFile, type RewardFile, type FieldFile } from './schema';
 import { upgradeField } from './upgrade';
 
 export interface NameTables {
@@ -54,6 +54,14 @@ function rewardIds(reward: RewardFile): { type: number; id: number } {
   if ('gems' in reward) return { type: 99, id: 2 };
   if ('gil' in reward) return { type: 99, id: 1 };
   return { type: reward.item_type, id: reward.item_id };
+}
+
+/** The kinds a list gives more than once, other than items. The game never gives gems, gil or an ally twice. */
+function repeatedRewards(rewards: readonly CutsceneRewardFile[] = []): string[] {
+  const kinds = rewards.map(rewardKind);
+  return (['gems', 'gil', 'ally'] as const)
+    .filter((kind) => kinds.indexOf(kind) !== kinds.lastIndexOf(kind))
+    .map((kind) => (kind === 'ally' ? 'an ally' : kind));
 }
 
 function missionRewards(mission: MissionFile): RewardFile[] {
@@ -107,9 +115,16 @@ export function checkFields(
       }
     }
     for (const site of data.sites) {
-      if (site.kind !== 'cutscene' && site.kind !== 'battle') continue;
+      if (site.kind !== 'cutscene' && site.kind !== 'battle' && site.kind !== 'treasure') continue;
       const hex: [number, number, number] = [...site.hex, site.level ?? 0];
       const name = placeName(site.kind, hex);
+      for (const kind of repeatedRewards(site.kind === 'treasure' ? site.treasure : site.clear_bonus)) {
+        problems.push({ file: file.name, hex, message: `${name} gives ${kind} twice; only items can repeat` });
+      }
+      if (site.kind === 'treasure') continue;
+      for (const kind of repeatedRewards(site.kind === 'battle' ? site.hard?.clear_bonus : undefined)) {
+        problems.push({ file: file.name, hex, message: `Hard: ${name} gives ${kind} twice; only items can repeat` });
+      }
       if (site.kind === 'cutscene' && !site.before_talk) {
         problems.push({ file: file.name, hex, message: `${name}: choose which cutscene plays` });
       }

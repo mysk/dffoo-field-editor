@@ -326,6 +326,15 @@ describe('allies', () => {
     expect(compiled.sites[0].charaIcon).toBe(1);
   });
 
+  it('reports gems, gil or an ally given twice, but not items', () => {
+    const book = { item_type: 7, item_id: 42, num: 1 };
+    const data = { field: 7, sites: [{ ...cutscene(1, [1, 1], null), clear_bonus: [{ gems: 50 }, { ally: 1 }, book, book, { gems: 5 }, { ally: 9 }] }, cutscene(2, [1, 2], 1, true)] };
+    expect(checkFields([{ name: 'twice.json', data }], nameTables()).map((problem) => problem.message)).toEqual([
+      expect.stringMatching(/gives gems twice/),
+      expect.stringMatching(/gives an ally twice/),
+    ]);
+  });
+
   it('only lets a cutscene give an ally', () => {
     const chest = { kind: 'treasure', quest_id: 4, hex: [1, 4], revealed_by: 1, treasure: [{ ally: 1 }] };
     expect(readDraft({ field: 7, sites: [...old.sites, chest] }, '(file)')).toHaveProperty('errors');

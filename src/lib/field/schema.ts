@@ -215,6 +215,10 @@ export type RewardFile = z.infer<typeof rewardSchema>;
 export type CutsceneRewardFile = z.infer<typeof cutsceneRewardSchema>;
 export type MissionFile = z.infer<typeof missionSchema>;
 
+export function rewardKind(reward: CutsceneRewardFile): 'gems' | 'gil' | 'ally' | 'item' {
+  return 'gems' in reward ? 'gems' : 'gil' in reward ? 'gil' : 'ally' in reward ? 'ally' : 'item';
+}
+
 /** The character a cutscene makes an ally, if it does. The map shows their head on its hex. */
 export function allyOf(site: FieldSiteFile): number | undefined {
   if (site.kind !== 'cutscene') return undefined;
