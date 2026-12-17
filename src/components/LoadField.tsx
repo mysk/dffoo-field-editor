@@ -82,10 +82,10 @@ export function LoadField(props: {
       description="Paste a share link, or choose a JSON file."
       actions={
         <>
-          <Button className={styles.footerStart} startIcon={<UploadIcon size={16} />} onClick={() => fileInput.current?.click()}>
+          <Button className={`${styles.footerStart} game-button`} startIcon={<UploadIcon size={16} />} onClick={() => fileInput.current?.click()}>
             Choose JSON file…
           </Button>
-          <DialogClose render={<Button variant="ghost" />}>Cancel</DialogClose>
+          <DialogClose render={<Button className="game-button" />}>Cancel</DialogClose>
           <Button variant="primary" className="game-button" loading={busy} disabled={!link.trim()} onClick={loadLink}>
             Load link
           </Button>
