@@ -1,6 +1,6 @@
 # Field files
 
-A field is a chapter or event, and one JSON file holds one field, named after its number: `field-001.json`. The editor writes these files, so you only need this page to read or change one by hand. [examples/field-001.json](../examples/field-001.json) is a complete Chapter 1.
+A field is a chapter or event, and one JSON file holds one field, named after its number in four digits: `field-0001.json`. The editor writes these files, so you only need this page to read or change one by hand. [examples/field-0001.json](../examples/field-0001.json) is a complete Chapter 1.
 
 The schema is [src/lib/field/schema.ts](../src/lib/field/schema.ts), published as [field.schema.json](https://mysk.github.io/field-editor/field.schema.json). The problem list in the editor comes from [src/lib/field/check.ts](../src/lib/field/check.ts).
 

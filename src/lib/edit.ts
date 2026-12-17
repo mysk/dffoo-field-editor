@@ -25,7 +25,7 @@ export function emptyField(field: number): FieldFile {
 }
 
 export function fieldFileName(field: number): string {
-  return `field-${String(field).padStart(3, '0')}.json`;
+  return `field-${String(field).padStart(4, '0')}.json`;
 }
 
 /** Every quest id the file uses, with the hex it sits on. */
