@@ -213,6 +213,29 @@ export function clearHex(file: FieldFile, at: HexAt): FieldFile {
   return { ...file, sites };
 }
 
+/**
+ * Put what is on one hex onto an empty one, on this map or another. Everything else about it stays, and stairs
+ * that led to the old hex lead to the new one. A path's hexes share a map, so one hex of a longer path cannot
+ * change map. Returns the same file when the move cannot be made.
+ */
+export function moveHex(file: FieldFile, from: HexAt, to: HexAt): FieldFile {
+  const index = siteAt(file, from);
+  if (index < 0 || siteAt(file, to) >= 0) return file;
+  const site = file.sites[index];
+  const level = levelOf(to) || undefined;
+  const hex: [number, number] = [to[0], to[1]];
+  let moved: FieldSiteFile;
+  if (site.kind === 'path') {
+    if (site.hexes.length > 1 && levelOf(to) !== levelOf(from)) return file;
+    moved = { ...site, level, hexes: site.hexes.map((own) => (own[0] === from[0] && own[1] === from[1] ? hex : own)) };
+  } else moved = { ...site, level, hex };
+  const sites = file.sites.map((entry, i) => {
+    const next = i === index ? moved : entry;
+    return next.kind === 'stairs' && sameHex(next.to, from) ? { ...next, to: [to[0], to[1], levelOf(to)] as [number, number, number] } : next;
+  });
+  return { ...file, sites };
+}
+
 /** Add a hex to the end of a path strip. */
 export function extendPath(file: FieldFile, index: number, at: HexAt): FieldFile {
   const site = file.sites[index];
