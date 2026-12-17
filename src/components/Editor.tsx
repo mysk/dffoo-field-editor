@@ -124,15 +124,15 @@ function hexTip(file: FieldFile, at: HexAt, names: Names): string | null {
   const site = file.sites[index];
   const label = siteLabel(file, index, names.talks);
   if (site.kind === 'path') {
-    const offset = site.hexes.findIndex(([x, y]) => x === at[0] && y === at[1]);
-    return `Quest ${site.first_quest_id + offset} · ${label}`;
+    const step = site.hexes.findIndex(([x, y]) => x === at[0] && y === at[1]) + 1;
+    return site.hexes.length > 1 ? `${label}, ${step} of ${site.hexes.length}` : label;
   }
   if (site.kind === 'gate') {
     const requirements = site.opens_when.map((id) => gateRequirement(file, id, names));
-    return `Quest ${site.quest_id} · Gate · Requirements: ${requirements.join(', ') || 'none'}`;
+    return `Gate · Requirements: ${requirements.join(', ') || 'none'}`;
   }
-  if (site.kind === 'stairs' && !sameHex(site.to, at)) return `Quest ${site.quest_id} · ${label} to ${site.to[0]}, ${site.to[1]} on ${mapName(site.to[2])}`;
-  return `Quest ${site.quest_id} · ${label}`;
+  if (site.kind === 'stairs' && !sameHex(site.to, at)) return `${label} to ${site.to[0]}, ${site.to[1]} on ${mapName(site.to[2])}`;
+  return label;
 }
 
 /** A cell is on the map only when its whole outline lies inside the painting. */
@@ -179,19 +179,6 @@ function fitCamera(file: FieldFile, level: number, image: Box | null, aspect: nu
   const hidden = points.length ? covered : 0;
   const width = clampZoom(Math.max(MIN_FIT, Math.max(box.width, box.height / (safeAspect * (1 - hidden))) * 1.08));
   return { cx: box.x + box.width / 2, cy: box.y + box.height / 2 - (hidden / 2) * width * aspect, width };
-}
-
-/** The hex a problem is about, when the message names a site or a quest. */
-function problemHex(file: FieldFile, message: string): HexAt | null {
-  const site = /sites\.(\d+)/.exec(message);
-  if (site) {
-    const row = file.sites[Number(site[1])];
-    if (row) return [...(row.kind === 'path' ? row.hexes[0] : row.hex), row.level ?? 0] as HexAt;
-  }
-  const match = /(?:quest|cutscene) (\d+)/i.exec(message);
-  if (!match) return null;
-  const questId = Number(match[1]);
-  return questHexes(file).find((row) => row.questId === questId)?.hex ?? null;
 }
 
 export function Editor() {
@@ -570,7 +557,7 @@ export function Editor() {
             >
               <ul className={styles.problemList}>
                 {problems.map((problem) => {
-                  const hex = problemHex(file, problem.message);
+                  const { hex } = problem;
                   return (
                     <li key={problem.message}>
                       <button

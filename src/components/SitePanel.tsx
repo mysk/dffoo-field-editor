@@ -6,6 +6,7 @@ import { DIFFICULTIES, battleFor, hardKeys, withHard, type Difficulty } from '..
 import type { MissionFile, RewardFile, FieldFile, FieldSiteFile } from '../lib/field/schema';
 import type { Resources } from '../lib/resources';
 import { KINDS, adjacentPaths, changeKind, clearHex, defaultReveal, extendPath, gateRequirement, newSite, questHexes, sameHex, siteAt, siteLabel, type HexAt, type Kind } from '../lib/edit';
+import { fieldClearMarker } from '../lib/field/check';
 import { difficultySrc, kindIcon, mapIcon, siteIcon, torsionSrc } from '../lib/game-icons';
 import { HEX_HALF_EDGE, HEX_HALF_HEIGHT, HEX_HALF_WIDTH } from '../lib/field/hex';
 import { mapName } from '../lib/field-map';
@@ -94,7 +95,7 @@ export function SitePanel(props: {
   }
 
   if (!site) {
-    const taken = new Set(questHexes(file).map((row) => row.questId));
+    const taken = new Set([...questHexes(file).map((row) => row.questId), fieldClearMarker(file.field)]);
     const extendable = adjacentPaths(file, at).filter((path) => {
       const strip = file.sites[path];
       return strip.kind === 'path' && !taken.has(strip.first_quest_id + strip.hexes.length);
@@ -124,9 +125,10 @@ export function SitePanel(props: {
         {extendable.map((path) => {
           const strip = file.sites[path];
           if (strip.kind !== 'path') return null;
+          const [endX, endY] = strip.hexes[strip.hexes.length - 1];
           return (
             <Button key={path} variant="outline" block onClick={() => props.onChange(extendPath(file, path, at))}>
-              Extend path from {strip.first_quest_id} (quest {strip.first_quest_id + strip.hexes.length})
+              Extend the path from {endX}, {endY}
             </Button>
           );
         })}
@@ -139,9 +141,6 @@ export function SitePanel(props: {
     : [site.quest_id];
   const revealOptions = quests.filter((option) => !ownIds.includes(Number(option.value)));
 
-  const offset = site.kind === 'path' ? Math.max(0, site.hexes.findIndex(([x, y]) => x === at[0] && y === at[1])) : 0;
-  const questId = site.kind === 'path' ? site.first_quest_id + offset : site.quest_id;
-
   return (
     <div className={styles.panel}>
       <header className={styles.header}>
@@ -150,38 +149,20 @@ export function SitePanel(props: {
           <div className={styles.headerText}>
             <h2 className={styles.heading}>{siteLabel(file, index, resources.talks)}</h2>
             <p className={styles.meta}>
-              Hex {at[0]}, {at[1]} · quest {questId}
-              {site.kind === 'path' ? `, one of ${site.hexes.length} revealed together` : ''}
+              Hex {at[0]}, {at[1]}
+              {site.kind === 'path' && site.hexes.length > 1 ? ` · one of ${site.hexes.length} revealed together` : ''}
             </p>
           </div>
           <IconButton label="Close inspector" icon={<CloseIcon size={16} />} onClick={props.onClose} />
         </div>
       </header>
 
-      <div className={styles.pair}>
-        <Select
-          label="Type"
-          options={KIND_OPTIONS}
-          value={site.kind}
-          onValueChange={(kind) => kind && put(changeKind(file, site, kind as Kind, at))}
-        />
-        {site.kind === 'path' ? (
-          <TextField
-            label="First quest id"
-            description={`${site.hexes.length} hex${site.hexes.length === 1 ? '' : 'es'}`}
-            type="number"
-            value={site.first_quest_id}
-            onChange={(event) => put({ ...site, first_quest_id: Number(event.target.value) })}
-          />
-        ) : (
-          <TextField
-            label="Quest id"
-            type="number"
-            value={site.quest_id}
-            onChange={(event) => put({ ...site, quest_id: Number(event.target.value) })}
-          />
-        )}
-      </div>
+      <Select
+        label="Type"
+        options={KIND_OPTIONS}
+        value={site.kind}
+        onValueChange={(kind) => kind && put(changeKind(file, site, kind as Kind, at))}
+      />
 
       {site.kind === 'cutscene' && (
         <Combobox
@@ -251,7 +232,7 @@ export function SitePanel(props: {
                 {site.opens_when.map((id) => <li key={id}>{gateRequirement(file, id, resources)}</li>)}
               </ul>
             ) : (
-              <p className={styles.meta}>Pick at least one quest above.</p>
+              <p className={styles.meta}>Pick at least one above.</p>
             )}
             <p className={styles.meta}>
               Tapping the gate lists these. Once the last one is cleared, the game pans to the gate, marks it CLEARED and
@@ -332,7 +313,7 @@ export function SitePanel(props: {
 
 /** Quests that must be cleared before a gate opens. Several can be chosen. */
 function OpensWhen(props: { options: Option[]; selected: readonly string[]; onChange: (ids: string[]) => void }) {
-  const chosen = props.selected.map((id) => props.options.find((option) => option.value === id) ?? { value: id, label: id });
+  const chosen = props.selected.map((id) => props.options.find((option) => option.value === id) ?? { value: id, label: 'Deleted' });
   return (
     <div className={styles.opens}>
       <span className={styles.opensLabel} id="opens-when-label">Opens when cleared</span>
@@ -353,9 +334,9 @@ function OpensWhen(props: { options: Option[]; selected: readonly string[]; onCh
                 </BaseCombobox.ChipRemove>
               </BaseCombobox.Chip>
             ))}
-            <BaseCombobox.Input className={styles.opensInput} aria-label="Opens when cleared" placeholder={chosen.length ? '' : 'Search quests'} />
+            <BaseCombobox.Input className={styles.opensInput} aria-label="Opens when cleared" placeholder={chosen.length ? '' : 'Search this map'} />
           </BaseCombobox.Chips>
-          <BaseCombobox.Trigger className={styles.opensTrigger} aria-label="Show quests" />
+          <BaseCombobox.Trigger className={styles.opensTrigger} aria-label="Show options" />
         </BaseCombobox.InputGroup>
         <BaseCombobox.Portal>
           <BaseCombobox.Positioner className={styles.opensPositioner} sideOffset={6}>
@@ -384,7 +365,7 @@ function OpensWhen(props: { options: Option[]; selected: readonly string[]; onCh
 function questOptions(file: FieldFile, talks: Resources['talks']): Option[] {
   return questHexes(file)
     .filter((row) => row.site >= 0)
-    .map((row) => ({ value: String(row.questId), label: `${row.questId} ${siteLabel(file, row.site, talks)} (${row.hex[0]}, ${row.hex[1]}${row.hex[2] ? `, ${mapName(row.hex[2])}` : ''})` }))
+    .map((row) => ({ value: String(row.questId), label: `${siteLabel(file, row.site, talks)} (${row.hex[0]}, ${row.hex[1]}${row.hex[2] ? `, ${mapName(row.hex[2])}` : ''})` }))
     .sort((a, b) => Number(a.value) - Number(b.value));
 }
 
