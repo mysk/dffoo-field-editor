@@ -70,16 +70,13 @@ The download writes the canonical layout, so a diff is only the change you made.
 
 The field's painting is in [public/images/maps](../public/images/maps). It is placed as the client draws it. The painting is one quad of the client's 1136 by 640 stage times the field's `disp_scale_x` and `disp_scale_y` (`scale_x` and `scale_y` in [src/lib/field-maps.json](../src/lib/field-maps.json), from the client's `mst_field_disp`), with the whole texture stretched over it, and the hexes are drawn at 0.86 stage pixels to the design pixel. Chapter 1 has scales 2 and 3, so its square texture is drawn wider than tall. The grid sits in the same place on every painting: the centre of hex (1, 1) is 309.04 stage pixels right of the painting's top-left corner and 269.04 below it. That is the client's own formula (libDelta `0x4ae158` and `0x4bb5ac`), and nothing in it depends on the field. It was checked in ReDroid on the paintings of fields 1, 2, 11, 13 and 230, which have four different shapes. The paintings other than Chapter 1's were loaded over Chapter 1's hexes by swapping the field's display row in the running client. A field with several maps has a size for each in `mst_special_field_map_size`; a second map has not been captured. Even columns are drawn half a row (62 pixels) south of odd ones, as the client draws its hex frames, so neighbouring hexes share their edges. The client writes that shift as 53.32, which is 62 at 0.86. See the [README](../README.md).
 
-## The map export
+## The map list
 
-`npm run field-maps` writes every field painting in the client archive to `public/images/maps`, with `thumbs/`, and lists them in `src/lib/field-maps.json`: 375 fields, 439 maps and 282 distinct pictures.
+[src/lib/field-maps.json](../src/lib/field-maps.json) lists every field painting: 375 fields, 439 maps and 282 distinct pictures.
 
-- Each field has its id, name, `group`, `act` (story only) and `maps`. `width` and `height` are the size the client draws a map, in stage pixels. The textures are square, so stretch them to that size. The thumbnails already have those proportions.
+- Each field has its id, name, `group`, `act` (story only) and `maps`. `width` and `height` are the size the client draws a map, in stage pixels. The pictures are square, so stretch them to that size. The thumbnails already have those proportions.
 - `grid` gives hex (1, 1)'s centre, the column and row step and the even-column shift, in the same stage pixels.
-- A field's file holds an image per level. The client uses the level as the image index (`0xdc3cfc`), and twice the level for Act 4 chapters, which keep a grey copy after each one (`0xdc3d10`). The grey copies are not exported.
-- `overlays` are the images that no level in `mst_special_field_map_size` or `mst_field_bgm_change_data` refers to: fields 7, 9, 10, 282 and 1424. The client can lay an image over the map once a hex is cleared (`0xdc3dc4`). The hex says which image, and that came from the server, so when each one appeared is not known.
-- Some levels in `mst_field_bgm_change_data` have no image in the file. What they show is not known, and they are not in the manifest.
-- The pictures are WebP at quality 90, for the editor only. They are not a game resource.
+- `overlays` are extra images for fields 7, 9, 10, 282 and 1424. The client can lay one over the map once a hex is cleared. Which hex came from the server, so when each one appeared is not known.
 
 ## What a file contains
 

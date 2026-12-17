@@ -93,7 +93,7 @@ button:hover > .gold-text-pressed,
 }
 
 /*
- * The game's own buttons and window frame, from `npm run ui`. A border image stretches the middle and keeps the ends and
+ * The game's own buttons and window frame. A border image stretches the middle and keeps the ends and
  * corners their shape. Each class is doubled to win over Omnia's own.
  */
 .game-button.game-button {

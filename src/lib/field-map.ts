@@ -18,7 +18,7 @@ export interface MappedField {
   maps: FieldMap[];
 }
 
-/** Every field whose painting is in the client, in field order. Written by scripts/export-field-maps.ts. */
+/** Every field whose painting is in the client, in field order. */
 export const MAPPED_FIELDS: readonly MappedField[] = data.fields.map((entry) => ({
   field: entry.field,
   name: entry.name.replaceAll('\\n', ' ').replaceAll('、', ','),
