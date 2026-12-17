@@ -6,8 +6,8 @@ import '@dff-oo/omnia-ui/globals.css';
 import './theme.css';
 
 export const metadata: Metadata = {
-  title: 'DFFOO Map Editor',
-  description: 'Build chapter maps for Dissidia Final Fantasy Opera Omnia. A personal fan project by Mysk.',
+  title: 'Field Editor',
+  description: 'Build chapter maps for DISSIDIA FINAL FANTASY OPERA OMNIA. A personal fan project by Mysk.',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

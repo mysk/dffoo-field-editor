@@ -1,5 +1,5 @@
 {
-  "name": "dffoo-map-editor",
+  "name": "field-editor",
   "private": true,
   "scripts": {
     "predev": "tsx scripts/export-schema.ts",

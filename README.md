@@ -1,12 +1,16 @@
-# DFFOO Map Editor
+# Field Editor
 
-A browser editor for rebuilding the chapter maps of Dissidia Final Fantasy Opera Omnia. Pick a map from its painting, place the cutscenes, battles, treasure, gates and stairs, then save it as JSON or share it as a link. Nothing from the game needs to be installed.
+A browser editor for rebuilding the chapter maps of DISSIDIA FINAL FANTASY OPERA OMNIA. Pick a map from its painting, place the cutscenes, battles, treasure, gates and stairs, then save it as JSON or share it as a link. Nothing from the game needs to be installed.
+
+**Use it at [mysk.github.io/field-editor](https://mysk.github.io/field-editor/).** The code is at [mysk/field-editor](https://github.com/mysk/field-editor).
 
 This is a personal fan project by Mysk. It is not affiliated with Square Enix, who own the game's art and names.
 
-## Run it
+## Run it yourself
 
 ```bash
+git clone https://github.com/mysk/field-editor.git
+cd field-editor
 npm install
 npm run dev
 ```
