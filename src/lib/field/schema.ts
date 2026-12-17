@@ -143,7 +143,7 @@ export const gateSchema = z
     hex: hexSchema,
     level: levelSchema,
     revealed_by: z.number().int(),
-    opens_when: z.array(z.number().int()).min(1, 'a gate needs at least one quest to open it'),
+    opens_when: z.array(z.number().int()).min(1, 'choose what has to be cleared to open it'),
     ...provenance,
   })
   .strict();

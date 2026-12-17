@@ -71,27 +71,27 @@ describe('example map', () => {
   });
 
   it('reports a battle that is both a strong enemy and a side quest', () => {
-    const data = JSON.parse(readFileSync(join(root, 'examples', 'field-001.json'), 'utf8')) as { field: number; sites: { kind: string; quest_id: number; strong_enemy?: true; side_quest?: true }[] };
+    const data = JSON.parse(readFileSync(join(root, 'examples', 'field-001.json'), 'utf8')) as { field: number; sites: { kind: string; hex: [number, number]; strong_enemy?: true; side_quest?: true }[] };
     const battle = data.sites.find((site) => site.kind === 'battle')!;
     battle.strong_enemy = true;
     battle.side_quest = true;
     const problems = checkFields([{ name: fieldFileName(data.field), data }], nameTables());
-    expect(problems.map((problem) => problem.message)).toContain(`quest ${battle.quest_id} is both a strong enemy and a side quest; a battle can only be one`);
+    expect(problems.map((problem) => problem.message)).toContain(`Battle at ${battle.hex.join(', ')} is both a strong enemy and a side quest; a battle can only be one`);
   });
 
   it('reports a site that is both the start and the goal', () => {
-    const data = JSON.parse(readFileSync(join(root, 'examples', 'field-001.json'), 'utf8')) as { field: number; sites: { quest_id: number; revealed_by?: number | null; goal?: true }[] };
+    const data = JSON.parse(readFileSync(join(root, 'examples', 'field-001.json'), 'utf8')) as { field: number; sites: { kind: string; hex: [number, number]; revealed_by?: number | null; goal?: true }[] };
     const start = data.sites.find((site) => site.revealed_by === null)!;
     start.goal = true;
     const problems = checkFields([{ name: fieldFileName(data.field), data }], nameTables());
-    expect(problems.map((problem) => problem.message)).toContain(`quest ${start.quest_id} is both the start and the goal; a site can only be one`);
+    expect(problems.map((problem) => problem.message)).toContain(`${start.kind === 'battle' ? 'Battle' : 'Cutscene'} at ${start.hex.join(', ')} is both the start and the goal; a site can only be one`);
   });
 
   it('reports a revealed hex that touches nothing already showing', () => {
     const data = JSON.parse(readFileSync(join(root, 'examples', 'field-001.json'), 'utf8')) as { field: number; sites: { quest_id?: number; hex?: [number, number] }[] };
     data.sites.find((site) => site.quest_id === 305)!.hex = [2, 2];
     const problems = checkFields([{ name: fieldFileName(data.field), data }], nameTables());
-    expect(problems.map((problem) => problem.message)).toContain('clearing quest 304 reveals quests 305, which touch no hex already showing');
+    expect(problems.map((problem) => problem.message)).toContainEqual(expect.stringMatching(/reveals hexes that touch nothing already showing: \w+ at 2, 2$/));
   });
 });
 
@@ -221,9 +221,9 @@ describe('gates', () => {
       [{ name: 'gate.json', data: gateField({ ...gate, opens_when: opens }) }],
       nameTables(),
     ).map((problem) => problem.message);
-    expect(messages([3])).toContain('quest 3 opens when it is cleared itself');
-    expect(messages([99])).toContain('quest 3 opens when 99, which is not on this field');
-    expect(messages([2, 2])).toContain('quest 3 lists quest 2 twice');
+    expect(messages([3])).toContain('Gate at 1, 3 waits on itself');
+    expect(messages([99])).toContain('Gate at 1, 3 waits on something that was deleted. Remove it under Opens when cleared.');
+    expect(messages([2, 2])).toContainEqual(expect.stringMatching(/^Gate at 1, 3 lists the \w+ at 1, 2 twice$/));
   });
 
   it('rejects a gate with no conditions', () => {
@@ -231,7 +231,7 @@ describe('gates', () => {
       [{ name: 'gate.json', data: gateField({ ...gate, opens_when: [] }) }],
       nameTables(),
     );
-    expect(problems.some((problem) => problem.message.includes('opens_when'))).toBe(true);
+    expect(problems.some((problem) => problem.message.includes('choose what has to be cleared'))).toBe(true);
   });
 
   it('reports a gate that waits on a quest only it reveals', () => {
@@ -240,13 +240,13 @@ describe('gates', () => {
       [{ name: 'gate.json', data: gateField({ ...gate, opens_when: [4] }, [behind]) }],
       nameTables(),
     );
-    expect(problems.map((problem) => problem.message).join('\n')).toMatch(/reveal cycle/);
+    expect(problems.map((problem) => problem.message).join('\n')).toMatch(/wait on each other/);
   });
 
   it('lets no site share the gate hex, even one the gate reveals', () => {
     const replacement = cutscene(4, [1, 3], 3);
     const problems = checkFields([{ name: 'gate.json', data: gateField(gate, [replacement]) }], nameTables());
-    expect(problems.map((problem) => problem.message)).toContain('quest 4 shares hex 1,3 with quest 3');
+    expect(problems.map((problem) => problem.message)).toContain('Cutscene at 1, 3 shares its hex with a gate');
   });
 
   it('connects the sites a gate reveals through the open gate hex', () => {
@@ -260,7 +260,7 @@ describe('gates', () => {
     const away = cutscene(4, [5, 5], 3);
     const problems = checkFields([{ name: 'gate.json', data: gateField(gate, [away]) }], nameTables());
     expect(problems.map((problem) => problem.message)).toContain(
-      'clearing quest 3 reveals quests 4, which touch no hex already showing',
+      'Clearing the gate at 1, 3 reveals hexes that touch nothing already showing: cutscene at 5, 5',
     );
   });
 
@@ -283,11 +283,11 @@ describe('gates', () => {
     const sideDoor = cutscene(5, [1, 5], 2);
     const problems = checkFields([{ name: 'gate.json', data: gateField(gate, [behind, sideDoor]) }], nameTables());
     expect(problems.map((problem) => problem.message)).toContain(
-      'quest 4 is behind gate 3 but touches quest 5, so it shows before the gate opens',
+      'Cutscene at 1, 4 is behind the gate at 1, 3 but touches the cutscene at 1, 5, so it shows before the gate opens',
     );
     const deeper = cutscene(5, [1, 5], 4);
     const sealed = checkFields([{ name: 'gate.json', data: gateField(gate, [behind, deeper]) }], nameTables());
-    expect(sealed.map((problem) => problem.message).filter((message) => message.includes('behind gate'))).toEqual([]);
+    expect(sealed.map((problem) => problem.message).filter((message) => message.includes('behind the gate'))).toEqual([]);
   });
 
   it('words each requirement as the game does', () => {
@@ -441,10 +441,11 @@ describe('an unfinished map', () => {
 
   it('lists everything left to do, not only the blanks', () => {
     const messages = checkFields([{ name: 'draft.json', data: unfinished() }], nameTables()).map((problem) => problem.message).join('\n');
-    expect(messages).toContain('quest 2, name: a battle needs a name');
-    expect(messages).toContain('a gate needs at least one quest to open it');
-    expect(messages).toContain('stairs with no destination');
-    expect(messages).toContain('field 7 has 0 goals');
+    expect(messages).toMatch(/Battle at \d+, \d+: a battle needs a name/);
+    expect(messages).toContain('choose what has to be cleared to open it');
+    expect(messages).toContain('lead nowhere');
+    expect(messages).toContain('The map has no goal');
+    expect(messages).not.toMatch(/quest/i);
   });
 
   it('is still rejected by the importer', () => {
@@ -461,6 +462,24 @@ describe('an unfinished map', () => {
   });
 });
 
+describe('quest ids', () => {
+  const start = cutscene(8, [1, 1], null);
+
+  it('does not give a new site an id that a deleted one left behind', () => {
+    const file: FieldFile = { field: 7, sites: [start, cutscene(5, [1, 2], 9)] };
+    expect(newSite(file, 'battle', [1, 3])).toMatchObject({ quest_id: 10 });
+  });
+
+  it('are reported by place when two sites share one, with the hex to show', () => {
+    const problems = checkFields([{ name: 'same.json', data: { field: 7, sites: [start, cutscene(8, [1, 2], 8)] } }], null);
+    expect(problems).toContainEqual({
+      file: 'same.json',
+      hex: [1, 2, 0],
+      message: 'Cutscene at 1, 2 has the same quest id as the cutscene at 1, 1. Delete one and place it again.',
+    });
+  });
+});
+
 describe('a field with several maps', () => {
   const stairs: FieldSiteFile = { quest_id: 2, kind: 'stairs', hex: [1, 2], revealed_by: 1, direction: 'up', to: [1, 1, 1] };
   const arrival: FieldSiteFile = { ...cutscene(3, [1, 1], 1, true), level: 1 } as FieldSiteFile;
@@ -469,12 +488,12 @@ describe('a field with several maps', () => {
 
   it('joins maps by stairs, and lets the same hex be used on each', () => {
     expect(messages(file(stairs, arrival))).toEqual([]);
-    expect(messages(file(arrival)).join()).toContain('not connected to the start: 3');
+    expect(messages(file(arrival)).join()).toContain('Not connected to the start: cutscene at 1, 1 on Map 2');
   });
 
   it('reports stairs that lead nowhere, or to an empty hex', () => {
-    expect(messages(file({ ...stairs, to: [1, 2, 0] }, arrival)).join()).toContain('stairs with no destination');
-    expect(messages(file({ ...stairs, to: [5, 5, 1] }, arrival)).join()).toContain('stairs to hex 5,5 on map 2, which is empty');
+    expect(messages(file({ ...stairs, to: [1, 2, 0] }, arrival)).join()).toContain('Stairs at 1, 2 lead nowhere');
+    expect(messages(file({ ...stairs, to: [5, 5, 1] }, arrival)).join()).toContain('Stairs at 1, 2 lead to 5, 5 on Map 2, which is empty');
   });
 
   it('keeps the map and destination through save and compile', () => {
