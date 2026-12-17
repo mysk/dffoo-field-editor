@@ -3,10 +3,11 @@ import { TooltipProvider } from '@dff-oo/omnia-ui';
 import '@fontsource-variable/cabin/wght.css';
 import '@dff-oo/omnia-ui/tokens.css';
 import '@dff-oo/omnia-ui/globals.css';
+import { tabTitle } from '../lib/site';
 import './theme.css';
 
 export const metadata: Metadata = {
-  title: 'Field Editor',
+  title: tabTitle(),
   description: 'Build chapter maps for DISSIDIA FINAL FANTASY OPERA OMNIA. A personal fan project by Mysk.',
 };
 

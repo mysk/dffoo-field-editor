@@ -29,6 +29,7 @@ import type { Difficulty } from '../lib/field/difficulty';
 import { HEX_EVEN_COLUMN_SHIFT, HEX_HALF_HEIGHT, HEX_HALF_WIDTH, HEX_STEP_X, HEX_STEP_Y, fieldImageRect, hexOutline, hexPixel } from '../lib/field/hex';
 import type { FieldFile, FieldSiteFile } from '../lib/field/schema';
 import { imageSrc } from '../lib/images';
+import { SITE_NAME, tabTitle } from '../lib/site';
 import { gateRequirement, questHexes, siteAt, siteLabel, fieldFileName, levelOf, sameHex, type HexAt } from '../lib/edit';
 import { PathHex, SitePanel } from './SitePanel';
 import { MapPicker } from './MapPicker';
@@ -503,14 +504,18 @@ export function Editor() {
   }, [at]);
 
   const fieldName = file ? resources.fields.find((row) => row.id === file.field)?.name : undefined;
-  const identity = file ? `${fieldName ?? `Field ${file.field}`} (#${file.field})` : '';
+  const mapTitle = file ? fieldName ?? `Field ${file.field}` : undefined;
+  useEffect(() => {
+    document.title = tabTitle(mapTitle);
+  }, [mapTitle]);
+  const identity = file ? `${mapTitle} (#${file.field})` : '';
 
   const title = (
     <header className={styles.hero}>
       <img className={styles.world} src={imageSrc('title/world.webp')} alt="" />
       <h1 className={styles.title}>
         <img src={imageSrc('title/logo.png')} alt="DISSIDIA FINAL FANTASY OPERA OMNIA" width={441} height={181} />{' '}
-        <span className="gold-text">Field Editor</span>
+        <span className="gold-text">{SITE_NAME}</span>
       </h1>
       {resourceNote && (
         <div className={styles.heroNote}>
@@ -529,7 +534,7 @@ export function Editor() {
       </button>
       <h1 className={styles.plate} title={identity}>
         <img src={gameIconSrc(mapIcon('name-plate'))} alt="" />
-        <span className={styles.plateName}>{fieldName ?? `Field ${file.field}`}</span>{' '}
+        <span className={styles.plateName}>{mapTitle}</span>{' '}
         <span className={`${styles.plateId} gold-text`}>#{file.field}</span>
       </h1>
       <div className={styles.controls}>
