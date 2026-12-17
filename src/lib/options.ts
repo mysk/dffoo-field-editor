@@ -1,6 +1,4 @@
-import type { ComboboxOption } from '@dff-oo/omnia-ui';
-
-export type Option = ComboboxOption;
+import type { Option } from '../ui';
 
 /** Options for an id/name resource list, labelled "Name (id)" so typing either finds it. */
 export function namedOptions(rows: readonly { id: number; name: string }[]): Option[] {

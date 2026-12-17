@@ -19,10 +19,10 @@ export interface Character extends Named {
 export interface Resources {
   characters: Character[];
   enemies: Named[];
-  abilities: (Named & { description?: string })[];
+  abilities: Named[];
   items: { item_type: number; item_id: number; name: string }[];
   summons: Named[];
-  fields: (Named & { story_part?: number })[];
+  fields: Named[];
   stages: Stage[];
   talks: Named[];
   missions: Named[];
@@ -57,15 +57,15 @@ const TABLES = ['characters', 'enemies', 'abilities', 'items', 'summons', 'field
 type TableName = (typeof TABLES)[number];
 
 const tableImports: Record<TableName, () => Promise<{ default: unknown }>> = {
-  characters: () => import('@dff-oo/resources/characters.json'),
-  enemies: () => import('@dff-oo/resources/enemies.json'),
-  abilities: () => import('@dff-oo/resources/abilities.json'),
-  items: () => import('@dff-oo/resources/items.json'),
-  summons: () => import('@dff-oo/resources/summons.json'),
-  fields: () => import('@dff-oo/resources/fields.json'),
-  stages: () => import('@dff-oo/resources/stages.json'),
-  talks: () => import('@dff-oo/resources/talks.json'),
-  missions: () => import('@dff-oo/resources/missions.json'),
+  characters: () => import('../data/characters.json'),
+  enemies: () => import('../data/enemies.json'),
+  abilities: () => import('../data/abilities.json'),
+  items: () => import('../data/items.json'),
+  summons: () => import('../data/summons.json'),
+  fields: () => import('../data/fields.json'),
+  stages: () => import('../data/stages.json'),
+  talks: () => import('../data/talks.json'),
+  missions: () => import('../data/missions.json'),
 };
 
 async function loadTable(name: TableName): Promise<unknown> {
@@ -81,7 +81,7 @@ async function loadTable(name: TableName): Promise<unknown> {
   return value;
 }
 
-/** Name tables from @dff-oo/resources, with the checked stage names merged over the extracted stages. */
+/** Name tables from src/data, with the checked stage names merged over the extracted stages. */
 export async function loadResources(): Promise<Resources> {
   const entries = await Promise.all(TABLES.map(async (name) => [name, await loadTable(name)] as const));
   const loaded = Object.fromEntries(entries) as unknown as Resources;

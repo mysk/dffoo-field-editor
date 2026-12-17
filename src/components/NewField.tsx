@@ -1,4 +1,4 @@
-import { Dialog } from '@dff-oo/omnia-ui';
+import { Dialog } from '../ui';
 import type { FieldFile } from '../lib/field/schema';
 import { MapPicker } from './MapPicker';
 import styles from './Editor.module.css';
@@ -10,7 +10,7 @@ export function NewField(props: {
   onCreate: (file: FieldFile, level: number) => void;
 }) {
   return (
-    <Dialog open={props.open} onOpenChange={props.onOpenChange} size="lg" className={`${styles.pickerDialog} game-window`} title="New map" description="Choose the map you want to build. It replaces the one on screen.">
+    <Dialog open={props.open} onOpenChange={props.onOpenChange} className={`${styles.pickerDialog} game-window`} title="New map" description="Choose the map you want to build. It replaces the one on screen.">
       <div className={styles.pickerFrame}>
         <MapPicker onCreate={props.onCreate} />
       </div>

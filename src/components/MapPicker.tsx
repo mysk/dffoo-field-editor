@@ -1,9 +1,8 @@
 import { useState, type ReactNode } from 'react';
-import { GameIcon, TextField } from '@dff-oo/omnia-ui';
+import { GameIcon, TextField } from '../ui';
 import type { FieldFile } from '../lib/field/schema';
 import { emptyField } from '../lib/edit';
 import { MAPPED_FIELDS, mapName } from '../lib/field-map';
-import { mapIcon } from '../lib/game-icons';
 import { imageSrc } from '../lib/images';
 import styles from './MapPicker.module.css';
 
@@ -68,7 +67,7 @@ export function MapPicker(props: { onCreate: (file: FieldFile, level: number) =>
       <div className={styles.results}>
         {shown.length === 0 && (
           <div className={styles.empty}>
-            <GameIcon name={mapIcon('sticker-huh')} size={128} />
+            <GameIcon name="sticker-huh" size={128} />
             <p>No map matches “{search.trim()}”.</p>
           </div>
         )}

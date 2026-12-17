@@ -1,16 +1,16 @@
 import { useMemo, type ReactNode } from 'react';
 import { Combobox as BaseCombobox } from '@base-ui/react/combobox';
-import { Button, CheckIcon, Checkbox, CloseIcon, Combobox, GAME_HEX_FRAME, GameIcon, gameIconSrc, IconButton, Select, Tab, TabList, TabPanel, Tabs, TextField } from '@dff-oo/omnia-ui';
+import { Button, CheckIcon, Checkbox, CloseIcon, Combobox, GameIcon, gameIconSrc, IconButton, type Option, Select, Tab, TabList, TabPanel, Tabs, TextField } from '../ui';
 import { MISSION_TYPES } from '../lib/field/compile';
 import { DIFFICULTIES, battleFor, hardKeys, withHard, type Difficulty } from '../lib/field/difficulty';
 import type { MissionFile, RewardFile, FieldFile, FieldSiteFile } from '../lib/field/schema';
 import type { Resources } from '../lib/resources';
 import { KINDS, adjacentPaths, changeKind, clearHex, defaultReveal, extendPath, gateRequirement, newSite, questHexes, sameHex, siteAt, siteLabel, type HexAt, type Kind } from '../lib/edit';
 import { fieldClearMarker } from '../lib/field/check';
-import { difficultySrc, kindIcon, mapIcon, siteIcon, torsionSrc } from '../lib/game-icons';
+import { GAME_HEX_FRAME, difficultySrc, kindIcon, siteIcon, torsionSrc } from '../lib/game-icons';
 import { HEX_HALF_EDGE, HEX_HALF_HEIGHT, HEX_HALF_WIDTH } from '../lib/field/hex';
 import { mapName } from '../lib/field-map';
-import { namedOptions, stageOptions, type Option } from '../lib/options';
+import { namedOptions, stageOptions } from '../lib/options';
 import styles from './SitePanel.module.css';
 
 type Battle = Extract<FieldSiteFile, { kind: 'battle' }>;
@@ -23,7 +23,7 @@ function Label(props: { text: string; context: string }) {
   return (
     <>
       {props.text}
-      <span className="omnia-sr-only">, {props.context}</span>
+      <span className="sr-only">, {props.context}</span>
     </>
   );
 }
@@ -105,7 +105,7 @@ export function SitePanel(props: {
       <div className={styles.panel}>
         <header className={styles.header}>
           <div className={styles.headerRow}>
-            <GameIcon name={mapIcon('bubble-question')} size={44} />
+            <GameIcon name="bubble-question" size={44} />
             <div className={styles.headerText}>
               <h2 className={styles.heading}>Hex {at[0]}, {at[1]}</h2>
               <p className={styles.meta}>What is on this hex?</p>
@@ -579,7 +579,7 @@ function BattleContent(props: { site: Battle; resources: Resources; options: Pan
                 className={styles.waveRemove}
                 onClick={() => setWaves(site.waves.filter((_, i) => i !== waveIndex))}
               >
-                Remove wave<span className="omnia-sr-only"> {waveIndex + 1}</span>
+                Remove wave<span className="sr-only"> {waveIndex + 1}</span>
               </Button>
             )}
             {wave.map((enemy, enemyIndex) => {
@@ -623,7 +623,7 @@ function BattleContent(props: { site: Battle; resources: Resources; options: Pan
               className={styles.add}
               onClick={() => setWaves(site.waves.map((row, i) => (i === waveIndex ? [...row, { ...row[row.length - 1] }] : row)))}
             >
-              Add enemy<span className="omnia-sr-only"> to wave {waveIndex + 1}</span>
+              Add enemy<span className="sr-only"> to wave {waveIndex + 1}</span>
             </Button>
           </Group>
         ))}
@@ -795,7 +795,7 @@ function RewardList(props: {
               className={styles.waveRemove}
               onClick={() => props.onChange(props.rewards.filter((_, i) => i !== index))}
             >
-              Remove reward<span className="omnia-sr-only"> {index + 1}</span>
+              Remove reward<span className="sr-only"> {index + 1}</span>
             </Button>
           )}
           <RewardEditor

@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Button, Callout, Dialog, DialogClose, GameIcon, TextArea } from '@dff-oo/omnia-ui';
-import { mapIcon } from '../lib/game-icons';
+import { Button, Callout, Dialog, DialogClose, GameIcon, TextArea } from '../ui';
 import { readDraft } from '../lib/field/draft';
 import type { FieldFile } from '../lib/field/schema';
 import { decodeField, linkToken } from '../lib/share';
@@ -124,7 +123,7 @@ export function LoadField(props: {
         />
         {errors.length > 0 && (
           <div className={styles.moogle}>
-            <GameIcon name={mapIcon('sticker-sorry')} size={96} />
+            <GameIcon name="sticker-sorry" size={96} />
             <Callout tone="danger" role="alert" title="This map could not be loaded">
             <ul className={styles.errorList}>
               {errors.map((error) => (

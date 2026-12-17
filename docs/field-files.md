@@ -13,7 +13,7 @@ The schema is [src/lib/field/schema.ts](../src/lib/field/schema.ts), published a
 }
 ```
 
-Things are stored by id. Their names come from [`@dff-oo/resources`](https://github.com/dff-oo/resources).
+Things are stored by id. Their names come from [src/data](../src/data), which was extracted from the global client.
 
 ## Sites
 

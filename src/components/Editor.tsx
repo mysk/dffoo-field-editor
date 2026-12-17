@@ -6,10 +6,8 @@ import {
   Dialog,
   DialogClose,
   FitIcon,
-  GAME_HEX_FRAME,
   GameIcon,
   gameIconSrc,
-  type GameIconName,
   IconButton,
   ImageIcon,
   Menu,
@@ -20,9 +18,9 @@ import {
   UndoIcon,
   ZoomInIcon,
   ZoomOutIcon,
-} from '@dff-oo/omnia-ui';
+} from '../ui';
 import { fieldMapFor, mapName, mapsOf } from '../lib/field-map';
-import { TORSION_ASPECT, TORSION_WIDTH, characterImageSrc, mapIcon, siteIcon, stairsIcon, torsionSrc } from '../lib/game-icons';
+import { GAME_HEX_FRAME, TORSION_ASPECT, TORSION_WIDTH, characterImageSrc, siteIcon, stairsIcon, torsionSrc } from '../lib/game-icons';
 import { EMPTY_RESOURCES, loadResources, type Resources } from '../lib/resources';
 import { checkFields, type NameTables } from '../lib/field/check';
 import type { Difficulty } from '../lib/field/difficulty';
@@ -70,13 +68,13 @@ const FRAME_HEIGHT = GAME_HEX_FRAME.size * FRAME_SCALE_Y;
 const FRAME_CENTRE_X = (GAME_HEX_FRAME.left + GAME_HEX_FRAME.width / 2) * FRAME_SCALE_X;
 const FRAME_CENTRE_Y = (GAME_HEX_FRAME.top + GAME_HEX_FRAME.height / 2) * FRAME_SCALE_Y;
 
-const LEGEND: { icon: GameIconName; label: string }[] = [
+const LEGEND: { icon: string; label: string }[] = [
   { icon: 'cutscene', label: 'Cutscene' },
   { icon: 'helmet-silver', label: 'Battle' },
   { icon: 'helmet-gold', label: 'Strong enemy' },
   { icon: 'helmet-green', label: 'Side quest' },
   { icon: 'treasure', label: 'Treasure' },
-  { icon: mapIcon('gate'), label: 'Gate' },
+  { icon: 'gate', label: 'Gate' },
   { icon: stairsIcon('down'), label: 'Stairs' },
 ];
 
@@ -533,7 +531,7 @@ export function Editor() {
         <img src={imageSrc('title/logo-small.png')} alt="All maps" width={341} height={140} />
       </button>
       <h1 className={styles.plate} title={identity}>
-        <img src={gameIconSrc(mapIcon('name-plate'))} alt="" />
+        <img src={gameIconSrc('name-plate')} alt="" />
         <span className={styles.plateName}>{mapTitle}</span>{' '}
         <span className={`${styles.plateId} gold-text`}>#{file.field}</span>
       </h1>
@@ -584,7 +582,7 @@ export function Editor() {
               </ul>
             </Popover>
           )}
-          <span className="omnia-sr-only" role="status">
+          <span className="sr-only" role="status">
             {resourceNote
               || (problems.length
                 ? `${problems.length} ${problems.length === 1 ? 'problem' : 'problems'}: ${problems.map((problem) => problem.message).join('. ')}`
@@ -650,7 +648,7 @@ export function Editor() {
       <div className={styles.app}>
         {title}
         <main className={styles.start}>
-          <h2 className="omnia-sr-only">Choose a map to build</h2>
+          <h2 className="sr-only">Choose a map to build</h2>
           <MapPicker onCreate={open} action={<Button variant="primary" className="game-button" onClick={() => setLoading(true)}>Load</Button>} />
         </main>
         {dialogs}
@@ -949,7 +947,7 @@ export function Editor() {
               )}
               {linking !== null && (
                 <p className={styles.linking} role="status">
-                  <GameIcon name={mapIcon('sticker-point')} size={32} />
+                  <GameIcon name="sticker-point" size={32} />
                   Click the hex these stairs lead to.
                   <Button size="sm" variant="ghost" onClick={() => setLinking(null)}>Cancel</Button>
                 </p>
@@ -1003,7 +1001,7 @@ export function Editor() {
               <IconButton size="sm" label="Zoom in" icon={<ZoomInIcon size={16} />} onClick={() => zoomBy(1 / 1.25)} />
             </Tooltip>
           </div>
-          <span className="omnia-sr-only" role="status">{cursorNote}</span>
+          <span className="sr-only" role="status">{cursorNote}</span>
         </div>
         {at && (
           <aside className={`${styles.inspector} game-window`} aria-label="Hex inspector">

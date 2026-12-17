@@ -1,0 +1,155 @@
+.button {
+  --_bg: transparent;
+  --_bg-hover: var(--surface-3);
+  --_fg: var(--fg);
+  --_border: transparent;
+
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  height: var(--control-md);
+  padding: 0 var(--space-4);
+  border: 1px solid var(--_border);
+  border-radius: var(--radius-sm);
+  background: var(--_bg);
+  color: var(--_fg);
+  font-size: var(--text-small);
+  font-weight: var(--weight-semibold);
+  line-height: 1;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out),
+    transform var(--duration-fast) var(--ease-out);
+}
+
+@media (hover: hover) {
+  .button:hover:not(:disabled, [aria-disabled="true"]) {
+    background: var(--_bg-hover);
+  }
+}
+
+.button:active:not(:disabled, [aria-disabled="true"]) {
+  transform: translateY(1px);
+}
+
+.button:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.button:disabled,
+.button[aria-disabled="true"] {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.button[aria-busy="true"] {
+  cursor: progress;
+  opacity: 1;
+}
+
+.primary {
+  --_bg: var(--accent-strong);
+  --_bg-hover: var(--accent-strong-hover);
+  --_fg: var(--on-accent);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 18%),
+    var(--shadow-subtle);
+}
+
+.secondary {
+  --_bg: var(--surface-2);
+  --_bg-hover: var(--surface-3);
+  --_border: var(--border);
+}
+
+.outline {
+  --_bg: transparent;
+  --_bg-hover: var(--accent-soft);
+  --_fg: var(--accent);
+  --_border: var(--border-strong);
+}
+
+.ghost {
+  --_bg: transparent;
+  --_bg-hover: var(--surface-3);
+}
+
+.danger {
+  --_bg: var(--danger-strong);
+  --_bg-hover: var(--danger-strong-hover);
+  --_fg: var(--on-danger);
+}
+
+.sm {
+  height: var(--control-sm);
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-xs);
+}
+
+.sm::after {
+  content: "";
+  position: absolute;
+  inset: calc((var(--control-sm) - var(--hit-min)) / 2) 0;
+}
+
+.block {
+  width: 100%;
+}
+
+.label {
+  display: inline-flex;
+  align-items: center;
+  gap: inherit;
+}
+
+.button[aria-busy="true"] .label {
+  visibility: hidden;
+}
+
+.spinner {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  animation: spin 800ms linear infinite;
+}
+
+.icon {
+  width: var(--control-md);
+  padding: 0;
+}
+
+.icon.sm {
+  width: var(--control-sm);
+}
+
+.icon.sm::after {
+  inset: calc((var(--control-sm) - var(--hit-min)) / 2);
+}
+
+@media (forced-colors: active) {
+  .button {
+    border-color: ButtonText;
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation-duration: 2400ms;
+    animation-iteration-count: infinite !important;
+  }
+}
