@@ -29,7 +29,7 @@ import type { FieldFile, FieldSiteFile } from '../lib/field/schema';
 import { imageSrc } from '../lib/images';
 import { SITE_NAME, tabTitle } from '../lib/site';
 import { gateRequirement, questHexes, siteAt, siteLabel, fieldFileName, levelOf, sameHex, type HexAt } from '../lib/edit';
-import { PathHex, SitePanel } from './SitePanel';
+import { PathHex, SitePanel, type BattleTab } from './SitePanel';
 import { MapPicker } from './MapPicker';
 import { NewField } from './NewField';
 import { LoadField, readLink } from './LoadField';
@@ -50,12 +50,12 @@ const MAX_ZOOM = HEX_STEP_X * 48;
 const MIN_FIT = HEX_STEP_X * 12;
 
 const SPRITE_SIZE = 92;
-const JOIN_BUBBLE_SIZE = 68;
-const JOIN_BUBBLE_X = -20;
-const JOIN_BUBBLE_Y = -16;
-const JOIN_FACE_SIZE = 104;
-const JOIN_FACE_X = 20;
-const JOIN_FACE_Y = 14;
+const CHARA_BUBBLE_SIZE = 68;
+const CHARA_BUBBLE_X = -20;
+const CHARA_BUBBLE_Y = -16;
+const CHARA_FACE_SIZE = 104;
+const CHARA_FACE_X = 20;
+const CHARA_FACE_Y = 14;
 
 const BADGE_SIZE = 50;
 const BADGE_INSET = 4;
@@ -185,6 +185,8 @@ export function Editor() {
   const [resourceNote, setResourceNote] = useState('');
   const [file, setFile] = useState<FieldFile | null>(null);
   const [difficulty, setDifficulty] = useState<Difficulty>('normal');
+  const [battleTab, setBattleTab] = useState<BattleTab>('site');
+  const inspectorRef = useRef<HTMLElement>(null);
   const [creating, setCreating] = useState(false);
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -497,7 +499,7 @@ export function Editor() {
       return;
     }
     const px = (cx - (current.cx - current.width / 2)) / current.width * el.clientWidth;
-    const limit = el.clientWidth - 430;
+    const limit = el.clientWidth - (inspectorRef.current?.offsetWidth ?? 0) - 50;
     if (px > limit) setCamera({ ...current, cx: current.cx + (px - limit + 48) * (current.width / el.clientWidth) });
   }, [at]);
 
@@ -818,10 +820,10 @@ export function Editor() {
                 const icon = siteIcon(site);
                 if (!icon || site.kind === 'path') return null;
                 const { cx, cy } = hexPixel(site.hex[0], site.hex[1]);
-                const joining = site.kind === 'cutscene' && site.joins && site.chara_icon
+                const shown = site.kind === 'cutscene' && site.chara_icon
                   ? characters.get(site.chara_icon)
                   : undefined;
-                if (joining?.image_id === undefined) {
+                if (shown?.image_id === undefined) {
                   return (
                     <image
                       key={`sprite-${index}`}
@@ -835,25 +837,25 @@ export function Editor() {
                   );
                 }
                 return (
-                  <g key={`sprite-${index}`} className={styles.sprite} clipPath={`url(#join-clip-${index})`}>
-                    <clipPath id={`join-clip-${index}`}>
+                  <g key={`sprite-${index}`} className={styles.sprite} clipPath={`url(#chara-clip-${index})`}>
+                    <clipPath id={`chara-clip-${index}`}>
                       <polygon points={hexOutline(site.hex[0], site.hex[1])} />
                     </clipPath>
                     <image
-                      href={characterImageSrc(joining.image_id)}
-                      x={cx + JOIN_FACE_X - JOIN_FACE_SIZE / 2}
-                      y={cy + JOIN_FACE_Y - JOIN_FACE_SIZE / 2}
-                      width={JOIN_FACE_SIZE}
-                      height={JOIN_FACE_SIZE}
+                      href={characterImageSrc(shown.image_id)}
+                      x={cx + CHARA_FACE_X - CHARA_FACE_SIZE / 2}
+                      y={cy + CHARA_FACE_Y - CHARA_FACE_SIZE / 2}
+                      width={CHARA_FACE_SIZE}
+                      height={CHARA_FACE_SIZE}
                     >
-                      <title>{`${joining.name} joins the party`}</title>
+                      <title>{shown.name}</title>
                     </image>
                     <image
                       href={gameIconSrc(icon)}
-                      x={cx + JOIN_BUBBLE_X - JOIN_BUBBLE_SIZE / 2}
-                      y={cy + JOIN_BUBBLE_Y - JOIN_BUBBLE_SIZE / 2}
-                      width={JOIN_BUBBLE_SIZE}
-                      height={JOIN_BUBBLE_SIZE}
+                      x={cx + CHARA_BUBBLE_X - CHARA_BUBBLE_SIZE / 2}
+                      y={cy + CHARA_BUBBLE_Y - CHARA_BUBBLE_SIZE / 2}
+                      width={CHARA_BUBBLE_SIZE}
+                      height={CHARA_BUBBLE_SIZE}
                     />
                   </g>
                 );
@@ -1004,8 +1006,8 @@ export function Editor() {
           <span className="sr-only" role="status">{cursorNote}</span>
         </div>
         {at && (
-          <aside className={`${styles.inspector} game-window`} aria-label="Hex inspector">
-            <SitePanel file={file} at={at} resources={resources} difficulty={difficulty} onDifficultyChange={setDifficulty} onChange={edit} onClose={closeInspector} onLink={setLinking} onShow={select} />
+          <aside ref={inspectorRef} className={`${styles.inspector} game-window`} aria-label="Hex inspector">
+            <SitePanel file={file} at={at} resources={resources} difficulty={difficulty} onDifficultyChange={setDifficulty} tab={battleTab} onTabChange={setBattleTab} onChange={edit} onClose={closeInspector} onLink={setLinking} onShow={select} />
           </aside>
         )}
       </main>

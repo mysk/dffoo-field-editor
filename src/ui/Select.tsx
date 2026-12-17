@@ -23,7 +23,7 @@ interface SelectProps {
 export function Select({ label, options, value, onValueChange }: SelectProps) {
   return (
     <Field.Root className={fieldStyles.field}>
-      <Field.Label className={fieldStyles.label} nativeLabel={false} render={<div />}>{label}</Field.Label>
+      <Field.Label data-field-label className={fieldStyles.label} nativeLabel={false} render={<div />}>{label}</Field.Label>
       <BaseSelect.Root items={options} value={value} onValueChange={(next) => onValueChange(next)}>
         <BaseSelect.Trigger className={styles.trigger}>
           <BaseSelect.Value className={styles.value} />
@@ -65,7 +65,7 @@ export function Combobox({ label, options, value, onValueChange, description, pl
   const byValue = useMemo(() => new Map(options.map((option) => [option.value, option])), [options]);
   return (
     <Field.Root className={cx(fieldStyles.field, className)}>
-      <Field.Label className={fieldStyles.label}>{label}</Field.Label>
+      <Field.Label data-field-label className={fieldStyles.label}>{label}</Field.Label>
       <BaseCombobox.Root<Option>
         items={options}
         // A value that is not in the list, or not loaded yet, shows as itself.

@@ -9,9 +9,9 @@ const DEFAULT_KEYS = ['break_bonus', 'exp', 'gil', 'quest_battle_id_offset'] as 
 const PROVENANCE = ['sources', 'notes'] as const;
 
 const SITE_KEYS: Record<string, readonly string[]> = {
-  cutscene: ['quest_id', 'kind', 'name', 'hex', 'level', 'revealed_by', 'before_talk', 'chara_icon', 'joins', 'clear_bonus', 'grants_summon', 'goal', 'torsion', ...PROVENANCE],
+  cutscene: ['quest_id', 'kind', 'name', 'hex', 'level', 'revealed_by', 'before_talk', 'chara_icon', 'clear_bonus', 'grants_summon', 'goal', 'torsion', ...PROVENANCE],
   battle: [
-    'quest_id', 'kind', 'name', 'hex', 'level', 'revealed_by', 'before_talk', 'chara_icon', 'joins', 'grants_summon', 'goal', 'torsion',
+    'quest_id', 'kind', 'name', 'hex', 'level', 'revealed_by', 'before_talk', 'chara_icon', 'grants_summon', 'goal', 'torsion',
     'strong_enemy', 'side_quest', 'stage_id', 'quest_battle_id', 'waves', 'goal_score', 'score_reward', 'missions',
     'clear_bonus', 'break_bonus', 'exp', 'gil', 'hard', ...PROVENANCE,
   ],

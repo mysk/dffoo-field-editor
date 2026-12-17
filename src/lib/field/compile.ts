@@ -1,6 +1,7 @@
 import type { FieldBattle, FieldMission, FieldReward, FieldSite } from './field-content';
 import { fieldFor, type Difficulty } from './difficulty';
-import { fieldFileSchema, type MissionFile, type RewardFile, type FieldFile, type FieldSiteFile } from './schema';
+import { allyOf, fieldFileSchema, type CutsceneRewardFile, type MissionFile, type RewardFile, type FieldFile, type FieldSiteFile } from './schema';
+import { upgradeField } from './upgrade';
 
 export interface WorldLayout {
   param_x: number;
@@ -33,24 +34,36 @@ export interface FieldCatalog {
 
 const FALLBACK = { breakBonus: 450, exp: 4, gil: 28, questBattleOffset: 50 };
 
-export function rewardFromFile(file: RewardFile | undefined): FieldReward {
-  if (!file || 'gems' in file) {
-    return { item_type: 99, item_id: 2, item_num: file && 'gems' in file ? file.gems : 20 };
-  }
+/** The item type a reward names a character by. The client opens NEW ALLY for it (libDelta 0x4D5920). */
+const ALLY_ITEM_TYPE = 4;
+
+export function rewardFromFile(file: CutsceneRewardFile): FieldReward {
+  if ('gems' in file) return { item_type: 99, item_id: 2, item_num: file.gems };
   if ('gil' in file) return { item_type: 99, item_id: 1, item_num: file.gil };
+  if ('ally' in file) return { item_type: ALLY_ITEM_TYPE, item_id: file.ally, item_num: 1 };
   return { item_type: file.item_type, item_id: file.item_id, item_num: file.num };
 }
 
 /** The mission kinds a field file can name, and the mission_type the client expects for each. */
 export const MISSION_TYPES = { no_kos: 2, within_turns: 3, breaks: 4, in_party: 8, use_ability: 28 } as const;
 
+/** What a mission pays when its file does not mention a reward. Null in the file is no reward. */
+const UNWRITTEN_MISSION_REWARD: RewardFile = { gems: 20 };
+
+/** A mission's reward as written, or null when it has none. */
+export function missionReward(file: MissionFile): RewardFile | null {
+  return file === 'no_kos' || file.reward === undefined ? UNWRITTEN_MISSION_REWARD : file.reward;
+}
+
 export function missionFromFile(file: MissionFile): FieldMission {
+  const written = missionReward(file);
+  const reward = written && rewardFromFile(written);
   if (file === 'no_kos' || 'no_kos' in file) {
     return {
       type: MISSION_TYPES.no_kos,
       arg: 0,
       description: 'Clear without any KOs',
-      reward: rewardFromFile(file === 'no_kos' ? undefined : file.reward),
+      reward,
     };
   }
   if ('within_turns' in file) {
@@ -58,7 +71,7 @@ export function missionFromFile(file: MissionFile): FieldMission {
       type: MISSION_TYPES.within_turns,
       arg: file.within_turns,
       description: `Clear within ${file.within_turns} turns`,
-      reward: rewardFromFile(file.reward),
+      reward,
     };
   }
   if ('breaks' in file) {
@@ -66,7 +79,7 @@ export function missionFromFile(file: MissionFile): FieldMission {
       type: MISSION_TYPES.breaks,
       arg: file.breaks,
       description: `Inflict ${file.breaks} or more Breaks`,
-      reward: rewardFromFile(file.reward),
+      reward,
     };
   }
   if ('in_party' in file) {
@@ -74,14 +87,14 @@ export function missionFromFile(file: MissionFile): FieldMission {
       type: MISSION_TYPES.in_party,
       arg: file.in_party,
       description: `Have ${file.label} in your party`,
-      reward: rewardFromFile(file.reward),
+      reward,
     };
   }
   return {
     type: MISSION_TYPES.use_ability,
     arg: file.use_ability,
     description: `Use ${file.label}`,
-    reward: rewardFromFile(file.reward),
+    reward,
   };
 }
 
@@ -90,9 +103,9 @@ function battleFromSite(site: Extract<FieldSiteFile, { kind: 'battle' }>, offset
     waves: site.waves.map((wave) => wave.map((enemy) => ({ enemy: enemy.enemy, level: enemy.level }))),
     breakBonus: site.break_bonus ?? FALLBACK.breakBonus,
     goalScore: site.goal_score,
-    scoreReward: rewardFromFile(site.score_reward),
+    scoreReward: site.score_reward && rewardFromFile(site.score_reward),
     missions: [missionFromFile(site.missions[0]), missionFromFile(site.missions[1]), missionFromFile(site.missions[2])],
-    clearBonus: (site.clear_bonus ?? [{ gems: 20 }]).map((entry) => rewardFromFile(entry)),
+    clearBonus: (site.clear_bonus ?? []).map((entry) => rewardFromFile(entry)),
     exp: site.exp ?? FALLBACK.exp,
     gil: site.gil ?? FALLBACK.gil,
     questBattleId: site.quest_battle_id ?? site.quest_id - offset,
@@ -209,9 +222,10 @@ export function compileFieldFile(authored: FieldFile, difficulty: Difficulty = '
     };
     if (site.kind === 'battle') row.battle = battleFromSite(site, offset);
     if (site.kind === 'cutscene' && site.clear_bonus) row.clearBonus = site.clear_bonus.map((entry) => rewardFromFile(entry));
-    if (site.kind === 'cutscene' && site.joins && site.chara_icon) {
-      row.joins = site.chara_icon;
-      joins.set(site.quest_id, site.chara_icon);
+    const ally = allyOf(site);
+    if (ally !== undefined) {
+      row.joins = ally;
+      joins.set(site.quest_id, ally);
     }
     if (site.grants_summon) summons.set(site.quest_id, site.grants_summon);
     if (site.goal) goalQuestId = site.quest_id;
@@ -228,7 +242,7 @@ export function compileFieldFile(authored: FieldFile, difficulty: Difficulty = '
 }
 
 export function parseFieldFile(data: unknown, filename: string): FieldFile {
-  const parsed = fieldFileSchema.safeParse(data);
+  const parsed = fieldFileSchema.safeParse(upgradeField(data));
   if (!parsed.success) {
     const detail = parsed.error.issues
       .slice(0, 8)

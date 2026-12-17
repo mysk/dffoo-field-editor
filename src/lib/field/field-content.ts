@@ -11,7 +11,7 @@ export interface FieldMission {
   type: number;
   arg: number;
   description: string;
-  reward: FieldReward;
+  reward: FieldReward | null;
 }
 
 export interface FieldEnemy {
@@ -27,7 +27,7 @@ export interface FieldBattle {
   waves: readonly (readonly FieldEnemy[])[];
   breakBonus: number;
   goalScore: number;
-  scoreReward: FieldReward;
+  scoreReward: FieldReward | null;
   missions: readonly [FieldMission, FieldMission, FieldMission];
   clearBonus: readonly FieldReward[];
   /** Paid once, on the clear that first has every mission (bar the score one) achieved. */
@@ -74,7 +74,7 @@ export interface FieldSite {
   clearBonus?: readonly FieldReward[];
   /** A treasure chest's contents, granted on its first clear. */
   treasure?: readonly FieldReward[];
-  /** The character who joins the account when this cutscene is first watched (its `chara_icon`). */
+  /** The character who joins the account when this cutscene is first watched (the `ally` in its `clear_bonus`). */
   joins?: number;
   /** Map quest_type, when it is not the kind's usual one. */
   questType?: number;

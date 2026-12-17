@@ -4,6 +4,7 @@ import { compileFieldFile, type CompiledFile } from './compile';
 import { readDraft } from './draft';
 import { fieldFor } from './difficulty';
 import { fieldFileSchema, type MissionFile, type RewardFile, type FieldFile } from './schema';
+import { upgradeField } from './upgrade';
 
 export interface NameTables {
   characters: ReadonlyMap<number, string>;
@@ -69,7 +70,7 @@ export function checkFields(
   const questFiles = new Map<number, { file: string; place: string }>();
 
   for (const file of files) {
-    const parsed = fieldFileSchema.safeParse(file.data);
+    const parsed = fieldFileSchema.safeParse(upgradeField(file.data));
     const draft = readDraft(file.data, '(file)');
     if (!parsed.success) {
       for (const issue of parsed.error.issues) {
@@ -111,9 +112,6 @@ export function checkFields(
       const name = placeName(site.kind, hex);
       if (site.kind === 'cutscene' && !site.before_talk) {
         problems.push({ file: file.name, hex, message: `${name}: choose which cutscene plays` });
-      }
-      if (site.kind === 'cutscene' && site.joins && !site.chara_icon) {
-        problems.push({ file: file.name, hex, message: `${name}: choose the character who joins` });
       }
       if (site.revealed_by === null && site.goal) {
         problems.push({ file: file.name, hex, message: `${name} is both the start and the goal; a site can only be one` });
@@ -271,7 +269,12 @@ function referenceProblems(file: string, field: FieldFile, names: NameTables): F
     if (site.kind === 'cutscene' && site.chara_icon) expect('character', site.chara_icon, names.characters);
     if (site.kind !== 'treasure' && site.grants_summon) expect('summon', site.grants_summon, names.summons);
     if (site.kind === 'cutscene' && site.before_talk) expect('talk', site.before_talk, names.talks);
-    if (site.kind === 'cutscene') for (const reward of site.clear_bonus ?? []) checkReward(file, reward, names, problems);
+    if (site.kind === 'cutscene') {
+      for (const reward of site.clear_bonus ?? []) {
+        if ('ally' in reward) expect('character', reward.ally, names.characters);
+        else checkReward(file, reward, names, problems);
+      }
+    }
     if (site.kind !== 'battle') continue;
     if (site.stage_id !== undefined && names.stages.size > 0 && !names.stages.has(site.stage_id)) {
       problems.push({ file, message: `stage ${site.stage_id} is not in the resources` });
@@ -284,7 +287,7 @@ function referenceProblems(file: string, field: FieldFile, names: NameTables): F
       if (mission !== 'no_kos' && 'use_ability' in mission) expect('ability', mission.use_ability, names.abilities, mission.label);
       for (const reward of missionRewards(mission)) checkReward(file, reward, names, problems);
     }
-    checkReward(file, site.score_reward, names, problems);
+    if (site.score_reward) checkReward(file, site.score_reward, names, problems);
     for (const reward of site.clear_bonus ?? []) checkReward(file, reward, names, problems);
   }
   for (const site of field.sites) {

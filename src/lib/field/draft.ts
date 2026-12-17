@@ -1,5 +1,6 @@
 import type { ZodIssue } from 'zod';
 import { fieldFileSchema, type FieldFile } from './schema';
+import { upgradeField } from './upgrade';
 
 /** Site keys that say where things are. The map cannot be drawn from a bad one. */
 const PLACING = new Set<unknown>(['hex', 'hexes', 'level', 'to']);
@@ -16,7 +17,8 @@ function unfinished(issue: ZodIssue): boolean {
  * A field to open in the editor, finished or not. A saved map may still have blanks, which the problem list shows;
  * anything else the schema rejects is returned as errors. A finished field is read with parseFieldFile, which takes no blanks.
  */
-export function readDraft(data: unknown, where: string): { file: FieldFile } | { errors: string[] } {
+export function readDraft(saved: unknown, where: string): { file: FieldFile } | { errors: string[] } {
+  const data = upgradeField(saved);
   const parsed = fieldFileSchema.safeParse(data);
   if (parsed.success) return { file: parsed.data };
   const errors = parsed.error.issues.filter((issue) => !unfinished(issue));

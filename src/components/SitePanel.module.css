@@ -1,13 +1,55 @@
+/* The heading, tabs and Delete stay put; what is between them scrolls. */
 .panel {
   display: flex;
   flex-direction: column;
+  height: 100%;
+}
+
+.body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
   gap: var(--space-4);
+  min-height: 0;
+  padding: var(--space-3);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.tabs {
+  flex: 1;
+  gap: 0;
+  min-height: 0;
+}
+
+.tabList {
+  flex: none;
+  gap: 0;
+  padding-inline: var(--space-2);
+  border-bottom-color: var(--border-strong);
+}
+
+.tabList .tab {
+  flex: 1;
+  justify-content: center;
+  padding-inline: var(--space-2);
+}
+
+.tabList .tab[data-active] {
+  color: var(--gold);
+}
+
+/* Two to a row where there is room. */
+.fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3) var(--space-4);
+  align-items: start;
 }
 
 .header {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
+  flex: none;
+  padding: var(--space-2) var(--space-3);
 }
 
 .headerRow {
@@ -64,7 +106,8 @@
   cursor: pointer;
 }
 
-.kinds button:hover {
+.kinds button:hover,
+.kinds button[aria-pressed="true"] {
   border-color: var(--gold);
   background: var(--surface-2);
 }
@@ -121,11 +164,15 @@
   }
 }
 
+.difficultyTabs {
+  gap: var(--space-2);
+}
+
 /* One difficulty's fields, spaced like the panel around them. */
 .difficulty {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: var(--space-3);
 }
 
 .hardNote {
@@ -165,21 +212,21 @@
   font-size: 1.1875rem;
 }
 
-/* A nested group (one wave, one reward) sits on a tinted surface instead of a second border. */
-.wave {
+/* One wave, mission or list of rewards, on a tinted surface. */
+.card {
   position: relative;
   border-color: transparent;
   background: var(--surface-2);
 }
 
 /* A floated legend stops being the fieldset's rendered legend and lays out as the first flex item. */
-.wave > .legend {
+.card > .legend {
   float: left;
   padding: 0;
   line-height: var(--control-sm);
 }
 
-.waveRemove {
+.cardRemove {
   position: absolute;
   top: var(--space-2);
   right: var(--space-2);
@@ -187,49 +234,124 @@
 
 .enemy {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 84px auto;
+  grid-template-columns: 1ch minmax(0, 1fr) 84px var(--control-md);
   gap: var(--space-2);
   align-items: end;
 }
 
-.enemy:has(> :nth-child(2):last-child) {
-  grid-template-columns: minmax(0, 1fr) 84px;
+.letter {
+  line-height: var(--input-md);
+  color: var(--gold);
+  font-weight: var(--weight-semibold);
 }
 
 .rowRemove {
-  margin-bottom: 2px;
+  margin-bottom: 4px;
+}
+
+/* Rows under the first line up with its labels, so theirs are only read aloud. */
+.enemy + .enemy [data-field-label],
+.rewardRow + .rewardRow [data-field-label],
+.goal > .reward [data-field-label] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .add {
   align-self: flex-start;
 }
 
-.mission {
+/* A goal and, on the line below, what it pays. Gold names the goal; the reward's labels are only read aloud. */
+.goal {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
+  padding: var(--space-2) var(--space-3) var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
 }
 
-.mission + .mission {
-  padding-top: var(--space-3);
-  border-top: 1px dashed var(--border);
+.mission {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: var(--space-2);
+}
+
+.mission > :first-child > [data-field-label] {
+  color: var(--gold);
 }
 
 .reward {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 110px;
+  flex: 1;
+  grid-template-columns: 104px 92px minmax(0, 1fr);
   gap: var(--space-2);
   align-items: start;
+  min-width: 0;
 }
 
-.rewardItem {
-  grid-column: 1 / -1;
+.rewardAlly {
+  grid-column: 2 / -1;
+}
+
+.rewardRow {
+  display: flex;
+  gap: var(--space-2);
+  align-items: flex-end;
+}
+
+.rewardRow > .letter {
+  flex: 0 0 1ch;
+}
+
+.rewardRow > button {
+  margin-bottom: 4px;
+}
+
+.goal > .reward {
+  grid-template-columns: auto 104px 76px minmax(0, 1fr);
+}
+
+/* Each field has its own label for screen readers, so this one is for the eye only. */
+.goal > .reward::before {
+  content: "Reward" / "";
+  color: var(--fg-muted);
+  font-size: var(--text-small);
+  line-height: var(--input-md);
+}
+
+@container (max-width: 440px) {
+  .fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .reward,
+  .goal > .reward {
+    grid-template-columns: minmax(0, 1fr) 92px;
+  }
+
+  .mission > :only-child {
+    grid-column: 1 / -1;
+  }
+
+  .goal > .reward::before {
+    content: none;
+  }
+
+  .rewardItem {
+    grid-column: 1 / -1;
+  }
 }
 
 .actions {
   display: flex;
+  flex: none;
   justify-content: flex-end;
-  padding-top: var(--space-3);
+  padding: var(--space-2) var(--space-3);
   border-top: 1px solid var(--border);
 }
 

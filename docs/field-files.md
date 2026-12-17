@@ -21,7 +21,7 @@ Each entry in `sites` is something on the map.
 
 | `kind` | What it is | Its own values |
 | --- | --- | --- |
-| `cutscene` | A cutscene, named by its talk title | `before_talk`, `chara_icon`, `joins`, `clear_bonus` |
+| `cutscene` | A cutscene, named by its talk title | `before_talk`, `chara_icon`, `clear_bonus` |
 | `battle` | A battle | `name`, `stage_id`, `strong_enemy`, `side_quest`, `waves`, `goal_score`, `score_reward`, `missions`, `clear_bonus`, `hard` |
 | `treasure` | A chest | `name`, `treasure` |
 | `path` | Empty hexes to walk along, in travel order | `hexes`, `first_quest_id` |
@@ -42,9 +42,11 @@ These are shared:
 
 ## Rewards and missions
 
-A reward is `{"gems": 20}`, `{"gil": 1000}`, or an item as `{"item_type": 11, "item_id": 2, "num": 1}`.
+A reward is `{"gems": 20}`, `{"gil": 1000}`, or an item as `{"item_type": 11, "item_id": 2, "num": 1}`. A cutscene can also give an ally, `{"ally": 1}`, by character id. The game shows a cutscene's rewards in the order they are listed.
 
-A battle has three missions, each with its own reward. One without a reward gives 20 gems. `clear_bonus` is given the first time a site is cleared. Left out, a battle gives 20 gems and a cutscene gives nothing.
+Older files have `joins` on a cutscene in place of an ally. The editor still opens them and turns it into one, after the other rewards.
+
+A battle has three missions, each with its own reward. `"reward": null` is no reward, and so is `"score_reward": null`. A mission that leaves `reward` out, as older files do, gives 20 gems. `clear_bonus` is given the first time a site is cleared. Left out, it gives nothing. Before version 0.0.12 a battle without one gave 20 gems, so add them to older maps that relied on it.
 
 ## Normal and Hard
 

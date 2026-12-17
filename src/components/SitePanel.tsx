@@ -1,19 +1,29 @@
 import { useMemo, type ReactNode } from 'react';
 import { Combobox as BaseCombobox } from '@base-ui/react/combobox';
 import { Button, CheckIcon, Checkbox, CloseIcon, Combobox, GameIcon, gameIconSrc, IconButton, type Option, Select, Tab, TabList, TabPanel, Tabs, TextField } from '../ui';
-import { MISSION_TYPES } from '../lib/field/compile';
+import { MISSION_TYPES, missionReward } from '../lib/field/compile';
 import { DIFFICULTIES, battleFor, hardKeys, withHard, type Difficulty } from '../lib/field/difficulty';
-import type { MissionFile, RewardFile, FieldFile, FieldSiteFile } from '../lib/field/schema';
+import type { CutsceneRewardFile, MissionFile, RewardFile, FieldFile, FieldSiteFile } from '../lib/field/schema';
 import type { Resources } from '../lib/resources';
 import { KINDS, adjacentPaths, changeKind, clearHex, defaultReveal, extendPath, gateRequirement, newSite, questHexes, sameHex, siteAt, siteLabel, type HexAt, type Kind } from '../lib/edit';
 import { fieldClearMarker } from '../lib/field/check';
-import { GAME_HEX_FRAME, difficultySrc, kindIcon, siteIcon, torsionSrc } from '../lib/game-icons';
+import { GAME_HEX_FRAME, battleHelmet, difficultySrc, kindIcon, siteIcon, torsionSrc } from '../lib/game-icons';
 import { HEX_HALF_EDGE, HEX_HALF_HEIGHT, HEX_HALF_WIDTH } from '../lib/field/hex';
 import { mapName } from '../lib/field-map';
 import { namedOptions, stageOptions } from '../lib/options';
 import styles from './SitePanel.module.css';
 
 type Battle = Extract<FieldSiteFile, { kind: 'battle' }>;
+/** A battle has too much to show at once, so it is split up. The tab stays put when another battle is picked. */
+export type BattleTab = 'site' | 'enemies' | 'goals' | 'rewards';
+
+const BATTLE_TABS: { value: BattleTab; label: string }[] = [
+  { value: 'site', label: 'Site' },
+  { value: 'enemies', label: 'Enemies' },
+  { value: 'goals', label: 'Goals' },
+  { value: 'rewards', label: 'Clear bonus' },
+];
+
 type Placed = Extract<FieldSiteFile, { kind: 'cutscene' | 'battle' }>;
 
 const KIND_OPTIONS = KINDS.map(({ kind, label }) => ({ value: kind, label }));
@@ -48,15 +58,14 @@ export function PathHex() {
   );
 }
 
-/** A kind as the map shows it: its icon on the game's hex, or a path's bare hex. */
-function KindHex({ kind }: { kind: Kind }) {
-  if (kind === 'path') return <PathHex />;
+/** An icon on the game's hex, as the map shows it. */
+function IconHex({ name }: { name: string }) {
   const { left, top, width, height, size } = GAME_HEX_FRAME;
   const icon = height * 0.8;
   return (
     <svg viewBox={`${left - 12} ${top - 12} ${width + 24} ${height + 24}`} aria-hidden="true">
       <image href={gameIconSrc('hex-event')} width={size} height={size} />
-      <image href={gameIconSrc(kindIcon(kind))} x={left + (width - icon) / 2} y={top + (height - icon) / 2} width={icon} height={icon} />
+      <image href={gameIconSrc(name)} x={left + (width - icon) / 2} y={top + (height - icon) / 2} width={icon} height={icon} />
     </svg>
   );
 }
@@ -68,6 +77,8 @@ export function SitePanel(props: {
   /** Which difficulty a battle's enemies, targets and rewards are shown for. */
   difficulty: Difficulty;
   onDifficultyChange: (difficulty: Difficulty) => void;
+  tab: BattleTab;
+  onTabChange: (tab: BattleTab) => void;
   onChange: (file: FieldFile) => void;
   onClose: () => void;
   /** Let the next clicked hex be where these stairs lead. */
@@ -113,25 +124,27 @@ export function SitePanel(props: {
             <IconButton label="Close inspector" icon={<CloseIcon size={16} />} onClick={props.onClose} />
           </div>
         </header>
-        <div className={styles.kinds}>
-          {kinds.map(({ kind, label }) => (
-            <button key={kind} type="button" onClick={() => props.onChange({ ...file, sites: [...file.sites, newSite(file, kind, at)] })}>
-              <KindHex kind={kind} />
-              {label}
-            </button>
-          ))}
+        <div className={styles.body}>
+          <div className={styles.kinds}>
+            {kinds.map(({ kind, label }) => (
+              <button key={kind} type="button" onClick={() => props.onChange({ ...file, sites: [...file.sites, newSite(file, kind, at)] })}>
+                {kind === 'path' ? <PathHex /> : <IconHex name={kindIcon(kind)} />}
+                {label}
+              </button>
+            ))}
+          </div>
+          {file.sites.length === 0 && <p className={styles.meta}>The first site has to be the start, so it must be a cutscene or a battle.</p>}
+          {extendable.map((path) => {
+            const strip = file.sites[path];
+            if (strip.kind !== 'path') return null;
+            const [endX, endY] = strip.hexes[strip.hexes.length - 1];
+            return (
+              <Button key={path} variant="outline" block onClick={() => props.onChange(extendPath(file, path, at))}>
+                Extend the path from {endX}, {endY}
+              </Button>
+            );
+          })}
         </div>
-        {file.sites.length === 0 && <p className={styles.meta}>The first site has to be the start, so it must be a cutscene or a battle.</p>}
-        {extendable.map((path) => {
-          const strip = file.sites[path];
-          if (strip.kind !== 'path') return null;
-          const [endX, endY] = strip.hexes[strip.hexes.length - 1];
-          return (
-            <Button key={path} variant="outline" block onClick={() => props.onChange(extendPath(file, path, at))}>
-              Extend the path from {endX}, {endY}
-            </Button>
-          );
-        })}
       </div>
     );
   }
@@ -141,53 +154,69 @@ export function SitePanel(props: {
     : [site.quest_id];
   const revealOptions = quests.filter((option) => !ownIds.includes(Number(option.value)));
 
-  return (
-    <div className={styles.panel}>
-      <header className={styles.header}>
-        <div className={styles.headerRow}>
-          {site.kind === 'path' ? <PathHex /> : <GameIcon name={siteIcon(site) ?? kindIcon(site.kind)} size={44} />}
-          <div className={styles.headerText}>
-            <h2 className={styles.heading}>{siteLabel(file, index, resources.talks)}</h2>
-            <p className={styles.meta}>
-              Hex {at[0]}, {at[1]}
-              {site.kind === 'path' && site.hexes.length > 1 ? ` · one of ${site.hexes.length} revealed together` : ''}
-            </p>
-          </div>
-          <IconButton label="Close inspector" icon={<CloseIcon size={16} />} onClick={props.onClose} />
-        </div>
-      </header>
-
-      <Select
-        label="Type"
-        options={KIND_OPTIONS}
-        value={site.kind}
-        onValueChange={(kind) => kind && put(changeKind(file, site, kind as Kind, at))}
-      />
-
-      {site.kind === 'cutscene' && (
-        <Combobox
-          label="Cutscene"
-          description="The game shows the cutscene's title as its name."
-          options={options.talks}
-          value={site.before_talk ? String(site.before_talk) : null}
-          onValueChange={(key) => put({ ...site, before_talk: key === null ? 0 : Number(key) })}
-          clearable
-          placeholder="Search cutscene titles"
-        />
-      )}
-
+  const about = (
+    <>
       {site.kind === 'battle' && (
-        <TextField label="Name" value={site.name} onChange={(event) => put({ ...site, name: event.target.value })} />
+        <div className={styles.kinds} role="group" aria-label="Battle type">
+          {BATTLE_TYPES.map(({ label, flags }) => {
+            const icon = battleHelmet(flags);
+            return (
+              <button
+                key={icon}
+                type="button"
+                aria-pressed={battleHelmet(site) === icon}
+                onClick={() => put({ ...site, strong_enemy: undefined, side_quest: undefined, ...flags })}
+              >
+                <IconHex name={icon} />
+                {label}
+              </button>
+            );
+          })}
+        </div>
       )}
-      {site.kind === 'treasure' && (
-        <TextField
-          label="Name"
-          description="Optional."
-          value={site.name ?? ''}
-          onChange={(event) => put({ ...site, name: event.target.value || undefined })}
+      <div className={styles.fields}>
+        <Select
+          label="Type"
+          options={KIND_OPTIONS}
+          value={site.kind}
+          onValueChange={(kind) => kind && put(changeKind(file, site, kind as Kind, at))}
         />
-      )}
 
+        {site.kind === 'cutscene' && (
+          <Combobox
+            label="Cutscene"
+            options={options.talks}
+            value={site.before_talk ? String(site.before_talk) : null}
+            onValueChange={(key) => put({ ...site, before_talk: key === null ? 0 : Number(key) })}
+            clearable
+            placeholder="Search cutscene titles"
+          />
+        )}
+
+        {site.kind === 'battle' && (
+          <TextField label="Name" value={site.name} onChange={(event) => put({ ...site, name: event.target.value })} />
+        )}
+        {site.kind === 'treasure' && (
+          <TextField
+            label="Name"
+            description="Optional."
+            value={site.name ?? ''}
+            onChange={(event) => put({ ...site, name: event.target.value || undefined })}
+          />
+        )}
+
+        {site.revealed_by !== null && (
+          <Combobox
+            label="Revealed by"
+            options={revealOptions}
+            value={String(site.revealed_by)}
+            onValueChange={(key) => {
+              if (key !== null) put({ ...site, revealed_by: Number(key) });
+            }}
+          />
+        )}
+        {(site.kind === 'cutscene' || site.kind === 'battle') && <PlacedFields site={site} options={options} onChange={put} />}
+      </div>
       {(site.kind === 'cutscene' || site.kind === 'battle') && (
         <div className={styles.checks}>
           <Checkbox
@@ -205,18 +234,8 @@ export function SitePanel(props: {
               ? { ...site, goal: true, revealed_by: site.revealed_by === null ? defaultReveal(file, at) : site.revealed_by }
               : { ...site, goal: undefined })}
           />
+          <PlacedChecks site={site} onChange={put} />
         </div>
-      )}
-
-      {site.revealed_by !== null && (
-        <Combobox
-          label="Revealed by"
-          options={revealOptions}
-          value={String(site.revealed_by)}
-          onValueChange={(key) => {
-            if (key !== null) put({ ...site, revealed_by: Number(key) });
-          }}
-        />
       )}
 
       {site.kind === 'gate' && (
@@ -276,33 +295,72 @@ export function SitePanel(props: {
           </div>
         </Group>
       )}
+    </>
+  );
 
-      {(site.kind === 'cutscene' || site.kind === 'battle') && (
-        <PlacedFields site={site} options={options} onChange={put} />
+  return (
+    <div className={styles.panel}>
+      <header className={styles.header}>
+        <div className={styles.headerRow}>
+          {site.kind === 'path' ? <PathHex /> : <GameIcon name={siteIcon(site) ?? kindIcon(site.kind)} size={44} />}
+          <div className={styles.headerText}>
+            <h2 className={styles.heading}>{siteLabel(file, index, resources.talks)}</h2>
+            <p className={styles.meta}>
+              Hex {at[0]}, {at[1]}
+              {site.kind === 'path' && site.hexes.length > 1 ? ` · one of ${site.hexes.length} revealed together` : ''}
+            </p>
+          </div>
+          <IconButton label="Close inspector" icon={<CloseIcon size={16} />} onClick={props.onClose} />
+        </div>
+      </header>
+
+      {site.kind === 'battle' ? (
+        <Tabs className={styles.tabs} value={props.tab} onValueChange={(value) => props.onTabChange(value as BattleTab)}>
+          <TabList aria-label="Battle" className={styles.tabList}>
+            {BATTLE_TABS.map(({ value, label }) => <Tab key={value} value={value} className={styles.tab}>{label}</Tab>)}
+          </TabList>
+          {BATTLE_TABS.map(({ value }) => (
+            <TabPanel key={value} value={value} className={styles.body}>
+              {value === 'site' ? about : (
+                <BattleFields
+                  section={value}
+                  site={site}
+                  resources={resources}
+                  options={options}
+                  difficulty={props.difficulty}
+                  onDifficultyChange={props.onDifficultyChange}
+                  onChange={put}
+                />
+              )}
+            </TabPanel>
+          ))}
+        </Tabs>
+      ) : (
+        <div className={styles.body}>
+          {about}
+          {site.kind === 'cutscene' && (
+            <RewardList
+              label="Clear rewards"
+              rewards={site.clear_bonus ?? []}
+              items={options.items}
+              characters={options.characters}
+              ally={site.chara_icon}
+              minimum={0}
+              onChange={(clear_bonus) => put({ ...site, clear_bonus: clear_bonus.length ? clear_bonus : undefined })}
+            />
+          )}
+          {site.kind === 'treasure' && (
+            <RewardList
+              label="Contents"
+              rewards={site.treasure}
+              items={options.items}
+              minimum={1}
+              onChange={(treasure) => put({ ...site, treasure: treasure as RewardFile[] })}
+            />
+          )}
+        </div>
       )}
-
-      {site.kind === 'battle' && (
-        <BattleFields
-          site={site}
-          resources={resources}
-          options={options}
-          difficulty={props.difficulty}
-          onDifficultyChange={props.onDifficultyChange}
-          onChange={put}
-        />
-      )}
-
-      {site.kind === 'treasure' && (
-        <RewardList
-          label="Contents"
-          rewards={site.treasure}
-          items={options.items}
-          minimum={1}
-          onChange={(treasure) => put({ ...site, treasure })}
-        />
-      )}
-
-            <div className={styles.actions}>
+      <div className={styles.actions}>
         <Button variant="danger" className="game-button" data-tone="danger" onClick={() => props.onChange(clearHex(file, at))}>
           Delete
         </Button>
@@ -379,56 +437,58 @@ interface PanelOptions {
 }
 
 function PlacedFields(props: { site: Placed; options: PanelOptions; onChange: (site: Placed) => void }) {
-  const { site } = props;
+  const { site, options } = props;
   const optional = (key: string | null) => (key === null ? undefined : Number(key));
   return (
     <>
       {site.kind === 'cutscene' && (
-        <>
-          <Combobox
-            label="Character icon"
-            options={props.options.characters}
-            value={site.chara_icon === undefined ? null : String(site.chara_icon)}
-            clearable
-            onValueChange={(key) => props.onChange({ ...site, chara_icon: optional(key), joins: key === null ? undefined : site.joins })}
-          />
-          <Checkbox
-            label="This character joins the party"
-            checked={site.joins === true}
-            disabled={site.chara_icon === undefined}
-            onCheckedChange={(checked) => props.onChange({ ...site, joins: checked ? true : undefined })}
-          />
-        </>
+        <Combobox
+          label="Character icon"
+          options={options.characters}
+          value={site.chara_icon === undefined ? null : String(site.chara_icon)}
+          clearable
+          onValueChange={(key) => props.onChange({ ...site, chara_icon: optional(key) })}
+        />
+      )}
+      {site.kind === 'battle' && (
+        <Combobox
+          label="Stage"
+          options={options.stages}
+          value={site.stage_id === undefined ? null : String(site.stage_id)}
+          clearable
+          onValueChange={(key) => props.onChange({ ...site, stage_id: optional(key) })}
+        />
       )}
       <Combobox
         label="Grants summon"
-        options={props.options.summons}
+        options={options.summons}
         value={site.grants_summon === undefined ? null : String(site.grants_summon)}
         clearable
         onValueChange={(key) => props.onChange({ ...site, grants_summon: optional(key) })}
       />
-      <Checkbox
-        label={<span className={styles.iconLabel}><img src={torsionSrc()} alt="" width={20} height={20} />Torsion</span>}
-        title="The game draws a Torsion, its swirling vortex, one hex above this site, from the chapter's start."
-        checked={site.torsion === true}
-        onCheckedChange={(checked) => props.onChange({ ...site, torsion: checked ? true : undefined })}
-      />
-      {site.kind === 'cutscene' && (
-        <RewardList
-          label="Initial clear bonus"
-          description="Given the first time the cutscene is watched."
-          rewards={site.clear_bonus ?? []}
-          items={props.options.items}
-          minimum={0}
-          onChange={(clear_bonus) => props.onChange({ ...site, clear_bonus: clear_bonus.length ? clear_bonus : undefined })}
-        />
-      )}
     </>
   );
 }
 
-/** What a mission pays when its file names no reward (rewardFromFile's fallback). */
-const DEFAULT_MISSION_REWARD: RewardFile = { gems: 20 };
+function PlacedChecks({ site, onChange }: { site: Placed; onChange: (site: Placed) => void }) {
+  return (
+    <>
+      <Checkbox
+        label={<span className={styles.iconLabel}><img src={torsionSrc()} alt="" width={20} height={20} />Torsion</span>}
+        title="The game draws a Torsion, its swirling vortex, one hex above this site, from the chapter's start."
+        checked={site.torsion === true}
+        onCheckedChange={(checked) => onChange({ ...site, torsion: checked ? true : undefined })}
+      />
+    </>
+  );
+}
+
+/** A battle's types, each with its own helmet on the map. */
+const BATTLE_TYPES: { label: string; flags: Pick<Battle, 'strong_enemy' | 'side_quest'> }[] = [
+  { label: 'Battle', flags: {} },
+  { label: 'Strong enemy', flags: { strong_enemy: true } },
+  { label: 'Side quest', flags: { side_quest: true } },
+];
 
 const MISSION_KINDS = [
   { kind: 'no_kos', type: MISSION_TYPES.no_kos, fallback: 'Clear without any KOs' },
@@ -451,6 +511,8 @@ function missionKind(mission: MissionFile): MissionKind {
 /** Enemy slots are lettered A, B, C… within a wave, falling back to numbers past Z. */
 const slotName = (enemyIndex: number) => (enemyIndex < 26 ? String.fromCharCode(65 + enemyIndex) : String(enemyIndex + 1));
 
+type BattleSection = Exclude<BattleTab, 'site'>;
+
 /** What each of Hard's own values is called in the panel. */
 const CONTENT_LABELS: Record<ReturnType<typeof hardKeys>[number], string> = {
   waves: 'waves',
@@ -464,6 +526,7 @@ const CONTENT_LABELS: Record<ReturnType<typeof hardKeys>[number], string> = {
 };
 
 function BattleFields(props: {
+  section: BattleSection;
   site: Battle;
   resources: Resources;
   options: PanelOptions;
@@ -474,65 +537,42 @@ function BattleFields(props: {
   const { site } = props;
   const own = hardKeys(site);
   return (
-    <>
-      <Combobox
-        label="Stage"
-        options={props.options.stages}
-        value={site.stage_id === undefined ? null : String(site.stage_id)}
-        clearable
-        onValueChange={(key) => props.onChange({ ...site, stage_id: key === null ? undefined : Number(key) })}
-      />
-      <div className={styles.checks}>
-        <Checkbox
-          label={<span className={styles.iconLabel}><GameIcon name="helmet-gold" size={20} />Strong enemy</span>}
-          title="The game draws this battle with a gold helmet."
-          checked={site.strong_enemy === true}
-          onCheckedChange={(checked) => props.onChange({ ...site, strong_enemy: checked ? true : undefined, side_quest: checked ? undefined : site.side_quest })}
+    <Tabs className={styles.difficultyTabs} value={props.difficulty} onValueChange={(value) => props.onDifficultyChange(value as Difficulty)}>
+      <TabList aria-label="Difficulty" className={styles.difficultyList}>
+        {DIFFICULTIES.map(({ value, label }) => (
+          <Tab key={value} value={value} className={styles.difficultyTab}>
+            <img src={difficultySrc(value)} alt={label} width={201} height={64} />
+          </Tab>
+        ))}
+      </TabList>
+      <TabPanel value="normal" className={styles.difficulty}>
+        <BattleContent section={props.section} site={site} resources={props.resources} options={props.options} onChange={props.onChange} />
+      </TabPanel>
+      <TabPanel value="hard" className={styles.difficulty}>
+        {own.length > 0 ? (
+          <div className={styles.hardNote}>
+            <p className={styles.meta}>Hard has its own {own.map((key) => CONTENT_LABELS[key]).join(', ')}. The rest follows Normal.</p>
+            <Button size="sm" variant="secondary" onClick={() => props.onChange(battleFor(site, 'normal'))}>
+              Reset to Normal
+            </Button>
+          </div>
+        ) : (
+          <p className={styles.meta}>Hard is the same as Normal here. Change anything below to give Hard its own value.</p>
+        )}
+        <BattleContent
+          section={props.section}
+          site={battleFor(site, 'hard')}
+          resources={props.resources}
+          options={props.options}
+          onChange={(edited) => props.onChange(withHard(site, edited))}
         />
-        <Checkbox
-          label={<span className={styles.iconLabel}><GameIcon name="helmet-green" size={20} />Side quest</span>}
-          title="The game draws this battle with a green helmet."
-          checked={site.side_quest === true}
-          onCheckedChange={(checked) => props.onChange({ ...site, side_quest: checked ? true : undefined, strong_enemy: checked ? undefined : site.strong_enemy })}
-        />
-      </div>
-
-      <Tabs value={props.difficulty} onValueChange={(value) => props.onDifficultyChange(value as Difficulty)}>
-        <TabList aria-label="Difficulty" className={styles.difficultyList}>
-          {DIFFICULTIES.map(({ value, label }) => (
-            <Tab key={value} value={value} className={styles.difficultyTab}>
-              <img src={difficultySrc(value)} alt={label} width={201} height={64} />
-            </Tab>
-          ))}
-        </TabList>
-        <TabPanel value="normal" className={styles.difficulty}>
-          <BattleContent site={site} resources={props.resources} options={props.options} onChange={props.onChange} />
-        </TabPanel>
-        <TabPanel value="hard" className={styles.difficulty}>
-          {own.length > 0 ? (
-            <div className={styles.hardNote}>
-              <p className={styles.meta}>Hard has its own {own.map((key) => CONTENT_LABELS[key]).join(', ')}. The rest follows Normal.</p>
-              <Button size="sm" variant="secondary" onClick={() => props.onChange(battleFor(site, 'normal'))}>
-                Reset to Normal
-              </Button>
-            </div>
-          ) : (
-            <p className={styles.meta}>Hard is the same as Normal here. Change anything below to give Hard its own value.</p>
-          )}
-          <BattleContent
-            site={battleFor(site, 'hard')}
-            resources={props.resources}
-            options={props.options}
-            onChange={(edited) => props.onChange(withHard(site, edited))}
-          />
-        </TabPanel>
-      </Tabs>
-    </>
+      </TabPanel>
+    </Tabs>
   );
 }
 
 /** A battle's enemies, targets and rewards on one difficulty. */
-function BattleContent(props: { site: Battle; resources: Resources; options: PanelOptions; onChange: (site: Battle) => void }) {
+function BattleContent(props: { section: BattleSection; site: Battle; resources: Resources; options: PanelOptions; onChange: (site: Battle) => void }) {
   const { site, resources } = props;
   const missionText = (type: number, fallback: string) =>
     (resources.missions.find((row) => row.id === type)?.name ?? fallback).replace('%d', 'N').replace('%s', '…');
@@ -548,14 +588,14 @@ function BattleContent(props: { site: Battle; resources: Resources; options: Pan
     props.onChange({ ...site, missions });
   }
 
-  function setMissionReward(slot: number, reward: RewardFile) {
+  function setMissionReward(slot: number, reward: RewardFile | null) {
     const mission = site.missions[slot];
     setMission(slot, mission === 'no_kos' ? { no_kos: true, reward } : { ...mission, reward });
   }
 
   function retype(slot: number, kind: MissionKind) {
     const old = site.missions[slot];
-    const extra = old !== 'no_kos' && 'reward' in old && old.reward ? { reward: old.reward } : {};
+    const extra = old !== 'no_kos' && old.reward !== undefined ? { reward: old.reward } : {};
     const firstCharacter = resources.characters[0];
     const firstAbility = resources.abilities[0];
     switch (kind) {
@@ -567,88 +607,93 @@ function BattleContent(props: { site: Battle; resources: Resources; options: Pan
     }
   }
 
-  return (
+  if (props.section === 'enemies') return (
     <>
-      <Group legend="Waves">
-        {site.waves.map((wave, waveIndex) => (
-          <Group key={waveIndex} legend={`Wave ${waveIndex + 1}`} className={styles.wave}>
-            {site.waves.length > 1 && (
-              <Button
-                size="sm"
-                variant="secondary"
-                className={styles.waveRemove}
-                onClick={() => setWaves(site.waves.filter((_, i) => i !== waveIndex))}
-              >
-                Remove wave<span className="sr-only"> {waveIndex + 1}</span>
-              </Button>
-            )}
-            {wave.map((enemy, enemyIndex) => {
-              const slot = slotName(enemyIndex);
-              return (
-                <div key={enemyIndex} className={styles.enemy}>
-                  <Combobox
-                    label={<Label text={`Enemy ${slot}`} context={`wave ${waveIndex + 1}`} />}                    options={props.options.enemies}
-                    value={String(enemy.enemy)}
-                    onValueChange={(key) => {
-                      if (key === null) return;
-                      const waves = site.waves.map((row) => row.slice());
-                      waves[waveIndex][enemyIndex] = { ...enemy, enemy: Number(key) };
-                      setWaves(waves);
-                    }}
-                  />
-                  <TextField
-                    label={<Label text="Level" context={`enemy ${slot}, wave ${waveIndex + 1}`} />}
-                    type="number"
-                    min="1"
-                    value={enemy.level}
-                    onChange={(event) => {
-                      const waves = site.waves.map((row) => row.slice());
-                      waves[waveIndex][enemyIndex] = { ...enemy, level: Math.max(1, Number(event.target.value)) };
-                      setWaves(waves);
-                    }}
-                  />
-                  {wave.length > 1 && (
-                    <IconButton
-                      className={styles.rowRemove}
-                      label={`Remove enemy ${slot} from wave ${waveIndex + 1}`}
-                      icon={<CloseIcon size={16} />}
-                      onClick={() => setWaves(site.waves.map((row, i) => (i === waveIndex ? row.filter((_, j) => j !== enemyIndex) : row)))}
-                    />
-                  )}
-                </div>
-              );
-            })}
+      {site.waves.map((wave, waveIndex) => (
+        <Group key={waveIndex} legend={`Wave ${waveIndex + 1}`} className={styles.card}>
+          {site.waves.length > 1 && (
             <Button
               size="sm"
-              className={styles.add}
-              onClick={() => setWaves(site.waves.map((row, i) => (i === waveIndex ? [...row, { ...row[row.length - 1] }] : row)))}
+              variant="secondary"
+              className={styles.cardRemove}
+              onClick={() => setWaves(site.waves.filter((_, i) => i !== waveIndex))}
             >
-              Add enemy<span className="sr-only"> to wave {waveIndex + 1}</span>
+              Remove wave<span className="sr-only"> {waveIndex + 1}</span>
             </Button>
-          </Group>
-        ))}
-        <Button size="sm" className={styles.add} onClick={() => setWaves([...site.waves, [{ enemy: 1, level: 1 }]])}>
-          Add wave
-        </Button>
-      </Group>
+          )}
+          {wave.map((enemy, enemyIndex) => {
+            const slot = slotName(enemyIndex);
+            return (
+              <div key={enemyIndex} className={styles.enemy}>
+                <span className={styles.letter} aria-hidden="true">{slot}</span>
+                <Combobox
+                  label={<Label text="Enemy" context={`${slot}, wave ${waveIndex + 1}`} />}
+                  options={props.options.enemies}
+                  value={String(enemy.enemy)}
+                  onValueChange={(key) => {
+                    if (key === null) return;
+                    const waves = site.waves.map((row) => row.slice());
+                    waves[waveIndex][enemyIndex] = { ...enemy, enemy: Number(key) };
+                    setWaves(waves);
+                  }}
+                />
+                <TextField
+                  label={<Label text="Level" context={`enemy ${slot}, wave ${waveIndex + 1}`} />}
+                  type="number"
+                  min="1"
+                  value={enemy.level}
+                  onChange={(event) => {
+                    const waves = site.waves.map((row) => row.slice());
+                    waves[waveIndex][enemyIndex] = { ...enemy, level: Math.max(1, Number(event.target.value)) };
+                    setWaves(waves);
+                  }}
+                />
+                {wave.length > 1 && (
+                  <IconButton
+                    className={styles.rowRemove}
+                    label={`Remove enemy ${slot} from wave ${waveIndex + 1}`}
+                    icon={<CloseIcon size={16} />}
+                    onClick={() => setWaves(site.waves.map((row, i) => (i === waveIndex ? row.filter((_, j) => j !== enemyIndex) : row)))}
+                  />
+                )}
+              </div>
+            );
+          })}
+          <Button
+            size="sm"
+            className={styles.add}
+            onClick={() => setWaves(site.waves.map((row, i) => (i === waveIndex ? [...row, { ...row[row.length - 1] }] : row)))}
+          >
+            Add enemy<span className="sr-only"> to wave {waveIndex + 1}</span>
+          </Button>
+        </Group>
+      ))}
+      <Button size="sm" className={styles.add} onClick={() => setWaves([...site.waves, [{ enemy: 1, level: 1 }]])}>
+        Add wave
+      </Button>
+    </>
+  );
 
-      <TextField
-        label="Goal score"
-        type="number"
-        min="0"
-        value={site.goal_score}
-        onChange={(event) => props.onChange({ ...site, goal_score: Number(event.target.value) })}
-      />
-      <Group legend="Score reward">
-        <RewardEditor reward={site.score_reward} items={props.options.items} context="score reward" onChange={(score_reward) => props.onChange({ ...site, score_reward })} />
-      </Group>
-
-      <Group legend="Missions">
-        {site.missions.map((mission, slot) => {
-          const kind = missionKind(mission);
-          const name = `Mission ${slot + 1}`;
-          return (
-            <div key={slot} className={styles.mission}>
+  if (props.section === 'goals') return (
+    <>
+      <div className={styles.goal}>
+        <div className={styles.mission}>
+          <TextField
+            label="Goal score"
+            type="number"
+            min="0"
+            value={site.goal_score}
+            onChange={(event) => props.onChange({ ...site, goal_score: Number(event.target.value) })}
+          />
+        </div>
+        <RewardEditor optional reward={site.score_reward} items={props.options.items} context="score reward" onChange={(score_reward) => props.onChange({ ...site, score_reward: score_reward as RewardFile | null })} />
+      </div>
+      {site.missions.map((mission, slot) => {
+        const kind = missionKind(mission);
+        const name = `Mission ${slot + 1}`;
+        return (
+          <div key={slot} className={styles.goal}>
+            <div className={styles.mission}>
               <Select label={name} options={missionOptions} value={kind} onValueChange={(next) => next && retype(slot, next as MissionKind)} />
               {mission !== 'no_kos' && 'within_turns' in mission && (
                 <TextField
@@ -690,26 +735,28 @@ function BattleContent(props: { site: Battle; resources: Resources; options: Pan
                   }}
                 />
               )}
-              <RewardEditor
-                reward={(mission !== 'no_kos' && mission.reward) || DEFAULT_MISSION_REWARD}
-                items={props.options.items}
-                context={`${name.toLowerCase()} reward`}
-                onChange={(reward) => setMissionReward(slot, reward)}
-              />
             </div>
-          );
-        })}
-      </Group>
-
-      <RewardList
-        label="Initial clear bonus"
-        description="Given on the first clear. Left empty, the game gives 20 gems."
-        rewards={site.clear_bonus ?? []}
-        items={props.options.items}
-        minimum={0}
-        onChange={(clear_bonus) => props.onChange({ ...site, clear_bonus: clear_bonus.length ? clear_bonus : undefined })}
-      />
+            <RewardEditor
+              optional
+              reward={missionReward(mission)}
+              items={props.options.items}
+              context={`${name.toLowerCase()} reward`}
+              onChange={(reward) => setMissionReward(slot, reward as RewardFile | null)}
+            />
+          </div>
+        );
+      })}
     </>
+  );
+
+  return (
+    <RewardList
+      label="Initial clear bonus"
+      rewards={site.clear_bonus ?? []}
+      items={props.options.items}
+      minimum={0}
+      onChange={(clear_bonus) => props.onChange({ ...site, clear_bonus: clear_bonus.length ? (clear_bonus as RewardFile[]) : undefined })}
+    />
   );
 }
 
@@ -719,45 +766,67 @@ const REWARD_KINDS = [
   { value: 'item', label: 'Item' },
 ];
 
-function rewardKind(reward: RewardFile): 'gems' | 'gil' | 'item' {
-  if ('gems' in reward) return 'gems';
-  if ('gil' in reward) return 'gil';
-  return 'item';
-}
+const NO_REWARD = { value: 'none', label: 'None' };
+const ALLY_KIND = { value: 'ally', label: 'Ally' };
 
-function RewardEditor(props: { reward: RewardFile; items: Option[]; context: string; onChange: (reward: RewardFile) => void }) {
+/** Gems, gil, an item or an ally, on one line. Only a list that is given `characters` offers an ally. */
+function RewardEditor(props: {
+  reward: CutsceneRewardFile | null;
+  /** Offer None. A list has its own way to remove a reward. */
+  optional?: boolean;
+  items: Option[];
+  characters?: Option[];
+  /** The character to start from when Ally is picked. */
+  ally?: number;
+  context: string;
+  onChange: (reward: CutsceneRewardFile | null) => void;
+}) {
   const { reward } = props;
-  const kind = rewardKind(reward);
-  const amount = 'gems' in reward ? reward.gems : 'gil' in reward ? reward.gil : reward.num;
+  const kind = !reward ? 'none' : 'gems' in reward ? 'gems' : 'gil' in reward ? 'gil' : 'ally' in reward ? 'ally' : 'item';
+  const amount = !reward ? 1 : 'gems' in reward ? reward.gems : 'gil' in reward ? reward.gil : 'ally' in reward ? 1 : reward.num;
   const setAmount = (value: number) => {
     const n = Math.max(1, value);
+    if (!reward) return;
     if ('gems' in reward) props.onChange({ gems: n });
     else if ('gil' in reward) props.onChange({ gil: n });
-    else props.onChange({ ...reward, num: n });
+    else if (!('ally' in reward)) props.onChange({ ...reward, num: n });
   };
   return (
     <div className={styles.reward}>
       <Select
-        label={<Label text="Kind" context={props.context} />}
-        options={REWARD_KINDS}
+        label={<Label text="Reward" context={props.context} />}
+        options={[...(props.optional ? [NO_REWARD] : []), ...REWARD_KINDS, ...(props.characters ? [ALLY_KIND] : [])]}
         value={kind}
         onValueChange={(next) => {
-          if (next === 'gems') props.onChange({ gems: amount });
+          if (next === kind) return;
+          if (next === 'none') props.onChange(null);
+          else if (next === 'gems') props.onChange({ gems: amount });
           else if (next === 'gil') props.onChange({ gil: amount });
+          else if (next === 'ally') props.onChange({ ally: props.ally ?? Number(props.characters?.[0]?.value ?? 1) });
           else if (next === 'item') {
             const [type, id] = (props.items[0]?.value ?? '11:2').split(':').map(Number);
             props.onChange({ item_type: type, item_id: id, num: amount });
           }
         }}
       />
-      <TextField
-        label={<Label text="Amount" context={props.context} />}
-        type="number"
-        min="1"
-        value={amount}
-        onChange={(event) => setAmount(Number(event.target.value))}
-      />
-      {kind === 'item' && 'item_type' in reward && (
+      {reward && ('ally' in reward ? (
+        <Combobox
+          label={<Label text="Character" context={props.context} />}
+          className={styles.rewardAlly}
+          options={props.characters ?? []}
+          value={String(reward.ally)}
+          onValueChange={(key) => key !== null && props.onChange({ ally: Number(key) })}
+        />
+      ) : (
+        <TextField
+          label={<Label text="Amount" context={props.context} />}
+          type="number"
+          min="1"
+          value={amount}
+          onChange={(event) => setAmount(Number(event.target.value))}
+        />
+      ))}
+      {reward && 'item_type' in reward && (
         <Combobox
           label={<Label text="Item" context={props.context} />}
           className={styles.rewardItem}
@@ -776,37 +845,36 @@ function RewardEditor(props: { reward: RewardFile; items: Option[]; context: str
 
 function RewardList(props: {
   label: string;
-  description?: string;
-  rewards: RewardFile[];
+  rewards: CutsceneRewardFile[];
   items: Option[];
+  characters?: Option[];
+  ally?: number;
   minimum: number;
-  onChange: (rewards: RewardFile[]) => void;
+  onChange: (rewards: CutsceneRewardFile[]) => void;
 }) {
   return (
-    <Group legend={props.label}>
-      {props.description && <p className={styles.meta}>{props.description}</p>}
-      {props.rewards.length === 0 && <p className={styles.meta}>None.</p>}
+    <Group legend={props.label} className={styles.card}>
       {props.rewards.map((reward, index) => (
-        <Group key={index} legend={`Reward ${index + 1}`} className={styles.wave}>
-          {props.rewards.length > props.minimum && (
-            <Button
-              size="sm"
-              variant="secondary"
-              className={styles.waveRemove}
-              onClick={() => props.onChange(props.rewards.filter((_, i) => i !== index))}
-            >
-              Remove reward<span className="sr-only"> {index + 1}</span>
-            </Button>
-          )}
+        <div key={index} className={styles.rewardRow}>
+          <span className={styles.letter} aria-hidden="true">{index + 1}</span>
           <RewardEditor
             reward={reward}
             items={props.items}
-            context={`${props.label.toLowerCase()} reward ${index + 1}`}
-            onChange={(next) => props.onChange(props.rewards.map((row, i) => (i === index ? next : row)))}
+            characters={props.characters}
+            ally={props.ally}
+            context={`${props.label.toLowerCase()} ${index + 1}`}
+            onChange={(next) => next && props.onChange(props.rewards.map((row, i) => (i === index ? next : row)))}
           />
-        </Group>
+          {props.rewards.length > props.minimum && (
+            <IconButton
+              label={`Remove reward ${index + 1}`}
+              icon={<CloseIcon size={16} />}
+              onClick={() => props.onChange(props.rewards.filter((_, i) => i !== index))}
+            />
+          )}
+        </div>
       ))}
-      <Button size="sm" className={styles.add} onClick={() => props.onChange([...props.rewards, { gil: 1000 }])}>
+      <Button size="sm" className={styles.add} onClick={() => props.onChange([...props.rewards, { gems: 50 }])}>
         Add reward
       </Button>
     </Group>
