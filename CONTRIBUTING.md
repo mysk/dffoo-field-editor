@@ -49,8 +49,10 @@ Pull requests are squashed into one commit named after the pull request, so writ
 | Path | What it holds |
 | --- | --- |
 | `src/components/` | The page: the map, side panel and dialogs |
+| `src/ui/` | Buttons, dialogs, lists and other controls |
+| `src/data/` | The game's names and ids, taken from the English client |
 | `src/lib/field/` | The file format, the problem checks and the hex grid |
-| `src/lib/` | Editing, links, names and images |
+| `src/lib/` | Editing, links and images |
 | `test/` | The tests |
 | `examples/` | A finished Chapter 1 |
 

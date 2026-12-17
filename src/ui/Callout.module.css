@@ -1,0 +1,45 @@
+.callout {
+  --_tone: var(--accent);
+  --_bg: var(--accent-soft);
+
+  display: flex;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid color-mix(in oklab, var(--_tone) 35%, transparent);
+  border-radius: var(--radius-sm);
+  background: var(--_bg);
+}
+
+.icon {
+  flex: none;
+  color: var(--_tone);
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+  font-size: var(--text-small);
+}
+
+.title {
+  font-size: var(--text-body);
+  font-weight: var(--weight-semibold);
+}
+
+.warning {
+  --_tone: var(--warning);
+  --_bg: var(--warning-soft);
+}
+
+.danger {
+  --_tone: var(--danger);
+  --_bg: var(--danger-soft);
+}
+
+@media (forced-colors: active) {
+  .callout {
+    border-color: CanvasText;
+  }
+}

@@ -1,10 +1,9 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Button, Callout, CopyField, Dialog, DialogClose, GameIcon } from '@dff-oo/omnia-ui';
+import { Button, Callout, CopyField, Dialog, DialogClose, GameIcon } from '../ui';
 import type { FieldFile } from '../lib/field/schema';
 import { downloadField, fieldFileName } from '../lib/edit';
-import { mapIcon } from '../lib/game-icons';
 import { encodeField } from '../lib/share';
 import styles from './Editor.module.css';
 
@@ -66,12 +65,12 @@ export function SaveField(props: {
       <div className={styles.dialogBody}>
         {props.problems.length === 0 ? (
           <div className={styles.moogle}>
-            <GameIcon name={mapIcon('sticker-awesome')} size={96} />
+            <GameIcon name="sticker-awesome" size={96} />
             <p>No problems found. This map is ready to submit.</p>
           </div>
         ) : (
           <div className={styles.moogle}>
-            <GameIcon name={mapIcon('sticker-dont-give-up')} size={96} />
+            <GameIcon name="sticker-dont-give-up" size={96} />
             <Callout tone="warning" title="This map isn't finished">
             <p className={styles.note}>You can save it now and carry on later. Fix these before you submit it:</p>
             <ul className={styles.errorList}>
