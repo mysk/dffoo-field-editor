@@ -17,8 +17,27 @@ export interface NameTables {
 
 export interface FieldProblem {
   file: string;
+  /** Names sites by kind and hex. The editor gives out quest ids itself and never shows them. */
   message: string;
+  /** x, y and level of the hex to show for it. */
+  hex?: [number, number, number];
 }
+
+type Site = CompiledFile['sites'][number];
+
+const at = (site: Site): [number, number, number] => [site.hexX, site.hexY, site.hexZ ?? 0];
+
+/** A site as messages name it: "Battle at 4, 5", or "Battle at 4, 5 on Map 2". */
+function placeName(kind: string, [x, y, level]: readonly [number, number, number]): string {
+  return `${kind[0].toUpperCase()}${kind.slice(1)} at ${x}, ${y}${level ? ` on Map ${level + 1}` : ''}`;
+}
+
+const place = (site: Site): string => placeName(site.kind, at(site));
+
+/** Inside a sentence: "battle at 4, 5". */
+const inText = (name: string): string => name[0].toLowerCase() + name.slice(1);
+
+const list = (names: string[]): string => names.map(inText).join('; ');
 
 interface Expanded {
   file: string;
@@ -47,7 +66,7 @@ export function checkFields(
 ): FieldProblem[] {
   const problems: FieldProblem[] = [];
   const expanded: Expanded[] = [];
-  const questFiles = new Map<number, string>();
+  const questFiles = new Map<number, { file: string; place: string }>();
 
   for (const file of files) {
     const parsed = fieldFileSchema.safeParse(file.data);
@@ -55,10 +74,14 @@ export function checkFields(
     if (!parsed.success) {
       for (const issue of parsed.error.issues) {
         const site = 'file' in draft && issue.path[0] === 'sites' ? draft.file.sites[Number(issue.path[1])] : undefined;
-        const where = site
-          ? `quest ${site.kind === 'path' ? site.first_quest_id : site.quest_id}, ${issue.path.slice(2).join('.')}`
-          : issue.path.join('.') || '(file)';
-        problems.push({ file: file.name, message: `${where}: ${issue.message}` });
+        if (!site) {
+          problems.push({ file: file.name, message: `${issue.path.join('.') || '(file)'}: ${issue.message}` });
+          continue;
+        }
+        const hex: [number, number, number] = [...(site.kind === 'path' ? site.hexes[0] : site.hex), site.level ?? 0];
+        const key = issue.path.slice(2).join('.').replaceAll('_', ' ');
+        const where = key === 'name' || key === 'opens when' ? '' : `${key}: `;
+        problems.push({ file: file.name, hex, message: `${placeName(site.kind, hex)}: ${where}${issue.message}` });
       }
     }
     // A file with only blanks left to fill in still gets every other check, so the list is complete.
@@ -66,33 +89,37 @@ export function checkFields(
     const data = draft.file;
     const compiled = compileFieldFile(data);
     expanded.push({ file: file.name, fieldId: data.field, compiled });
-    const ids = compiled.sites.map((site) => site.questId);
-    for (const questId of ids) {
+    for (const site of compiled.sites) {
+      const { questId } = site;
       const previous = questFiles.get(questId);
       if (previous) {
-        problems.push({ file: file.name, message: `quest ${questId} is also used in ${previous}` });
+        problems.push({ file: file.name, hex: at(site), message: `${place(site)} has the same quest id as the ${inText(previous.place)}${previous.file === file.name ? '' : ` in ${previous.file}`}. Delete one and place it again.` });
       } else {
-        questFiles.set(questId, file.name);
+        questFiles.set(questId, { file: file.name, place: place(site) });
       }
       if (questId === fieldClearMarker(data.field)) {
         problems.push({
           file: file.name,
-          message: `quest ${questId} is reserved for the field ${data.field} clear marker`,
+          hex: at(site),
+          message: `${place(site)} has the quest id the game keeps for clearing the chapter. Delete it and place it again.`,
         });
       }
     }
     for (const site of data.sites) {
+      if (site.kind !== 'cutscene' && site.kind !== 'battle') continue;
+      const hex: [number, number, number] = [...site.hex, site.level ?? 0];
+      const name = placeName(site.kind, hex);
       if (site.kind === 'cutscene' && !site.before_talk) {
-        problems.push({ file: file.name, message: `cutscene ${site.quest_id} has no talk; its name comes from the talk title` });
+        problems.push({ file: file.name, hex, message: `${name}: choose which cutscene plays` });
       }
       if (site.kind === 'cutscene' && site.joins && !site.chara_icon) {
-        problems.push({ file: file.name, message: `cutscene ${site.quest_id} joins nobody: the character on its icon joins, and it has no icon` });
+        problems.push({ file: file.name, hex, message: `${name}: choose the character who joins` });
       }
-      if ((site.kind === 'cutscene' || site.kind === 'battle') && site.revealed_by === null && site.goal) {
-        problems.push({ file: file.name, message: `quest ${site.quest_id} is both the start and the goal; a site can only be one` });
+      if (site.revealed_by === null && site.goal) {
+        problems.push({ file: file.name, hex, message: `${name} is both the start and the goal; a site can only be one` });
       }
       if (site.kind === 'battle' && site.strong_enemy && site.side_quest) {
-        problems.push({ file: file.name, message: `quest ${site.quest_id} is both a strong enemy and a side quest; a battle can only be one` });
+        problems.push({ file: file.name, hex, message: `${name} is both a strong enemy and a side quest; a battle can only be one` });
       }
     }
     if (names) {
@@ -112,63 +139,67 @@ export function checkFields(
     group.push(entry);
     byField.set(entry.fieldId, group);
   }
-  for (const [fieldId, group] of byField) {
-    problems.push(...fieldProblems(fieldId, group));
+  for (const group of byField.values()) {
+    problems.push(...fieldProblems(group));
   }
   return problems;
 }
 
 /** A compiled site as a map cell, with where it leads when it is stairs. */
-function cellOf(site: CompiledFile['sites'][number]): Hex & { id: number; to?: Hex } {
+function cellOf(site: Site): Hex & { id: number; to?: Hex } {
   return { id: site.questId, x: site.hexX, y: site.hexY, level: site.hexZ, to: site.warpTo };
 }
 
-function fieldProblems(fieldId: number, group: Expanded[]): FieldProblem[] {
+function fieldProblems(group: Expanded[]): FieldProblem[] {
   const problems: FieldProblem[] = [];
   const file = group.map((entry) => entry.file).join(', ');
   const sites = group.flatMap((entry) => entry.compiled.sites);
   if (sites.length === 0) return problems;
   const starts = sites.filter((site) => site.revealedBy === null);
   if (starts.length !== 1) {
-    problems.push({ file, message: `field ${fieldId} has ${starts.length} start sites; it needs one` });
+    problems.push({ file, message: starts.length ? `The map has ${starts.length} starts; it needs one` : 'The map has no start. Tick Start on its first cutscene or battle.' });
   }
   const goals = group.map((entry) => entry.compiled.goalQuestId).filter((id) => id !== null);
   if (goals.length !== 1) {
-    problems.push({ file, message: `field ${fieldId} has ${goals.length} goals; it needs one` });
+    problems.push({ file, message: goals.length ? `The map has ${goals.length} goals; it needs one` : 'The map has no goal. Tick Goal on its last cutscene or battle.' });
   }
   const byId = new Map(sites.map((site) => [site.questId, site]));
-  const hexes = new Map<string, number[]>();
+  const name = (id: number): string => {
+    const site = byId.get(id);
+    return site ? place(site) : 'A deleted site';
+  };
+  const hexes = new Map<string, Site[]>();
   for (const site of sites) {
     const key = `${site.hexX},${site.hexY}${site.hexZ ? ` on map ${site.hexZ + 1}` : ''}`;
     const group = hexes.get(key) ?? [];
-    group.push(site.questId);
+    group.push(site);
     hexes.set(key, group);
   }
-  for (const [key, occupants] of hexes) {
+  for (const occupants of hexes.values()) {
     if (occupants.length < 2) continue;
-    problems.push({ file, message: `quest ${occupants[1]} shares hex ${key} with quest ${occupants[0]}` });
+    problems.push({ file, hex: at(occupants[1]), message: `${place(occupants[1])} shares its hex with a ${occupants[0].kind}` });
   }
   const known = new Set(sites.map((site) => site.questId));
   for (const site of sites) {
     if (site.revealedBy !== null && !known.has(site.revealedBy)) {
-      problems.push({ file, message: `quest ${site.questId} is revealed by ${site.revealedBy}, which is not on this field` });
+      problems.push({ file, hex: at(site), message: `${place(site)}: what revealed it was deleted. Choose another under Revealed by.` });
     }
     if (site.warpTo) {
       const to = site.warpTo;
-      if (sameCell(to, cellOf(site))) problems.push({ file, message: `quest ${site.questId} is stairs with no destination` });
+      if (sameCell(to, cellOf(site))) problems.push({ file, hex: at(site), message: `${place(site)} lead nowhere. Pick a hex for them.` });
       else if (!sites.some((other) => sameCell(to, cellOf(other)))) {
-        problems.push({ file, message: `quest ${site.questId} is stairs to hex ${to.x},${to.y} on map ${to.level + 1}, which is empty` });
+        problems.push({ file, hex: at(site), message: `${place(site)} lead to ${to.x}, ${to.y} on Map ${to.level + 1}, which is empty` });
       }
     }
     if (site.kind !== 'gate') continue;
     const listed = new Set<number>();
     for (const cond of site.opensWhen ?? []) {
       if (cond === site.questId) {
-        problems.push({ file, message: `quest ${site.questId} opens when it is cleared itself` });
+        problems.push({ file, hex: at(site), message: `${place(site)} waits on itself` });
       } else if (listed.has(cond)) {
-        problems.push({ file, message: `quest ${site.questId} lists quest ${cond} twice` });
+        problems.push({ file, hex: at(site), message: `${place(site)} lists the ${inText(name(cond))} twice` });
       } else if (!known.has(cond)) {
-        problems.push({ file, message: `quest ${site.questId} opens when ${cond}, which is not on this field` });
+        problems.push({ file, hex: at(site), message: `${place(site)} waits on something that was deleted. Remove it under Opens when cleared.` });
       }
       listed.add(cond);
     }
@@ -176,7 +207,7 @@ function fieldProblems(fieldId: number, group: Expanded[]): FieldProblem[] {
   const seen = new Set<number>();
   const visit = (questId: number, stack: number[]): void => {
     if (stack.includes(questId)) {
-      problems.push({ file, message: `reveal cycle ${[...stack, questId].join(' -> ')}` });
+      problems.push({ file, hex: byId.has(questId) ? at(byId.get(questId)!) : undefined, message: `These wait on each other, so none can appear: ${list([...stack, questId].map(name))}` });
       return;
     }
     if (seen.has(questId)) return;
@@ -189,7 +220,7 @@ function fieldProblems(fieldId: number, group: Expanded[]): FieldProblem[] {
   if (starts.length === 1) {
     const lost = stranded(sites.map(cellOf), starts[0].questId);
     if (lost.length) {
-      problems.push({ file, message: `quests not connected to the start: ${lost.join(', ')}` });
+      problems.push({ file, hex: at(byId.get(lost[0])!), message: `Not connected to the start: ${list(lost.map(name))}` });
     }
     for (const revealer of sites) {
       if (!sites.some((site) => site.revealedBy === revealer.questId)) continue;
@@ -197,7 +228,8 @@ function fieldProblems(fieldId: number, group: Expanded[]): FieldProblem[] {
         for (const [site, neighbour] of leaksPastGate(sites, revealer, adjacent)) {
           problems.push({
             file,
-            message: `quest ${site} is behind gate ${revealer.questId} but touches quest ${neighbour}, so it shows before the gate opens`,
+            hex: at(byId.get(site)!),
+            message: `${name(site)} is behind the ${inText(place(revealer))} but touches the ${inText(name(neighbour))}, so it shows before the gate opens`,
           });
         }
       }
@@ -215,7 +247,8 @@ function fieldProblems(fieldId: number, group: Expanded[]): FieldProblem[] {
       if (lost.length) {
         problems.push({
           file,
-          message: `clearing quest ${revealer.questId} reveals quests ${lost.join(', ')}, which touch no hex already showing`,
+          hex: at(byId.get(lost[0])!),
+          message: `Clearing the ${inText(place(revealer))} reveals hexes that touch nothing already showing: ${list(lost.map(name))}`,
         });
       }
     }

@@ -41,8 +41,10 @@ export function questHexes(file: FieldFile): { questId: number; hex: HexAt; site
 }
 
 export function suggestId(file: FieldFile, taken: readonly number[] = []): number {
-  const ids = [...questHexes(file).map((row) => row.questId), ...taken];
-  let next = (ids.length ? Math.max(...ids) : file.field * 1000) + 1;
+  // An id a deleted site left behind is not used again, or what followed that site would follow the new one.
+  const named = file.sites.flatMap((site) => [site.revealed_by ?? 0, ...(site.kind === 'gate' ? site.opens_when : [])]);
+  const ids = [...questHexes(file).map((row) => row.questId), ...named, ...taken];
+  let next = (file.sites.length || taken.length ? Math.max(...ids) : file.field * 1000) + 1;
   if (next === fieldClearMarker(file.field)) next += 1;
   return next;
 }
@@ -120,9 +122,11 @@ export function gateRequirement(
     const name = names.characters.find((character) => character.id === site.chara_icon)?.name;
     if (name) return `Make ${name} an ally`;
   }
-  if (site?.kind === 'cutscene') return `Clear ${names.talks.find((talk) => talk.id === site.before_talk)?.name ?? `quest ${questId}`}`;
-  if (site?.kind === 'battle' || site?.kind === 'treasure') return `Clear ${site.name || `quest ${questId}`}`;
-  return `Clear quest ${questId}`;
+  if (!row || !site) return 'Deleted';
+  const where = `at ${row.hex[0]}, ${row.hex[1]}`;
+  if (site.kind === 'cutscene') return `Clear ${names.talks.find((talk) => talk.id === site.before_talk)?.name ?? `cutscene ${where}`}`;
+  if (site.kind === 'battle' || site.kind === 'treasure') return `Clear ${site.name || `${site.kind} ${where}`}`;
+  return `Clear ${site.kind} ${where}`;
 }
 
 export function newSite(file: FieldFile, kind: Kind, at: HexAt): FieldSiteFile {
