@@ -1,0 +1,352 @@
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--omnia-space-4);
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--omnia-space-1);
+}
+
+.headerRow {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--omnia-space-3);
+}
+
+.heading {
+  font-size: 1.375rem;
+  overflow-wrap: anywhere;
+}
+
+.meta {
+  color: var(--omnia-fg-muted);
+  font-size: var(--omnia-text-small);
+}
+
+.headerText {
+  flex: 1;
+  min-width: 0;
+}
+
+/* The same colours as a path on the map. */
+.pathHex {
+  flex: none;
+  width: 48px;
+}
+
+.pathHex polygon {
+  fill: rgb(24 255 230 / 0.22);
+  stroke: #2ef5e6;
+  stroke-width: 6;
+}
+
+/* Each kind as it looks on the map. */
+.kinds {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--omnia-space-2);
+}
+
+.kinds button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--omnia-space-1);
+  padding: var(--omnia-space-2) 0;
+  border: 1px solid transparent;
+  border-radius: var(--omnia-radius-sm);
+  background: none;
+  font-size: var(--omnia-text-small);
+  cursor: pointer;
+}
+
+.kinds button:hover {
+  border-color: var(--omnia-gold);
+  background: var(--omnia-surface-2);
+}
+
+.kinds svg {
+  width: 84px;
+  height: auto;
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--omnia-space-3);
+  align-items: start;
+}
+
+/* The game's NORMAL and HARD plates side by side, in place of text tabs. The one not chosen is dimmed. */
+.difficultyList {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--omnia-space-2);
+  border-bottom: 0;
+  overflow: visible;
+}
+
+.difficultyList > :not(.difficultyTab) {
+  display: none;
+}
+
+.difficultyList .difficultyTab {
+  justify-content: center;
+  padding: 0;
+  border-radius: var(--omnia-radius-sm);
+  opacity: 0.45;
+  filter: grayscale(0.7);
+  transition: opacity var(--omnia-duration-fast) var(--omnia-ease-out), filter var(--omnia-duration-fast) var(--omnia-ease-out);
+}
+
+.difficultyList .difficultyTab img {
+  display: block;
+  width: 100%;
+  max-width: 201px;
+  height: auto;
+}
+
+.difficultyList .difficultyTab[data-active] {
+  opacity: 1;
+  filter: none;
+}
+
+@media (hover: hover) {
+  .difficultyList .difficultyTab:hover:not([data-active]) {
+    opacity: 0.75;
+  }
+}
+
+/* One difficulty's fields, spaced like the panel around them. */
+.difficulty {
+  display: flex;
+  flex-direction: column;
+  gap: var(--omnia-space-4);
+}
+
+.hardNote {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--omnia-space-3);
+}
+
+.checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--omnia-space-1) var(--omnia-space-5);
+}
+
+.iconLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--omnia-space-1);
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--omnia-space-3);
+  min-width: 0;
+  margin: 0;
+  padding: var(--omnia-space-3);
+  border: 1px solid var(--omnia-border);
+  border-radius: var(--omnia-radius-sm);
+}
+
+.legend {
+  padding-inline: var(--omnia-space-1);
+  color: var(--omnia-gold);
+  font-family: var(--omnia-font-display);
+  font-size: 1.1875rem;
+}
+
+/* A nested group (one wave, one reward) sits on a tinted surface instead of a second border. */
+.wave {
+  position: relative;
+  border-color: transparent;
+  background: var(--omnia-surface-2);
+}
+
+/* A floated legend stops being the fieldset's rendered legend and lays out as the first flex item. */
+.wave > .legend {
+  float: left;
+  padding: 0;
+  line-height: var(--omnia-control-sm);
+}
+
+.waveRemove {
+  position: absolute;
+  top: var(--omnia-space-2);
+  right: var(--omnia-space-2);
+}
+
+.enemy {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 84px auto;
+  gap: var(--omnia-space-2);
+  align-items: end;
+}
+
+.enemy:has(> :nth-child(2):last-child) {
+  grid-template-columns: minmax(0, 1fr) 84px;
+}
+
+.rowRemove {
+  margin-bottom: 2px;
+}
+
+.add {
+  align-self: flex-start;
+}
+
+.mission {
+  display: flex;
+  flex-direction: column;
+  gap: var(--omnia-space-2);
+}
+
+.mission + .mission {
+  padding-top: var(--omnia-space-3);
+  border-top: 1px dashed var(--omnia-border);
+}
+
+.reward {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 110px;
+  gap: var(--omnia-space-2);
+  align-items: start;
+}
+
+.rewardItem {
+  grid-column: 1 / -1;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: var(--omnia-space-3);
+  border-top: 1px solid var(--omnia-border);
+}
+
+.requirements {
+  display: flex;
+  flex-direction: column;
+  gap: var(--omnia-space-1);
+  margin: 0;
+  padding-left: var(--omnia-space-4);
+}
+
+.opens {
+  display: flex;
+  flex-direction: column;
+  gap: var(--omnia-space-1);
+  min-width: 0;
+}
+
+.opensLabel {
+  font-size: var(--omnia-text-small);
+  font-weight: var(--omnia-weight-semibold);
+}
+
+.opensControl {
+  display: flex;
+  align-items: center;
+  gap: var(--omnia-space-1);
+  min-width: 0;
+  padding: var(--omnia-space-1);
+  border: 1px solid var(--omnia-border);
+  border-radius: var(--omnia-radius-sm);
+  background: var(--omnia-surface-1);
+}
+
+.chips {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  gap: var(--omnia-space-1);
+  min-width: 0;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--omnia-space-1);
+  max-width: 100%;
+  padding: 2px 4px 2px 8px;
+  border-radius: var(--omnia-radius-sm);
+  background: var(--omnia-surface-2);
+  font-size: var(--omnia-text-small);
+}
+
+.chipRemove {
+  display: inline-flex;
+  padding: 2px;
+  border: 0;
+  border-radius: var(--omnia-radius-sm);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.opensInput {
+  flex: 1;
+  min-width: 6rem;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+
+.opensTrigger {
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.opensPositioner {
+  z-index: 30;
+}
+
+.opensPopup {
+  max-height: 16rem;
+  overflow: auto;
+  padding: var(--omnia-space-1);
+  border: 1px solid var(--omnia-border);
+  border-radius: var(--omnia-radius-sm);
+  background: var(--omnia-surface-1);
+  box-shadow: var(--omnia-shadow-overlay);
+}
+
+.opensEmpty {
+  padding: var(--omnia-space-2);
+  color: var(--omnia-fg-muted);
+  font-size: var(--omnia-text-small);
+}
+
+.opensItem {
+  display: flex;
+  align-items: center;
+  gap: var(--omnia-space-2);
+  padding: var(--omnia-space-1) var(--omnia-space-2);
+  border-radius: var(--omnia-radius-sm);
+  cursor: pointer;
+}
+
+.opensItem[data-highlighted] {
+  background: var(--omnia-surface-2);
+}
+
+.opensMark {
+  display: inline-flex;
+  width: 1rem;
+  flex: none;
+}

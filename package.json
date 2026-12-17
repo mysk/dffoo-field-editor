@@ -1,0 +1,37 @@
+{
+  "name": "dffoo-map-editor",
+  "private": true,
+  "scripts": {
+    "predev": "tsx scripts/export-schema.ts",
+    "dev": "next dev",
+    "prebuild": "tsx scripts/export-schema.ts",
+    "build": "next build",
+    "test": "vitest run",
+    "field-maps": "tsx scripts/export-field-maps.ts",
+    "map-icons": "tsx scripts/export-map-icons.ts",
+    "logo": "tsx scripts/export-logo.ts",
+    "ui": "tsx scripts/export-ui.ts",
+    "colour-icons": "tsx scripts/colour-icons.ts"
+  },
+  "dependencies": {
+    "@dff-oo/omnia-ui": "github:dff-oo/omnia-ui#f695b5c",
+    "@dff-oo/resources": "github:dff-oo/resources#3714ef1",
+    "@fontsource-variable/cabin": "^5.3.1",
+    "next": "16.4.6",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "ajv": "^8.20.0",
+    "oo_tool": "1.4.2",
+    "sharp": "0.35.5",
+    "tsx": "^4.19.0",
+    "typescript": "^5.7.0",
+    "vitest": "^3.2.0",
+    "zod-to-json-schema": "^3.25.2"
+  }
+}

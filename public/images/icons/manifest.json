@@ -1,0 +1,528 @@
+[
+  {
+    "name": "cloud",
+    "file": "FieldMap_Hex.g1t.dz",
+    "index": 0,
+    "width": 145,
+    "height": 117
+  },
+  {
+    "name": "glow",
+    "file": "FieldMap_Hex.g1t.dz",
+    "index": 1,
+    "width": 142,
+    "height": 120
+  },
+  {
+    "name": "helmet-gold",
+    "file": "FieldMap_Hex.g1t.dz",
+    "index": 2,
+    "width": 90,
+    "height": 108
+  },
+  {
+    "name": "helmet-bronze",
+    "file": "FieldMap_Hex.g1t.dz",
+    "index": 3,
+    "width": 73,
+    "height": 88
+  },
+  {
+    "name": "helmet-silver",
+    "file": "FieldMap_Hex.g1t.dz",
+    "index": 4,
+    "width": 43,
+    "height": 109
+  },
+  {
+    "name": "helmet-green",
+    "file": "FieldMap_Hex.g1t.dz",
+    "index": 5,
+    "width": 42,
+    "height": 88
+  },
+  {
+    "name": "treasure",
+    "file": "FieldMap_Hex.g1t.dz",
+    "index": 6,
+    "width": 89,
+    "height": 83
+  },
+  {
+    "name": "hex-outline",
+    "file": "FieldMap_Hex.g1t.dz",
+    "index": 7,
+    "width": 128,
+    "height": 128
+  },
+  {
+    "name": "cutscene",
+    "file": "FieldMap_Hex.g1t.dz",
+    "index": 8,
+    "width": 96,
+    "height": 85
+  },
+  {
+    "name": "arch-purple",
+    "file": "FieldMap_Hex.g1t.dz",
+    "index": 9,
+    "width": 128,
+    "height": 97
+  },
+  {
+    "name": "star",
+    "file": "FieldMap_Hex.g1t.dz",
+    "index": 10,
+    "width": 101,
+    "height": 97
+  },
+  {
+    "name": "arch-stone",
+    "file": "FieldMap_Hex.g1t.dz",
+    "index": 11,
+    "width": 128,
+    "height": 98
+  },
+  {
+    "name": "emblem",
+    "file": "FieldMap_Hex.g1t.dz",
+    "index": 12,
+    "width": 69,
+    "height": 76
+  },
+  {
+    "name": "hex-grid",
+    "file": "FieldMap_Hex.g1t.dz",
+    "index": 13,
+    "width": 256,
+    "height": 256
+  },
+  {
+    "name": "hex-event",
+    "file": "FieldMap_Hex.g1t.dz",
+    "index": 14,
+    "width": 256,
+    "height": 256
+  },
+  {
+    "name": "cleared",
+    "file": "FieldMap_Hex.g1t.dz",
+    "index": 15,
+    "width": 104,
+    "height": 32
+  },
+  {
+    "name": "clear-question",
+    "file": "FieldMap_Hex.g1t.dz",
+    "index": 16,
+    "width": 93,
+    "height": 36
+  },
+  {
+    "name": "complete",
+    "file": "FieldMap_Hex.g1t.dz",
+    "index": 17,
+    "width": 99,
+    "height": 37
+  },
+  {
+    "name": "new",
+    "file": "FieldMap_Hex.g1t.dz",
+    "index": 18,
+    "width": 79,
+    "height": 37
+  },
+  {
+    "name": "cloud-2",
+    "file": "FieldMap_Hex.g1t.dz",
+    "index": 19,
+    "width": 145,
+    "height": 117
+  },
+  {
+    "name": "cloud-3",
+    "file": "FieldMap_Hex.g1t.dz",
+    "index": 20,
+    "width": 145,
+    "height": 117
+  },
+  {
+    "name": "cloud-4",
+    "file": "FieldMap_Hex.g1t.dz",
+    "index": 21,
+    "width": 145,
+    "height": 117
+  },
+  {
+    "name": "battle",
+    "file": "FieldMap_Hex.g1t.dz",
+    "index": 22,
+    "width": 89,
+    "height": 116
+  },
+  {
+    "name": "label-plate",
+    "file": "FieldMap_Hex.g1t.dz",
+    "index": 23,
+    "width": 104,
+    "height": 36
+  },
+  {
+    "name": "stairs-down",
+    "file": "FieldMap_Hex.g1t.dz",
+    "index": 24,
+    "width": 97,
+    "height": 85
+  },
+  {
+    "name": "stairs-up",
+    "file": "FieldMap_Hex.g1t.dz",
+    "index": 25,
+    "width": 100,
+    "height": 104
+  },
+  {
+    "name": "cards-silver",
+    "file": "FieldMap_Hex.g1t.dz",
+    "index": 26,
+    "width": 107,
+    "height": 122
+  },
+  {
+    "name": "perfect-mission",
+    "file": "FieldMap_Hex.g1t.dz",
+    "index": 27,
+    "width": 95,
+    "height": 45
+  },
+  {
+    "name": "knight-gold",
+    "file": "FieldMap_Hex.g1t.dz",
+    "index": 28,
+    "width": 107,
+    "height": 112
+  },
+  {
+    "name": "knight-bronze",
+    "file": "FieldMap_Hex.g1t.dz",
+    "index": 29,
+    "width": 109,
+    "height": 115
+  },
+  {
+    "name": "compass",
+    "file": "FieldMap_Hex.g1t.dz",
+    "index": 30,
+    "width": 110,
+    "height": 110
+  },
+  {
+    "name": "knight-gold-winged",
+    "file": "FieldMap_Hex.g1t.dz",
+    "index": 31,
+    "width": 113,
+    "height": 115
+  },
+  {
+    "name": "knight-bronze-winged",
+    "file": "FieldMap_Hex.g1t.dz",
+    "index": 32,
+    "width": 108,
+    "height": 116
+  },
+  {
+    "name": "start",
+    "file": "FieldMap_Hex.g1t.dz",
+    "index": 33,
+    "width": 66,
+    "height": 72
+  },
+  {
+    "name": "goal",
+    "file": "FieldMap_Hex.g1t.dz",
+    "index": 34,
+    "width": 66,
+    "height": 72
+  },
+  {
+    "name": "star-large",
+    "file": "FieldMap_Hex.g1t.dz",
+    "index": 35,
+    "width": 180,
+    "height": 180
+  },
+  {
+    "name": "cards-gold",
+    "file": "FieldMap_Hex.g1t.dz",
+    "index": 36,
+    "width": 99,
+    "height": 113
+  },
+  {
+    "name": "cards-bronze",
+    "file": "FieldMap_Hex.g1t.dz",
+    "index": 37,
+    "width": 97,
+    "height": 112
+  },
+  {
+    "name": "knight-gold-red",
+    "file": "FieldMap_Hex.g1t.dz",
+    "index": 38,
+    "width": 112,
+    "height": 114
+  },
+  {
+    "name": "knight-red",
+    "file": "FieldMap_Hex.g1t.dz",
+    "index": 39,
+    "width": 106,
+    "height": 114
+  },
+  {
+    "name": "knight-gold-placeholder",
+    "file": "FieldMap_Hex.g1t.dz",
+    "index": 40,
+    "width": 113,
+    "height": 115
+  },
+  {
+    "name": "knight-bronze-placeholder",
+    "file": "FieldMap_Hex.g1t.dz",
+    "index": 41,
+    "width": 108,
+    "height": 116
+  },
+  {
+    "name": "knight-fire",
+    "file": "FieldMap_Hex.g1t.dz",
+    "index": 42,
+    "width": 112,
+    "height": 113
+  },
+  {
+    "name": "chest-fire",
+    "file": "FieldMap_Hex.g1t.dz",
+    "index": 43,
+    "width": 108,
+    "height": 100
+  },
+  {
+    "name": "chest-fire-locked",
+    "file": "FieldMap_Hex.g1t.dz",
+    "index": 44,
+    "width": 108,
+    "height": 100
+  },
+  {
+    "name": "skip",
+    "file": "FieldMap_Hex.g1t.dz",
+    "index": 45,
+    "width": 69,
+    "height": 76
+  },
+  {
+    "name": "hex-selected",
+    "file": "FieldMap_Hex.g1t.dz",
+    "index": 46,
+    "width": 256,
+    "height": 256
+  },
+  {
+    "name": "gate",
+    "file": "FieldMap_Hex.g1t.dz",
+    "index": 9,
+    "over": 10,
+    "width": 128,
+    "height": 99
+  },
+  {
+    "name": "world-rift",
+    "file": "WorldMap_icon_replace.g1t.dz",
+    "index": 2,
+    "width": 110,
+    "height": 84
+  },
+  {
+    "name": "world-palace",
+    "file": "WorldMap_icon_replace.g1t.dz",
+    "index": 3,
+    "width": 95,
+    "height": 84
+  },
+  {
+    "name": "world-crystal",
+    "file": "WorldMap_icon_replace.g1t.dz",
+    "index": 4,
+    "width": 95,
+    "height": 91
+  },
+  {
+    "name": "world-towers",
+    "file": "WorldMap_icon_replace.g1t.dz",
+    "index": 5,
+    "width": 97,
+    "height": 96
+  },
+  {
+    "name": "world-island",
+    "file": "WorldMap_icon_replace.g1t.dz",
+    "index": 6,
+    "width": 103,
+    "height": 96
+  },
+  {
+    "name": "world-party",
+    "file": "WorldMap_icon_replace.g1t.dz",
+    "index": 7,
+    "width": 128,
+    "height": 106
+  },
+  {
+    "name": "world-spires",
+    "file": "WorldMap_icon_replace.g1t.dz",
+    "index": 8,
+    "width": 95,
+    "height": 95
+  },
+  {
+    "name": "world-pages",
+    "file": "WorldMap_icon_replace.g1t.dz",
+    "index": 9,
+    "width": 91,
+    "height": 70
+  },
+  {
+    "name": "name-plate",
+    "file": "WorldMap_icon_replace.g1t.dz",
+    "index": 0,
+    "width": 422,
+    "height": 64
+  },
+  {
+    "name": "bubble-question",
+    "file": "talk_icon.g1t.dz",
+    "index": 0,
+    "width": 102,
+    "height": 117
+  },
+  {
+    "name": "bubble-scribble",
+    "file": "talk_icon.g1t.dz",
+    "index": 1,
+    "width": 102,
+    "height": 117
+  },
+  {
+    "name": "bubble-heart",
+    "file": "talk_icon.g1t.dz",
+    "index": 2,
+    "width": 102,
+    "height": 117
+  },
+  {
+    "name": "bubble-exclamation",
+    "file": "talk_icon.g1t.dz",
+    "index": 3,
+    "width": 102,
+    "height": 117
+  },
+  {
+    "name": "bubble-music",
+    "file": "talk_icon.g1t.dz",
+    "index": 4,
+    "width": 102,
+    "height": 117
+  },
+  {
+    "name": "bubble-sweat",
+    "file": "talk_icon.g1t.dz",
+    "index": 5,
+    "width": 102,
+    "height": 118
+  },
+  {
+    "name": "bubble-sparkle",
+    "file": "talk_icon.g1t.dz",
+    "index": 6,
+    "width": 102,
+    "height": 120
+  },
+  {
+    "name": "bubble-blush",
+    "file": "talk_icon.g1t.dz",
+    "index": 7,
+    "width": 102,
+    "height": 117
+  },
+  {
+    "name": "bubble-tears",
+    "file": "talk_icon.g1t.dz",
+    "index": 8,
+    "width": 105,
+    "height": 117
+  },
+  {
+    "name": "bubble-dots",
+    "file": "talk_icon.g1t.dz",
+    "index": 9,
+    "width": 102,
+    "height": 117
+  },
+  {
+    "name": "bubble-huff",
+    "file": "talk_icon.g1t.dz",
+    "index": 10,
+    "width": 112,
+    "height": 124
+  },
+  {
+    "name": "bubble-sleep",
+    "file": "talk_icon.g1t.dz",
+    "index": 11,
+    "width": 102,
+    "height": 121
+  },
+  {
+    "name": "sticker-point",
+    "file": "stl_stamp_0000.g1t.dz",
+    "index": 0,
+    "width": 109,
+    "height": 68
+  },
+  {
+    "name": "sticker-sorry",
+    "file": "stl_stamp_0002.g1t.dz",
+    "index": 0,
+    "width": 123,
+    "height": 125
+  },
+  {
+    "name": "sticker-awesome",
+    "file": "stl_stamp_0008.g1t.dz",
+    "index": 0,
+    "width": 125,
+    "height": 128
+  },
+  {
+    "name": "sticker-lets-go",
+    "file": "stl_stamp_0013.g1t.dz",
+    "index": 0,
+    "width": 128,
+    "height": 127
+  },
+  {
+    "name": "sticker-huh",
+    "file": "stl_stamp_0014.g1t.dz",
+    "index": 0,
+    "width": 124,
+    "height": 128
+  },
+  {
+    "name": "sticker-dont-give-up",
+    "file": "stl_stamp_0016.g1t.dz",
+    "index": 0,
+    "width": 127,
+    "height": 128
+  }
+]

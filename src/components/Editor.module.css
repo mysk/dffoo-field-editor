@@ -1,0 +1,635 @@
+.app {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  height: 100dvh;
+}
+
+/* Title screen -------------------------------------------------------------- */
+
+.hero {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 244px;
+  isolation: isolate;
+}
+
+/* The painting runs on behind the top of the list and fades out there. */
+.world {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: -2;
+  width: 100%;
+  height: 400px;
+  object-fit: cover;
+  object-position: center 30%;
+  filter: saturate(0.8) brightness(0.72);
+  mask-image: linear-gradient(to bottom, #000 45%, transparent);
+  pointer-events: none;
+}
+
+/* Night behind the logo, so the mountains do not show through its thin lines. */
+.hero::before {
+  position: absolute;
+  inset: 0 0 -60px;
+  z-index: -1;
+  place-self: stretch;
+  background: radial-gradient(ellipse 460px 210px at 50% 116px, rgb(8 10 26 / 0.9) 20%, rgb(8 10 26 / 0.66) 55%, transparent);
+  content: '';
+  pointer-events: none;
+}
+
+.title {
+  display: grid;
+  justify-items: center;
+  gap: var(--omnia-space-2);
+}
+
+.title img {
+  width: auto;
+  height: 150px;
+}
+
+.title span {
+  color: var(--omnia-focus);
+  font-size: 1.75rem;
+  line-height: 1.2;
+}
+
+.heroNote {
+  position: absolute;
+  top: var(--omnia-space-4);
+  right: var(--omnia-gutter);
+  display: flex;
+  align-items: center;
+  gap: var(--omnia-space-2);
+}
+
+/* Over the map --------------------------------------------------------------- */
+
+/* Nothing here but the controls themselves takes a click, so the map drags from underneath. */
+.hud {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 4;
+  display: grid;
+  grid-template-columns: minmax(max-content, 1fr) minmax(0, 470px) minmax(max-content, 1fr);
+  align-items: start;
+  gap: var(--omnia-space-3);
+  padding: var(--omnia-space-3);
+  background: linear-gradient(rgb(11 13 28 / 0.82), transparent);
+  pointer-events: none;
+}
+
+.hud > * {
+  pointer-events: auto;
+}
+
+.home {
+  justify-self: start;
+  display: flex;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.home img {
+  width: auto;
+  height: 70px;
+  filter: drop-shadow(0 1px 5px rgb(0 0 0 / 0.9));
+}
+
+.home:hover img {
+  filter: drop-shadow(0 1px 5px rgb(0 0 0 / 0.9)) brightness(1.2);
+}
+
+/* The plate the game puts a place's name on. */
+.plate {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: var(--omnia-space-2);
+  height: 54px;
+  padding: 8px 56px 0;
+  isolation: isolate;
+}
+
+.plate img {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+}
+
+.plateName {
+  overflow: hidden;
+  font-size: 1.375rem;
+  text-overflow: ellipsis;
+  text-shadow: 0 1px 4px #000;
+  white-space: nowrap;
+}
+
+.plateId {
+  color: var(--omnia-gold);
+  font-family: var(--omnia-font-sans);
+  font-size: var(--omnia-text-small);
+}
+
+.controls,
+.group {
+  display: flex;
+  align-items: center;
+  gap: var(--omnia-space-2);
+}
+
+.controls {
+  justify-self: end;
+}
+
+.status {
+  display: flex;
+  background: color-mix(in oklab, var(--omnia-canvas) 80%, transparent);
+  border-radius: var(--omnia-radius-sm);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--omnia-space-1);
+  max-width: 240px;
+  height: 32px;
+  gap: var(--omnia-space-2);
+  padding: 0 var(--omnia-space-2);
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--omnia-radius-xs);
+  background: none;
+  color: var(--omnia-fg-muted);
+  font: inherit;
+  font-size: var(--omnia-text-small);
+  white-space: nowrap;
+}
+
+button.chip {
+  cursor: pointer;
+}
+
+button.chip:hover {
+  background: var(--omnia-surface-3);
+}
+
+.chip[data-tone="ok"] { color: var(--omnia-success); }
+.chip[data-tone="warning"] { color: var(--omnia-warning); }
+.chip[data-tone="danger"] { color: var(--omnia-danger); }
+
+.problemList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--omnia-space-1);
+  max-width: 360px;
+  margin: var(--omnia-space-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.problemList button {
+  width: 100%;
+  padding: var(--omnia-space-1) var(--omnia-space-2);
+  border: 0;
+  border-radius: var(--omnia-radius-xs);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: var(--omnia-text-small);
+  text-align: start;
+  cursor: pointer;
+}
+
+.problemList button:hover:not(:disabled) {
+  background: var(--omnia-surface-2);
+}
+
+.problemList button:disabled {
+  cursor: default;
+  opacity: 0.7;
+}
+
+.note {
+  margin: 0;
+  color: var(--omnia-fg-muted);
+  font-size: var(--omnia-text-small);
+}
+
+/* Start ------------------------------------------------------------------- */
+
+.start {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 1500px;
+  min-height: 0;
+  margin-inline: auto;
+  padding: 0 var(--omnia-gutter);
+}
+
+.start > :last-child {
+  flex: 1;
+}
+
+/* A fixed height, so the dialog does not jump as the list is filtered. */
+.pickerFrame {
+  height: min(64dvh, 640px);
+}
+
+/* Workspace ---------------------------------------------------------------- */
+
+.workspace {
+  position: relative;
+  grid-row: 1 / -1;
+  min-height: 0;
+}
+
+.inspector {
+  position: absolute;
+  top: 56px;
+  right: var(--omnia-space-3);
+  bottom: var(--omnia-space-3);
+  z-index: 3;
+  width: min(380px, calc(100% - 2 * var(--omnia-space-3)));
+  padding: var(--omnia-space-2) 6px var(--omnia-space-4);
+  overflow: auto;
+  border: 1px solid var(--omnia-border);
+  border-radius: var(--omnia-radius-md);
+  background: var(--omnia-surface-1);
+  box-shadow: var(--omnia-shadow-overlay);
+}
+
+@media (max-width: 1000px) {
+  .home img {
+    height: 50px;
+  }
+}
+
+@media (max-width: 960px) {
+  .plate {
+    padding-inline: 36px;
+  }
+
+  .plateName {
+    font-size: 1.125rem;
+  }
+}
+
+@media (max-width: 760px) {
+  .hero {
+    height: 178px;
+  }
+
+  .hero::before {
+    background: radial-gradient(ellipse 75% 150px at 50% 84px, rgb(8 10 26 / 0.94) 25%, rgb(8 10 26 / 0.72) 55%, transparent);
+  }
+
+  .title img {
+    height: 104px;
+  }
+
+  .title span {
+    font-size: 1.375rem;
+  }
+
+  .heroNote {
+    top: var(--omnia-space-3);
+    right: var(--omnia-space-3);
+  }
+
+  /* The menu leads home; the name needs the room more than the logo does. */
+  .home {
+    display: none;
+  }
+
+  .hud {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--omnia-space-2);
+    padding: var(--omnia-space-2);
+  }
+
+  .plate {
+    height: 44px;
+    padding: 6px 36px 0;
+  }
+
+  .plateName {
+    font-size: 1rem;
+  }
+
+  .inspector {
+    top: auto;
+    left: var(--omnia-space-3);
+    width: auto;
+    max-height: 60dvh;
+  }
+
+  .workspace:has(.inspector) .mapControls {
+    bottom: calc(60dvh + var(--omnia-space-4));
+  }
+}
+
+.workspace:has(.inspector) .mapControls {
+  right: min(404px, calc(100% - 8px));
+}
+
+@media (max-width: 760px) {
+  .workspace:has(.inspector) .mapControls {
+    right: var(--omnia-space-3);
+  }
+}
+
+/* Dialogs ------------------------------------------------------------------ */
+
+.dialogBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--omnia-space-4);
+}
+
+.linkInput textarea {
+  word-break: break-all;
+}
+
+.moogle {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--omnia-space-4);
+  align-items: center;
+}
+
+.errorList {
+  margin: 0;
+  padding-inline-start: var(--omnia-space-5);
+}
+
+.footerStart {
+  margin-inline-end: auto;
+}
+
+/* Map ---------------------------------------------------------------------- */
+
+.map {
+  position: absolute;
+  inset: 0;
+}
+
+.mapSurface {
+  position: absolute;
+  inset: 0;
+  touch-action: none;
+}
+
+.map svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+/* The outlined hex shows where the keyboard is, so the whole map needs no ring. */
+.map svg:focus,
+.map svg:focus-visible {
+  outline: none;
+}
+
+/* The game's frame sprites draw the grid; the polygons are only hit targets and hover tints. */
+.hex {
+  fill: transparent;
+  stroke: none;
+  cursor: pointer;
+}
+
+.gridFrame,
+.eventFrame {
+  pointer-events: none;
+}
+
+.gridFrame {
+  opacity: 0.7;
+}
+
+/* Kind tints are data, not theme: faint so the game's frames stay the main signal. */
+.tintEvent { fill: rgb(255 23 68 / 0.28); }
+
+/* Drawn above the grid frames so the frame lines cannot hide a path strip. */
+.map svg .eventCell {
+  fill: url(#event-fill);
+  stroke: #ff2a4f;
+  stroke-width: 2.5;
+  vector-effect: non-scaling-stroke;
+  filter: drop-shadow(0 0 4px rgb(255 23 68 / 0.9));
+  pointer-events: none;
+}
+
+.eventFillCentre { stop-color: rgb(26 13 28 / 0.55); }
+.eventFillMiddle { stop-color: rgb(70 12 32 / 0.52); }
+.eventFillEdge { stop-color: rgb(255 23 68 / 0.46); }
+
+.map svg .pathCell {
+  fill: url(#path-fill);
+  stroke: #2ef5e6;
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+  filter: drop-shadow(0 0 4px rgb(24 255 230 / 0.8));
+  pointer-events: none;
+}
+
+.pathFillCentre { stop-color: rgb(10 31 38 / 0.5); }
+.pathFillMiddle { stop-color: rgb(11 75 77 / 0.48); }
+.pathFillEdge { stop-color: rgb(24 255 230 / 0.38); }
+
+.sprite {
+  pointer-events: none;
+  filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.6));
+}
+
+.torsion {
+  pointer-events: none;
+}
+
+.map svg .outline {
+  fill: none;
+  pointer-events: none;
+  vector-effect: non-scaling-stroke;
+}
+
+.map svg .sameSite {
+  stroke: rgb(255 255 255 / 0.6);
+  stroke-width: 1.5;
+}
+
+.map svg .reveals {
+  stroke: #00e676;
+  stroke-width: 2.5;
+  filter: drop-shadow(0 0 1px rgb(0 0 0 / 0.9));
+}
+
+.map svg .revealer {
+  stroke: #c77dff;
+  stroke-width: 2.5;
+  filter: drop-shadow(0 0 1px rgb(0 0 0 / 0.9));
+}
+
+.map svg .hover {
+  stroke: #ffffff;
+  stroke-width: 2.5;
+  filter: drop-shadow(0 0 2px rgb(0 0 0 / 0.9));
+}
+
+.readout {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + var(--omnia-space-2));
+  max-width: min(420px, 70vw);
+  overflow: hidden;
+  padding: var(--omnia-space-1) var(--omnia-space-3);
+  border: 1px solid var(--omnia-border);
+  border-radius: var(--omnia-radius-xs);
+  background: color-mix(in oklab, var(--omnia-canvas) 88%, transparent);
+  font-size: var(--omnia-text-small);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  pointer-events: none;
+}
+
+.map svg .cursor {
+  stroke: #ffffff;
+  stroke-width: 2.5;
+}
+
+.legend {
+  position: absolute;
+  bottom: var(--omnia-space-3);
+  left: var(--omnia-space-3);
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--omnia-space-2);
+  max-width: min(320px, calc(100% - 240px));
+}
+
+.legendBody {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--omnia-space-1) var(--omnia-space-4);
+  padding: var(--omnia-space-2) var(--omnia-space-3);
+  border: 1px solid var(--omnia-border);
+  border-radius: var(--omnia-radius-xs);
+  background: color-mix(in oklab, var(--omnia-canvas) 88%, transparent);
+  font-size: var(--omnia-text-small);
+  pointer-events: none;
+}
+
+.mapControls {
+  position: absolute;
+  right: var(--omnia-space-3);
+  bottom: var(--omnia-space-3);
+  z-index: 4;
+  display: flex;
+  gap: var(--omnia-space-1);
+  padding: var(--omnia-space-1);
+  border: 1px solid var(--omnia-border);
+  border-radius: var(--omnia-radius-sm);
+  background: color-mix(in oklab, var(--omnia-canvas) 88%, transparent);
+}
+
+.levels {
+  position: absolute;
+  top: 92px;
+  left: var(--omnia-space-3);
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--omnia-space-2);
+  max-width: calc(100% - 2 * var(--omnia-space-3));
+}
+
+.workspace:has(.inspector) .levels {
+  max-width: calc(100% - 404px - var(--omnia-space-3));
+}
+
+.levelList,
+.linking {
+  display: flex;
+  align-items: center;
+  gap: var(--omnia-space-2);
+  max-width: 100%;
+  margin: 0;
+  padding: var(--omnia-space-2);
+  overflow-x: auto;
+  border: 1px solid var(--omnia-border);
+  border-radius: var(--omnia-radius-sm);
+  background: color-mix(in oklab, var(--omnia-canvas) 88%, transparent);
+  font-size: var(--omnia-text-small);
+}
+
+.levelList button {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: var(--omnia-space-1);
+  align-items: center;
+  padding: var(--omnia-space-1);
+  border: 1px solid transparent;
+  border-radius: var(--omnia-radius-xs);
+  background: none;
+  color: var(--omnia-fg-muted);
+  font: inherit;
+  cursor: pointer;
+}
+
+.levelList button img {
+  width: 72px;
+  height: 44px;
+  border-radius: var(--omnia-radius-xs);
+  object-fit: cover;
+}
+
+.levelList button[aria-pressed='true'] {
+  border-color: var(--omnia-accent);
+  color: var(--omnia-fg);
+}
+
+@media (max-width: 760px) {
+  .levels {
+    top: 60px;
+  }
+
+  .workspace:has(.inspector) .levels {
+    max-width: calc(100% - 2 * var(--omnia-space-3));
+  }
+}
+
+.legendBody svg {
+  width: 22px;
+}
+
+.legendBody span {
+  display: flex;
+  align-items: center;
+  gap: var(--omnia-space-2);
+}
+
+@media (forced-colors: active) {
+  .hex {
+    forced-color-adjust: none;
+  }
+}
+
+
+.pickerDialog.pickerDialog {
+  width: min(1080px, 100%);
+}

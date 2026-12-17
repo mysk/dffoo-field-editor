@@ -1,0 +1,520 @@
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { describe, expect, it } from 'vitest';
+import characters from '@dff-oo/resources/characters.json';
+import enemies from '@dff-oo/resources/enemies.json';
+import abilities from '@dff-oo/resources/abilities.json';
+import items from '@dff-oo/resources/items.json';
+import summons from '@dff-oo/resources/summons.json';
+import stages from '@dff-oo/resources/stages.json';
+import talks from '@dff-oo/resources/talks.json';
+import { decodeEtc1, readTextures } from '../scripts/export-field-maps';
+import { fieldFileName, gateRequirement, newSite, siteAt } from '../src/lib/edit';
+import { readDraft } from '../src/lib/field/draft';
+import { imageSrc } from '../src/lib/images';
+import { fieldMapFor, mapsOf } from '../src/lib/field-map';
+import fieldMaps from '../src/lib/field-maps.json';
+import { withStageNames, type Stage } from '../src/lib/resources';
+import stageNames from '../src/lib/stage-names.json';
+import Ajv from 'ajv';
+import { checkFields, type NameTables } from '../src/lib/field/check';
+import { compileFieldFile, parseFieldFile } from '../src/lib/field/compile';
+import { battleFor, withHard } from '../src/lib/field/difficulty';
+import { formatField } from '../src/lib/field/format';
+import { HEX_HALF_EDGE, HEX_HALF_HEIGHT, HEX_HALF_WIDTH, fieldImageRect, hexPixel } from '../src/lib/field/hex';
+import { revealedOnField, shownCleared, visibleOnField } from '../src/lib/field/gates';
+import { fieldFileSchema, type FieldFile, type FieldSiteFile } from '../src/lib/field/schema';
+import { fieldJsonSchema } from '../scripts/export-schema';
+import { decodeField, encodeField, linkToken } from '../src/lib/share';
+
+const root = fileURLToPath(new URL('..', import.meta.url));
+
+function named(rows: { id: number; name: string }[]): Map<number, string> {
+  return new Map(rows.map((row) => [row.id, row.name]));
+}
+
+function nameTables(): NameTables {
+  return {
+    characters: named(characters),
+    enemies: named(enemies),
+    abilities: named(abilities),
+    summons: named(summons),
+    talks: named(talks),
+    stages: new Set(withStageNames(stages as Stage[], stageNames).map((stage) => stage.id)),
+    items: new Map(items.map((item) => [`${item.item_type}:${item.item_id}`, item.name])),
+  };
+}
+
+describe('stage names', () => {
+  it('merges checked names over the extracted stages', () => {
+    const merged = withStageNames(
+      [{ id: 1, name: '', model: 'S001' }, { id: 50, name: '', model: 'S050' }],
+      stageNames,
+    );
+    expect(merged.find((stage) => stage.id === 1)).toMatchObject({
+      name: 'Prairie',
+      confirmed: true,
+      model: 'S001',
+    });
+    expect(merged.find((stage) => stage.id === 4)).toMatchObject({ name: 'Ruined temple', confirmed: false });
+    expect(merged.find((stage) => stage.id === 50)?.name).toBe('');
+    expect(merged.map((stage) => stage.id)).toEqual([...merged.map((stage) => stage.id)].sort((a, b) => a - b));
+  });
+});
+
+describe('example map', () => {
+  it('finds no problems when the installed resources are loaded', () => {
+    const data = JSON.parse(readFileSync(join(root, 'examples', 'field-001.json'), 'utf8')) as { field: number };
+    const problems = checkFields([{ name: fieldFileName(data.field), data }], nameTables());
+    expect(problems).toEqual([]);
+  });
+
+  it('reports a battle that is both a strong enemy and a side quest', () => {
+    const data = JSON.parse(readFileSync(join(root, 'examples', 'field-001.json'), 'utf8')) as { field: number; sites: { kind: string; quest_id: number; strong_enemy?: true; side_quest?: true }[] };
+    const battle = data.sites.find((site) => site.kind === 'battle')!;
+    battle.strong_enemy = true;
+    battle.side_quest = true;
+    const problems = checkFields([{ name: fieldFileName(data.field), data }], nameTables());
+    expect(problems.map((problem) => problem.message)).toContain(`quest ${battle.quest_id} is both a strong enemy and a side quest; a battle can only be one`);
+  });
+
+  it('reports a site that is both the start and the goal', () => {
+    const data = JSON.parse(readFileSync(join(root, 'examples', 'field-001.json'), 'utf8')) as { field: number; sites: { quest_id: number; revealed_by?: number | null; goal?: true }[] };
+    const start = data.sites.find((site) => site.revealed_by === null)!;
+    start.goal = true;
+    const problems = checkFields([{ name: fieldFileName(data.field), data }], nameTables());
+    expect(problems.map((problem) => problem.message)).toContain(`quest ${start.quest_id} is both the start and the goal; a site can only be one`);
+  });
+
+  it('reports a revealed hex that touches nothing already showing', () => {
+    const data = JSON.parse(readFileSync(join(root, 'examples', 'field-001.json'), 'utf8')) as { field: number; sites: { quest_id?: number; hex?: [number, number] }[] };
+    data.sites.find((site) => site.quest_id === 305)!.hex = [2, 2];
+    const problems = checkFields([{ name: fieldFileName(data.field), data }], nameTables());
+    expect(problems.map((problem) => problem.message)).toContain('clearing quest 304 reveals quests 305, which touch no hex already showing');
+  });
+});
+
+describe('field links', () => {
+  const example = (): FieldFile => fieldFileSchema.parse(JSON.parse(readFileSync(join(root, 'examples', 'field-001.json'), 'utf8')));
+
+  it('round-trips a field through a link token', async () => {
+    const field = example();
+    const token = await encodeField(field);
+    expect(token.startsWith('v1.')).toBe(true);
+    expect(await decodeField(token)).toEqual(field);
+  });
+
+  it('rejects a token from another version', async () => {
+    await expect(decodeField('v0.aaaa')).rejects.toThrow(/does not know/);
+  });
+
+  it('finds the token in a pasted link, fragment or bare token', () => {
+    expect(linkToken('https://dff-oo.github.io/field-editor/#f=v1.abc_-')).toBe('v1.abc_-');
+    expect(linkToken('  #f=v1.abc\n')).toBe('v1.abc');
+    expect(linkToken('f=v1.abc')).toBe('v1.abc');
+    expect(linkToken('v1.abc')).toBe('v1.abc');
+    expect(linkToken('https://dff-oo.github.io/field-editor/')).toBe(null);
+    expect(linkToken('https://dff-oo.github.io/field-editor/#other')).toBe(null);
+    expect(linkToken('   ')).toBe(null);
+  });
+
+  it('publishes a schema that accepts the example', () => {
+    const validate = new Ajv({ strict: false }).compile(fieldJsonSchema());
+    expect(validate(example())).toBe(true);
+  });
+});
+
+describe('field maps', () => {
+  it('has a file and a thumbnail for every map, and draws a field with its first one', () => {
+    expect(fieldMaps.fields.length).toBeGreaterThan(0);
+    const directory = join(root, 'public', 'images', 'maps');
+    for (const { field, maps, overlays } of fieldMaps.fields) {
+      for (const image of [...maps, ...(overlays ?? [])]) {
+        expect(existsSync(join(directory, image.file)), `field ${field} ${image.file}`).toBe(true);
+        expect(existsSync(join(directory, image.thumb)), `field ${field} ${image.thumb}`).toBe(true);
+      }
+      expect(maps[0].level).toBe(0);
+      expect(fieldMapFor(field)).toMatchObject({ url: imageSrc(`maps/${maps[0].file}`), scale: maps[0].scale_x, scaleY: maps[0].scale_y });
+      expect(mapsOf(field).map((map) => map.level)).toEqual(maps.map((map) => map.level));
+    }
+  });
+
+  it('reads every texture when the offset table is wrong, and treats a 4x4 one as empty', () => {
+    const texture = (format: number, log2: number, bytes: number, fill: number) =>
+      Buffer.concat([Buffer.from([0x10, format, (log2 << 4) | log2, 0, 0, 0, 0, 0]), Buffer.alloc(bytes, fill)]);
+    // An 8x8 of each format, then an empty slot. 0x6F is twice the length of 0x56.
+    const textures = [texture(0x6f, 3, 64, 0), texture(0x36, 3, 128, 0x84), texture(0x56, 2, 8, 0)];
+    const header = Buffer.alloc(0x2c);
+    header.write('GT1G0600', 'latin1');
+    header.writeUInt32LE(0x20, 0x0c);
+    header.writeUInt32LE(3, 0x10);
+    header.writeUInt32LE(12, 0x20);
+    header.writeUInt32LE(12 + 40, 0x24);
+    const read = readTextures(Buffer.concat([header, ...textures]));
+    expect(read.map((entry) => entry && [entry.width, entry.height])).toEqual([[8, 8], [8, 8], null]);
+    expect([...read[1]!.rgba.subarray(0, 4)]).toEqual([0x88, 0x44, 0x88, 0x44]);
+    expect(() => readTextures(Buffer.concat([header, ...textures, Buffer.alloc(4)]))).toThrow('textures end at');
+  });
+});
+
+function cutscene(questId: number, hex: [number, number], revealedBy: number | null, goal = false): FieldSiteFile {
+  return {
+    quest_id: questId,
+    kind: 'cutscene',
+    hex,
+    revealed_by: revealedBy,
+    before_talk: 4,
+    ...(goal ? { goal: true as const } : {}),
+  };
+}
+
+/** Start at (1, 1), goal at (1, 2), and a gate at (1, 3) that opens once the goal is cleared. */
+function gateField(gate: FieldSiteFile, extra: FieldSiteFile[] = []): FieldFile {
+  return {
+    field: 7,
+    sites: [
+      cutscene(1, [1, 1], null),
+      cutscene(2, [1, 2], 1, true),
+      gate,
+      ...extra,
+    ],
+  };
+}
+
+describe('gates', () => {
+  const gate: FieldSiteFile = {
+    quest_id: 3,
+    kind: 'gate',
+    hex: [1, 3],
+    revealed_by: 1,
+    opens_when: [2],
+  };
+
+  it('parses a gate and keeps canonical key order', () => {
+    const file = fieldFileSchema.parse(gateField(gate));
+    const formatted = formatField(file);
+    const saved = JSON.parse(formatted) as { sites: Record<string, unknown>[] };
+    const savedGate = saved.sites.find((site) => site.kind === 'gate');
+    expect(savedGate && Object.keys(savedGate)).toEqual(['quest_id', 'kind', 'hex', 'revealed_by', 'opens_when']);
+    expect(compileFieldFile(file).sites.find((site) => site.questId === 3)).toMatchObject({
+      kind: 'gate',
+      hexX: 1,
+      hexY: 3,
+      revealedBy: 1,
+      opensWhen: [2],
+    });
+  });
+
+  it('round-trips a gate through a link token', async () => {
+    const file = fieldFileSchema.parse(gateField(gate));
+    expect(await decodeField(await encodeField(file))).toEqual(file);
+  });
+
+  it('accepts a gate with no checker problems', () => {
+    const problems = checkFields([{ name: 'gate.json', data: gateField(gate) }], nameTables());
+    expect(problems).toEqual([]);
+  });
+
+  it('reports a gate that lists itself, a missing quest, or a quest twice', () => {
+    const messages = (opens: number[]) => checkFields(
+      [{ name: 'gate.json', data: gateField({ ...gate, opens_when: opens }) }],
+      nameTables(),
+    ).map((problem) => problem.message);
+    expect(messages([3])).toContain('quest 3 opens when it is cleared itself');
+    expect(messages([99])).toContain('quest 3 opens when 99, which is not on this field');
+    expect(messages([2, 2])).toContain('quest 3 lists quest 2 twice');
+  });
+
+  it('rejects a gate with no conditions', () => {
+    const problems = checkFields(
+      [{ name: 'gate.json', data: gateField({ ...gate, opens_when: [] }) }],
+      nameTables(),
+    );
+    expect(problems.some((problem) => problem.message.includes('opens_when'))).toBe(true);
+  });
+
+  it('reports a gate that waits on a quest only it reveals', () => {
+    const behind = cutscene(4, [1, 4], 3);
+    const problems = checkFields(
+      [{ name: 'gate.json', data: gateField({ ...gate, opens_when: [4] }, [behind]) }],
+      nameTables(),
+    );
+    expect(problems.map((problem) => problem.message).join('\n')).toMatch(/reveal cycle/);
+  });
+
+  it('lets no site share the gate hex, even one the gate reveals', () => {
+    const replacement = cutscene(4, [1, 3], 3);
+    const problems = checkFields([{ name: 'gate.json', data: gateField(gate, [replacement]) }], nameTables());
+    expect(problems.map((problem) => problem.message)).toContain('quest 4 shares hex 1,3 with quest 3');
+  });
+
+  it('connects the sites a gate reveals through the open gate hex', () => {
+    const beyond = cutscene(4, [1, 4], 3);
+    const further = { kind: 'path' as const, hexes: [[1, 5]] as [number, number][], first_quest_id: 5, revealed_by: 3 };
+    const problems = checkFields([{ name: 'gate.json', data: gateField(gate, [beyond, further]) }], nameTables());
+    expect(problems).toEqual([]);
+  });
+
+  it('requires a site the gate reveals to touch a hex that is showing when the gate opens', () => {
+    const away = cutscene(4, [5, 5], 3);
+    const problems = checkFields([{ name: 'gate.json', data: gateField(gate, [away]) }], nameTables());
+    expect(problems.map((problem) => problem.message)).toContain(
+      'clearing quest 3 reveals quests 4, which touch no hex already showing',
+    );
+  });
+
+  it('sends what a shut gate holds back, which the game keeps in cloud until it opens', () => {
+    const sites = compileFieldFile(gateField(gate, [cutscene(4, [2, 2], 3)])).sites;
+    expect(visibleOnField(sites, []).map((site) => site.questId)).toEqual([1]);
+    expect(visibleOnField(sites, [1]).map((site) => site.questId)).toEqual([1, 2, 3, 4]);
+    expect(revealedOnField(sites, [1]).map((site) => site.questId)).toEqual([1, 2, 3]);
+    expect(visibleOnField(sites, [2]).map((site) => site.questId)).toEqual([1]);
+    expect(revealedOnField(sites, [1, 2]).map((site) => site.questId)).toEqual([1, 2, 3, 4]);
+  });
+
+  it('never sends a gate as cleared, since the game draws that as already open', () => {
+    expect(shownCleared('gate', true)).toBe(false);
+    expect(shownCleared('path', false)).toBe(true);
+  });
+
+  it('reports a site behind a gate that another showing hex touches', () => {
+    const behind = cutscene(4, [1, 4], 3);
+    const sideDoor = cutscene(5, [1, 5], 2);
+    const problems = checkFields([{ name: 'gate.json', data: gateField(gate, [behind, sideDoor]) }], nameTables());
+    expect(problems.map((problem) => problem.message)).toContain(
+      'quest 4 is behind gate 3 but touches quest 5, so it shows before the gate opens',
+    );
+    const deeper = cutscene(5, [1, 5], 4);
+    const sealed = checkFields([{ name: 'gate.json', data: gateField(gate, [behind, deeper]) }], nameTables());
+    expect(sealed.map((problem) => problem.message).filter((message) => message.includes('behind gate'))).toEqual([]);
+  });
+
+  it('words each requirement as the game does', () => {
+    const cloud = characters.find((character) => character.id === 1)!;
+    const joins: FieldSiteFile = { ...cutscene(2, [1, 2], 1, true), chara_icon: 1, joins: true } as FieldSiteFile;
+    const file = gateField(gate);
+    const names = { talks, characters };
+    expect(gateRequirement({ ...file, sites: [file.sites[0], joins, gate] }, 2, names)).toBe(`Make ${cloud.name} an ally`);
+    const title = talks.find((talk) => talk.id === 4)!.name;
+    expect(gateRequirement(file, 2, names)).toBe(`Clear ${title}`);
+  });
+});
+
+describe('decodeEtc1', () => {
+  it('decodes an individual-mode 4x4 block', () => {
+    const block = Buffer.alloc(8);
+    block.writeUInt32BE(0x80000000, 0);
+    const rgba = decodeEtc1(block, 4, 4);
+    expect(rgba).toHaveLength(64);
+    expect([rgba[0], rgba[1], rgba[2], rgba[3]]).toEqual([138, 2, 2, 255]);
+    const second = 2 * 4;
+    expect([rgba[second], rgba[second + 1], rgba[second + 2], rgba[second + 3]]).toEqual([2, 2, 2, 255]);
+  });
+});
+
+describe('map effects and rewards', () => {
+  const example = (): FieldFile => fieldFileSchema.parse(JSON.parse(readFileSync(join(root, 'examples', 'field-001.json'), 'utf8')));
+
+  it('keeps the Torsions, the cutscene initial clear bonus and their key order through format and compile', () => {
+    const field = example();
+    const text = formatField(field);
+    expect(fieldFileSchema.parse(JSON.parse(text))).toEqual(field);
+    const sites = compileFieldFile(field).sites;
+    expect(field.sites.filter((site) => 'torsion' in site && site.torsion).map((site) => 'quest_id' in site && site.quest_id)).toEqual([303, 306]);
+    expect(sites.find((site) => site.questId === 301)?.clearBonus).toEqual([{ item_type: 99, item_id: 2, item_num: 50 }]);
+    // A Torsion is sent as symbol_label 1 on its site; the game draws it one hex above: 303 on [8,11], 306 on [15,2].
+    expect(sites.filter((site) => site.symbolLabel !== -1).map((site) => [site.questId, site.symbolLabel])).toEqual([[303, 1], [306, 1]]);
+  });
+
+  it('pays a mission its own reward, or 20 gems when it names none', () => {
+    const field = example();
+    const battle = field.sites.find((site) => site.kind === 'battle')!;
+    if (battle.kind !== 'battle') throw new Error('no battle');
+    battle.missions = [{ no_kos: true, reward: { gil: 500 } }, { within_turns: 20 }, { breaks: 1, reward: { item_type: 11, item_id: 2, num: 3 } }];
+    const missions = compileFieldFile(field).sites.find((site) => site.questId === battle.quest_id)!.battle!.missions;
+    expect(missions.map((mission) => mission.reward)).toEqual([
+      { item_type: 99, item_id: 1, item_num: 500 },
+      { item_type: 99, item_id: 2, item_num: 20 },
+      { item_type: 11, item_id: 2, item_num: 3 },
+    ]);
+  });
+
+  it('rejects a Torsion on a path, treasure or gate', () => {
+    const data = JSON.parse(readFileSync(join(root, 'examples', 'field-001.json'), 'utf8')) as { sites: { kind: string; torsion?: boolean }[] };
+    data.sites.find((site) => site.kind === 'path')!.torsion = true;
+    expect(fieldFileSchema.safeParse(data).success).toBe(false);
+  });
+});
+
+describe('difficulty', () => {
+  type Battle = Extract<FieldSiteFile, { kind: 'battle' }>;
+  const battle: Battle = {
+    quest_id: 2,
+    kind: 'battle',
+    name: 'Pt. 1',
+    hex: [1, 2],
+    revealed_by: 1,
+    goal: true,
+    waves: [[{ enemy: 1, level: 1 }]],
+    goal_score: 900,
+    score_reward: { gems: 20 },
+    missions: ['no_kos', { within_turns: 15 }, { breaks: 1 }],
+    clear_bonus: [{ gems: 20 }],
+  };
+  const field = (site: FieldSiteFile): FieldFile => ({ field: 7, sites: [cutscene(1, [1, 1], null), site] });
+  const hardBattle: Battle = { ...battle, hard: { waves: [[{ enemy: 1, level: 50 }]], goal_score: 20000 } };
+
+  it('plays Hard as Normal when a battle sets nothing for it', () => {
+    const file = fieldFileSchema.parse(field(battle));
+    expect(compileFieldFile(file, 'hard')).toEqual(compileFieldFile(file));
+  });
+
+  it('lays Hard\'s own values over Normal and leaves the map alone', () => {
+    const file = fieldFileSchema.parse(field(hardBattle));
+    const normal = compileFieldFile(file).sites[1];
+    const hard = compileFieldFile(file, 'hard').sites[1];
+    expect(normal.battle).toMatchObject({ waves: [[{ enemy: 1, level: 1 }]], goalScore: 900 });
+    expect(hard.battle).toMatchObject({ waves: [[{ enemy: 1, level: 50 }]], goalScore: 20000, missions: normal.battle!.missions });
+    expect({ ...hard, battle: undefined }).toEqual({ ...normal, battle: undefined });
+  });
+
+  it('keeps only what differs from Normal, and drops `hard` when nothing does', () => {
+    const edited = { ...battleFor(hardBattle, 'hard'), score_reward: { gil: 5000 }, goal_score: 900 };
+    expect(withHard(hardBattle, edited).hard).toEqual({ waves: [[{ enemy: 1, level: 50 }]], score_reward: { gil: 5000 } });
+    expect(withHard(hardBattle, battleFor(hardBattle, 'normal'))).toEqual(battle);
+  });
+
+  it('lets Hard clear a bonus that Normal sets', () => {
+    const cleared = withHard(battle, { ...battle, clear_bonus: undefined });
+    expect(cleared.hard).toEqual({ clear_bonus: [] });
+    expect(battleFor(cleared, 'hard').clear_bonus).toBeUndefined();
+  });
+
+  it('saves `hard` after the battle\'s own values and round-trips it', async () => {
+    const file = fieldFileSchema.parse(field({ ...battle, notes: 'n', hard: { goal_score: 20000, waves: [[{ enemy: 1, level: 50 }]] } }));
+    const saved = JSON.parse(formatField(file)) as { sites: Record<string, unknown>[] };
+    expect(Object.keys(saved.sites[1]).slice(-2)).toEqual(['hard', 'notes']);
+    expect(Object.keys(saved.sites[1].hard as object)).toEqual(['waves', 'goal_score']);
+    expect(await decodeField(await encodeField(file))).toEqual(file);
+    expect(new Ajv({ strict: false }).validate(fieldJsonSchema(), file)).toBe(true);
+  });
+
+  it('rejects a Hard value that is not the battle\'s to change', () => {
+    expect(fieldFileSchema.safeParse(field({ ...battle, hard: { hex: [3, 3] } } as never)).success).toBe(false);
+    expect(fieldFileSchema.safeParse({ field: 7, sites: [{ ...cutscene(1, [1, 1], null), hard: {} }] }).success).toBe(false);
+  });
+
+  it('checks Hard\'s own enemies and rewards, and says they are Hard\'s', () => {
+    const data = field({ ...battle, hard: { waves: [[{ enemy: 99999999, level: 50 }]] } });
+    const messages = checkFields([{ name: 'hard.json', data }], nameTables()).map((problem) => problem.message);
+    expect(messages).toEqual(['Hard: enemy 99999999 is not in the resources']);
+  });
+});
+
+describe('an unfinished map', () => {
+  const unfinished = (): FieldFile => {
+    const file: FieldFile = { field: 7, sites: [cutscene(1, [1, 1], null)] };
+    for (const [kind, y] of [['battle', 2], ['gate', 3], ['stairs', 4], ['treasure', 5], ['path', 6]] as const) {
+      file.sites.push(newSite(file, kind, [1, y]));
+    }
+    return file;
+  };
+
+  it('opens again as it was saved, by file and by link', async () => {
+    const file = unfinished();
+    expect(fieldFileSchema.safeParse(file).success).toBe(false);
+    expect(readDraft(JSON.parse(formatField(file)), '(file)')).toEqual({ file: JSON.parse(JSON.stringify(file)) });
+    expect(readDraft(await decodeField(await encodeField(file)), '(link)')).toEqual({ file: JSON.parse(JSON.stringify(file)) });
+    expect(readDraft({ field: 7, sites: [] }, '(file)')).toEqual({ file: { field: 7, sites: [] } });
+  });
+
+  it('opens with numbers left at zero or half typed', () => {
+    const file = unfinished();
+    const battle = file.sites[1];
+    if (battle.kind !== 'battle') throw new Error('no battle');
+    battle.score_reward = { gems: 0 };
+    battle.goal_score = 1.5;
+    battle.missions = ['no_kos', { in_party: 1, label: '' }, { breaks: 0 }];
+    expect(readDraft(file, '(file)')).toEqual({ file });
+  });
+
+  it('lists everything left to do, not only the blanks', () => {
+    const messages = checkFields([{ name: 'draft.json', data: unfinished() }], nameTables()).map((problem) => problem.message).join('\n');
+    expect(messages).toContain('quest 2, name: a battle needs a name');
+    expect(messages).toContain('a gate needs at least one quest to open it');
+    expect(messages).toContain('stairs with no destination');
+    expect(messages).toContain('field 7 has 0 goals');
+  });
+
+  it('is still rejected by the importer', () => {
+    expect(() => parseFieldFile(unfinished(), 'draft.json')).toThrow('a battle needs a name');
+  });
+
+  it('is not an excuse for a file the map cannot draw', () => {
+    const bad = (change: object) => readDraft({ field: 7, sites: [{ ...unfinished().sites[1], ...change }] }, '(file)');
+    for (const change of [{ hex: [1] }, { hex: [1.5, 2] }, { level: -1 }, { missions: [] }, { waves: [] }, { waves: undefined }, { kind: 'warp' }, { extra: 1 }]) {
+      expect(bad(change)).toHaveProperty('errors');
+    }
+    expect(readDraft({ field: 0, sites: [] }, '(file)')).toHaveProperty('errors');
+    expect(readDraft([], '(file)')).toHaveProperty('errors');
+  });
+});
+
+describe('a field with several maps', () => {
+  const stairs: FieldSiteFile = { quest_id: 2, kind: 'stairs', hex: [1, 2], revealed_by: 1, direction: 'up', to: [1, 1, 1] };
+  const arrival: FieldSiteFile = { ...cutscene(3, [1, 1], 1, true), level: 1 } as FieldSiteFile;
+  const file = (...sites: FieldSiteFile[]): FieldFile => ({ field: 10, sites: [cutscene(1, [1, 1], null), ...sites] });
+  const messages = (data: FieldFile) => checkFields([{ name: 'maps.json', data }], null).map((problem) => problem.message);
+
+  it('joins maps by stairs, and lets the same hex be used on each', () => {
+    expect(messages(file(stairs, arrival))).toEqual([]);
+    expect(messages(file(arrival)).join()).toContain('not connected to the start: 3');
+  });
+
+  it('reports stairs that lead nowhere, or to an empty hex', () => {
+    expect(messages(file({ ...stairs, to: [1, 2, 0] }, arrival)).join()).toContain('stairs with no destination');
+    expect(messages(file({ ...stairs, to: [5, 5, 1] }, arrival)).join()).toContain('stairs to hex 5,5 on map 2, which is empty');
+  });
+
+  it('keeps the map and destination through save and compile', () => {
+    const saved = fieldFileSchema.parse(JSON.parse(formatField(file(stairs, arrival))));
+    expect(saved.sites[2].level).toBe(1);
+    const { sites } = compileFieldFile(saved);
+    expect(sites.map((site) => site.hexZ)).toEqual([0, 0, 1]);
+    expect(sites[1]).toMatchObject({ questType: 8, charaIcon: 25, warpTo: { x: 1, y: 1, level: 1 } });
+  });
+
+  it('puts new sites on the map they were placed on, following the stairs that lead there', () => {
+    const field = file(stairs);
+    expect(siteAt(field, [1, 1, 1])).toBe(-1);
+    expect(siteAt(field, [1, 1])).toBe(0);
+    expect(newSite(field, 'battle', [1, 1, 1])).toMatchObject({ hex: [1, 1], level: 1, revealed_by: 2 });
+    expect(newSite(field, 'battle', [1, 3, 0]).level).toBeUndefined();
+  });
+});
+
+describe('hex layout', () => {
+  it('places the Chapter 1 painting where ReDroid draws it', () => {
+    // ReDroid at 1280x720 with hex (1, 12) centred: painting quad [-0.996853, -1262.340088, 2556, 2160], ring at (346.673, 360).
+    const image = fieldImageRect(2, 3);
+    const ring = hexPixel(1, 12);
+    const screen = (x: number, y: number) => [346.673 + (x - ring.cx) * 0.9675, 360 + (y - ring.cy) * 0.9675];
+    const [left, top] = screen(image.x, image.y);
+    const [right, bottom] = screen(image.x + image.width, image.y + image.height);
+    expect(left).toBeCloseTo(-0.996853, 3);
+    expect(top).toBeCloseTo(-1262.340088, 3);
+    expect(right - left).toBeCloseTo(2556, 3);
+    expect(bottom - top).toBeCloseTo(2160, 3);
+  });
+
+  it('draws neighbouring columns so their corners meet', () => {
+    for (const [x, y] of [[1, 1], [2, 1], [5, 7], [6, 7]]) {
+      const here = hexPixel(x, y);
+      // The south-east neighbour is in the same row from an odd column and the next row from an even one.
+      const east = hexPixel(x + 1, x % 2 ? y : y + 1);
+      expect(east.cx - HEX_HALF_WIDTH).toBeCloseTo(here.cx + HEX_HALF_EDGE);
+      expect(east.cy).toBeCloseTo(here.cy + HEX_HALF_HEIGHT);
+    }
+  });
+});

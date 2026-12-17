@@ -1,0 +1,130 @@
+/*
+ * The editor's look: one dark theme over Omnia UI's tokens. Navy like the game's windows, gold for names and
+ * labels, its button blue for what is chosen. Corners are cut close, as the game's panels are.
+ */
+html[data-omnia-theme='dark'] {
+  --omnia-canvas: #0b0d1c;
+  --omnia-surface-1: #151934;
+  --omnia-surface-2: #20264a;
+  --omnia-surface-3: #2e3666;
+  --omnia-border: #3d4678;
+  --omnia-border-strong: #7c86b8;
+
+  --omnia-fg: #f4f5fc;
+  --omnia-fg-muted: #b9c0e0;
+
+  --omnia-accent: #cdcd96;
+  --omnia-accent-strong: #1f4fd8;
+  --omnia-accent-strong-hover: #3a6bf0;
+  --omnia-on-accent: #ffffff;
+  --omnia-gold: #cdcd96;
+  --omnia-violet: #9db4ff;
+  --omnia-focus: #e6e7ca;
+  --omnia-danger-strong: #a52a3f;
+  --omnia-danger-strong-hover: #bd364d;
+
+  --omnia-edge-highlight: rgb(205 205 150 / 20%);
+  --omnia-glow: rgb(80 140 255 / 25%);
+  --omnia-backdrop: rgb(5 7 18 / 74%);
+  --omnia-shadow-overlay: 0 12px 40px rgb(0 0 0 / 65%);
+
+  --omnia-radius-xs: 2px;
+  --omnia-radius-sm: 3px;
+  --omnia-radius-md: 4px;
+  --omnia-radius-lg: 4px;
+
+  /* The nearest free face to the client's own, which is drawn in font_en.g1t. */
+  --omnia-font-sans: 'Cabin Variable', 'Gill Sans', 'Segoe UI', system-ui, sans-serif;
+  --omnia-font-display: var(--omnia-font-sans);
+  --omnia-text-caption: 0.9375rem;
+  --omnia-text-small: 1rem;
+}
+
+h1,
+h2 {
+  font-family: var(--omnia-font-display);
+  font-weight: 600;
+}
+
+* {
+  scrollbar-color: #5b669c transparent;
+}
+
+/* Omnia rings the box around a text field; its page-wide focus outline would draw a second one inside. */
+input:focus-visible,
+textarea:focus-visible {
+  outline: none;
+}
+
+/*
+ * The game outlines nearly all its text. Ordinary text on the running client has a near-black line, about 0.05em wide;
+ * its gold labels (WorldMapExtension.g1t) have a blue one, #000088. The blue is darker here so it
+ * does not tint the letters. Half of a stroke lies under the letter, so 0.1em shows as 0.05em. The stroke
+ * is set on every element because an inherited width would keep its parent's size.
+ */
+body * {
+  -webkit-text-stroke: var(--outline-width, 0.1em) var(--outline, #04050d);
+  paint-order: stroke fill;
+}
+
+h1,
+h2 {
+  --outline: #0a0f6b;
+  --outline-width: 0.14em;
+}
+
+/*
+ * The game's gold labels, such as "Elements" on a character's page: cream at the top of the letters to olive at the
+ * foot, in a thin black line. A stroke would cover a gradient fill, so the line is a tight shadow, the same at any size. The gradient repeats
+ * every line, for names that wrap.
+ */
+.gold-text,
+button:hover > .gold-text-pressed,
+[aria-pressed='true'] > .gold-text-pressed {
+  background: linear-gradient(#e6e7ca 25%, #b3b462 77%) top / 100% 1lh;
+  background-clip: text;
+  -webkit-text-stroke: 0;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 0 0.6px #000) drop-shadow(0 0 0.6px #000);
+}
+
+/*
+ * The game's own buttons and window frame, from `npm run ui`. A border image stretches the middle and keeps the ends and
+ * corners their shape. Each class is doubled to win over Omnia's own.
+ */
+.game-button.game-button {
+  --outline: #0a0f6b;
+  --outline-width: 0.16em;
+  --ends: 24px;
+  min-width: 84px;
+  padding-inline: 26px;
+  border: 0 solid transparent;
+  border-image: url('../../public/images/ui/button-blue.png') 0 60 fill / 0 var(--ends) stretch;
+  background: none;
+  box-shadow: none;
+}
+
+.game-button.game-button[data-tone='danger'] {
+  --outline: #5a1204;
+  border-image-source: url('../../public/images/ui/button-red.png');
+}
+
+@media (hover: hover) {
+  .game-button.game-button:hover:not(:disabled, [aria-disabled='true']) {
+    background: none;
+    filter: brightness(1.18);
+  }
+}
+
+/* Lines and quiet text are lighter here than on the page, to show on the window's blue. */
+.game-window.game-window {
+  --omnia-border: #6870b0;
+  --omnia-border-strong: #8c96d0;
+  --omnia-fg-muted: #cdd2f0;
+  border: 10px solid transparent;
+  border-image: url('../../public/images/ui/window.png') 36 fill / 24px stretch;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  filter: drop-shadow(0 8px 24px rgb(0 0 0 / 55%));
+}
