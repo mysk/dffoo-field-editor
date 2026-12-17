@@ -1,4 +1,4 @@
-/* The heading, tabs and Delete stay put; what is between them scrolls. */
+/* The heading and Delete stay put; what is between them scrolls. */
 .panel {
   display: flex;
   flex-direction: column;
@@ -9,17 +9,26 @@
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: var(--space-3);
   min-height: 0;
   padding: var(--space-3);
   overflow-y: auto;
   overscroll-behavior: contain;
 }
 
+/* Shorter fields, so a battle's enemies start on the first screen. Fingers keep the taller ones. */
+@media (pointer: fine) {
+  .body {
+    --input-md: 36px;
+    --field-gap: var(--space-1);
+  }
+}
+
+/* At least as tall as the panel, so a short tab does not scroll Normal and Hard away from the top. */
 .tabs {
-  flex: 1;
-  gap: 0;
-  min-height: 0;
+  flex: none;
+  gap: var(--space-3);
+  min-height: calc(100% + var(--space-3));
 }
 
 .tabList {
@@ -43,7 +52,7 @@
 .fields {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-3) var(--space-4);
+  gap: var(--space-3);
   align-items: start;
 }
 
@@ -124,52 +133,55 @@
   align-items: start;
 }
 
-/* The game's NORMAL and HARD plates side by side, in place of text tabs. The one not chosen is dimmed. */
-.difficultyList {
+/* Normal or Hard, and the tabs, stay in view while the rest of the panel scrolls under them. */
+.pinned {
+  position: sticky;
+  top: calc(-1 * var(--space-3));
+  z-index: 1;
+  margin-inline: calc(-1 * var(--space-3));
+  background: var(--window);
+}
+
+/* The game's NORMAL and HARD plates side by side. The one not chosen is dimmed. */
+.difficulties {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-2);
-  border-bottom: 0;
-  overflow: visible;
+  padding-inline: var(--space-3);
 }
 
-.difficultyList > :not(.difficultyTab) {
-  display: none;
-}
-
-.difficultyList .difficultyTab {
-  justify-content: center;
+.difficulties button {
+  display: grid;
+  justify-items: center;
   padding: 0;
+  border: 0;
   border-radius: var(--radius-sm);
+  background: none;
   opacity: 0.45;
   filter: grayscale(0.7);
+  cursor: pointer;
   transition: opacity var(--duration-fast) var(--ease-out), filter var(--duration-fast) var(--ease-out);
 }
 
-.difficultyList .difficultyTab img {
+.difficulties img {
   display: block;
   width: 100%;
-  max-width: 201px;
+  max-width: 150px;
   height: auto;
 }
 
-.difficultyList .difficultyTab[data-active] {
+.difficulties button[aria-pressed="true"] {
   opacity: 1;
   filter: none;
 }
 
 @media (hover: hover) {
-  .difficultyList .difficultyTab:hover:not([data-active]) {
+  .difficulties button:hover:not([aria-pressed="true"]) {
     opacity: 0.75;
   }
 }
 
-.difficultyTabs {
-  gap: var(--space-2);
-}
-
-/* One difficulty's fields, spaced like the panel around them. */
-.difficulty {
+.tabPanel {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
@@ -185,13 +197,53 @@
 .checks {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-1) var(--space-5);
+  align-self: end;
+  justify-content: space-between;
+  min-height: var(--input-md);
 }
 
-.iconLabel {
-  display: inline-flex;
+.checks label {
+  gap: 6px;
   align-items: center;
-  gap: var(--space-1);
+  min-height: 0;
+}
+
+.wide {
+  grid-column: 1 / -1;
+  justify-content: flex-start;
+  gap: 0 var(--space-5);
+}
+
+/* A battle's types on one short line. */
+.battleTypes {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  gap: var(--space-2);
+}
+
+.battleTypes button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: var(--space-1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: none;
+  font-size: var(--text-small);
+  cursor: pointer;
+}
+
+.battleTypes button:hover,
+.battleTypes button[aria-pressed="true"] {
+  border-color: var(--gold);
+  background: var(--surface-2);
+}
+
+.battleTypes svg {
+  flex: none;
+  width: 44px;
+  height: auto;
 }
 
 .group {
@@ -226,6 +278,14 @@
   line-height: var(--control-sm);
 }
 
+.unlabelled > .legend {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
 .cardRemove {
   position: absolute;
   top: var(--space-2);
@@ -245,8 +305,9 @@
   font-weight: var(--weight-semibold);
 }
 
-.rowRemove {
-  margin-bottom: 4px;
+.rowRemove,
+.rewardRow > button {
+  margin-bottom: calc((var(--input-md) - var(--control-md)) / 2);
 }
 
 /* Rows under the first line up with its labels, so theirs are only read aloud. */
@@ -308,12 +369,8 @@
   flex: 0 0 1ch;
 }
 
-.rewardRow > button {
-  margin-bottom: 4px;
-}
-
 .goal > .reward {
-  grid-template-columns: auto 104px 76px minmax(0, 1fr);
+  grid-template-columns: auto 104px 92px minmax(0, 1fr);
 }
 
 /* Each field has its own label for screen readers, so this one is for the eye only. */
@@ -327,6 +384,20 @@
 @container (max-width: 440px) {
   .fields {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .checks {
+    justify-content: flex-start;
+    gap: 0 var(--space-5);
+  }
+
+  .battleTypes button {
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .difficulties img {
+    max-width: 130px;
   }
 
   .reward,

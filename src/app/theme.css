@@ -290,6 +290,8 @@ button:hover > .gold-text-pressed,
   --border: #6870b0;
   --border-strong: #8c96d0;
   --fg-muted: #cdd2f0;
+  /* The flat middle of window.png, for parts that cover what scrolls under them. */
+  --window: #3b3e7e;
   border: 10px solid transparent;
   border-image: url('../../public/images/ui/window.png') 36 fill / 24px stretch;
   border-radius: 0;

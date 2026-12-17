@@ -263,7 +263,7 @@ button.chip:hover {
   z-index: 3;
   width: var(--inspector);
   padding: 0;
-  overflow: hidden;
+  overflow: clip;
   container-type: inline-size;
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
