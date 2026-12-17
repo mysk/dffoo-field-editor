@@ -33,6 +33,10 @@ html[data-omnia-theme='dark'] {
   --omnia-radius-md: 4px;
   --omnia-radius-lg: 4px;
 
+  /* Every button is this tall, whatever size it asks for. */
+  --omnia-control-sm: 36px;
+  --omnia-control-md: 36px;
+
   /* The nearest free face to the client's own, which is drawn in font_en.g1t. */
   --omnia-font-sans: 'Cabin Variable', 'Gill Sans', 'Segoe UI', system-ui, sans-serif;
   --omnia-font-display: var(--omnia-font-sans);
@@ -95,9 +99,10 @@ button:hover > .gold-text-pressed,
 .game-button.game-button {
   --outline: #0a0f6b;
   --outline-width: 0.16em;
-  --ends: 24px;
-  min-width: 84px;
+  --ends: 29px;
+  min-width: 92px;
   padding-inline: 26px;
+  color: var(--omnia-on-accent);
   border: 0 solid transparent;
   border-image: url('../../public/images/ui/button-blue.png') 0 60 fill / 0 var(--ends) stretch;
   background: none;

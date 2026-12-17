@@ -249,7 +249,7 @@ export function Editor() {
   }, []);
 
   useEffect(() => {
-    const query = window.matchMedia('(max-width: 760px)');
+    const query = window.matchMedia('(max-width: 960px)');
     const apply = () => setNarrow(query.matches);
     apply();
     query.addEventListener('change', apply);
@@ -600,7 +600,7 @@ export function Editor() {
           </span>
         </div>
         {narrow ? (
-          <Menu trigger={<Button size="sm">Menu</Button>}>
+          <Menu trigger={<Button className="game-button">Menu</Button>}>
             <MenuItem onClick={goHome}>All maps</MenuItem>
             <MenuItem onClick={() => setCreating(true)}>New</MenuItem>
             <MenuItem onClick={() => setLoading(true)}>Load</MenuItem>
@@ -612,9 +612,9 @@ export function Editor() {
           <div className={styles.group}>
             <IconButton size="sm" variant="secondary" label="Undo" title="Undo (Ctrl+Z)" icon={<UndoIcon size={16} />} disabled={past.length === 0} onClick={undo} />
             <IconButton size="sm" variant="secondary" label="Redo" title="Redo (Ctrl+Y)" icon={<RedoIcon size={16} />} disabled={future.length === 0} onClick={redo} />
-            <Button size="sm" onClick={() => setCreating(true)}>New</Button>
-            <Button size="sm" onClick={() => setLoading(true)}>Load</Button>
-            <Button size="sm" variant="primary" className="game-button" onClick={() => setSaving(true)}>Save</Button>
+            <Button className="game-button" onClick={() => setCreating(true)}>New</Button>
+            <Button className="game-button" onClick={() => setLoading(true)}>Load</Button>
+            <Button variant="primary" className="game-button" onClick={() => setSaving(true)}>Save</Button>
           </div>
         )}
       </div>
@@ -644,7 +644,7 @@ export function Editor() {
         description="Changes you have not saved will be lost."
         actions={
           <>
-            <DialogClose render={<Button variant="ghost" />}>Keep editing</DialogClose>
+            <DialogClose render={<Button className="game-button" />}>Keep editing</DialogClose>
             <Button variant="danger" className="game-button" data-tone="danger" onClick={leave}>Leave</Button>
           </>
         }
