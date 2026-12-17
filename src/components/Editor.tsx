@@ -509,8 +509,8 @@ export function Editor() {
     <header className={styles.hero}>
       <img className={styles.world} src={imageSrc('title/world.webp')} alt="" />
       <h1 className={styles.title}>
-        <img src={imageSrc('title/logo.png')} alt="Dissidia Final Fantasy Opera Omnia" width={441} height={181} />{' '}
-        <span className="gold-text">Map Editor</span>
+        <img src={imageSrc('title/logo.png')} alt="DISSIDIA FINAL FANTASY OPERA OMNIA" width={441} height={181} />{' '}
+        <span className="gold-text">Field Editor</span>
       </h1>
       {resourceNote && (
         <div className={styles.heroNote}>
