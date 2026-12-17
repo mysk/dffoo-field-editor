@@ -1,7 +1,7 @@
 .field {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  gap: var(--field-gap, var(--space-2));
   min-width: 0;
 }
 
@@ -58,7 +58,7 @@
   flex: 1;
   min-width: 0;
   height: 100%;
-  min-height: inherit;
+  min-height: calc(var(--input-md) - 2px);
   padding: 0;
   border: 0;
   background: transparent;
@@ -156,4 +156,15 @@
 .copyValue {
   font-family: var(--font-mono);
   font-size: var(--text-small);
+}
+
+/* No up and down arrows: browsers keep room for them, which cuts off longer numbers. */
+.input[type="number"] {
+  appearance: textfield;
+}
+
+.input[type="number"]::-webkit-inner-spin-button,
+.input[type="number"]::-webkit-outer-spin-button {
+  margin: 0;
+  appearance: none;
 }

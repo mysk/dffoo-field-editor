@@ -185,7 +185,7 @@ export function Editor() {
   const [resourceNote, setResourceNote] = useState('');
   const [file, setFile] = useState<FieldFile | null>(null);
   const [difficulty, setDifficulty] = useState<Difficulty>('normal');
-  const [battleTab, setBattleTab] = useState<BattleTab>('site');
+  const [battleTab, setBattleTab] = useState<BattleTab>('enemies');
   const inspectorRef = useRef<HTMLElement>(null);
   const [creating, setCreating] = useState(false);
   const [loading, setLoading] = useState(false);
