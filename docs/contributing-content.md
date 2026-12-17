@@ -6,14 +6,18 @@ Field files are JSON. The editor loads and saves them in the browser; nothing in
 
 Enemy, character, ability, item, summon and field names, cutscene titles and mission texts come from `@dff-oo/resources`, a package installed from GitHub. Stage names that have been checked live in [src/lib/stage-names.json](../src/lib/stage-names.json) and are merged over the extracted stage list. Mission kinds come from the resources package too.
 
-## Run the editor
+## Open the editor
+
+Use it at [mysk.github.io/field-editor](https://mysk.github.io/field-editor/); there is nothing to install. To run your own copy:
 
 ```bash
+git clone https://github.com/mysk/field-editor.git
+cd field-editor
 npm install
 npm run dev
 ```
 
-Open the page Next prints (port 3000). The editor never writes to the repo.
+Then open the page Next prints (port 3000). The editor never writes to the repo.
 
 The page opens on every map in the game. Choose a chapter or kind of event, or search, then click a painting: its field opens empty, on that map. With a map open, the toolbar has three buttons:
 

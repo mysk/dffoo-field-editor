@@ -110,12 +110,12 @@ describe('field links', () => {
   });
 
   it('finds the token in a pasted link, fragment or bare token', () => {
-    expect(linkToken('https://dff-oo.github.io/field-editor/#f=v1.abc_-')).toBe('v1.abc_-');
+    expect(linkToken('https://mysk.github.io/field-editor/#f=v1.abc_-')).toBe('v1.abc_-');
     expect(linkToken('  #f=v1.abc\n')).toBe('v1.abc');
     expect(linkToken('f=v1.abc')).toBe('v1.abc');
     expect(linkToken('v1.abc')).toBe('v1.abc');
-    expect(linkToken('https://dff-oo.github.io/field-editor/')).toBe(null);
-    expect(linkToken('https://dff-oo.github.io/field-editor/#other')).toBe(null);
+    expect(linkToken('https://mysk.github.io/field-editor/')).toBe(null);
+    expect(linkToken('https://mysk.github.io/field-editor/#other')).toBe(null);
     expect(linkToken('   ')).toBe(null);
   });
 
