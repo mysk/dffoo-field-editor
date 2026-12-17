@@ -9,4 +9,4 @@ A personal fan project by Mysk: a browser editor for rebuilding the chapter maps
 - **One dark theme.** Colours, type and corners are set in `src/app/theme.css`. Prefer the game's icons (`public/images/icons`) to generic ones.
 - **Check before finishing.** Run `npm test` and `npm run build`, and look at the page for anything visual. Report what was not checked.
 
-Field files are described in [docs/contributing-content.md](docs/contributing-content.md).
+[CONTRIBUTING.md](CONTRIBUTING.md) is for contributors, [docs/field-files.md](docs/field-files.md) describes field files, and [docs/game-images.md](docs/game-images.md) the images. Keep them in step with the editor.

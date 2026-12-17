@@ -1,0 +1,21 @@
+name: Report a bug
+description: Something in the editor is wrong.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you did, what you expected, and what you saw. A screenshot helps.
+    validations:
+      required: true
+  - type: textarea
+    id: map
+    attributes:
+      label: The map
+      description: If it happened on a map, press Save and paste the link here.
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and device
+      placeholder: Chrome on Windows
