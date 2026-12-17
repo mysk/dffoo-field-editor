@@ -1,7 +1,7 @@
 import { fieldClearMarker } from './field/check';
 import { formatField } from './field/format';
 import { adjacent } from './field/hex';
-import type { FieldFile, FieldSiteFile } from './field/schema';
+import { allyOf, type FieldFile, type FieldSiteFile } from './field/schema';
 
 export type Kind = FieldSiteFile['kind'];
 /** x, y and the map it is on, 0 when left out. */
@@ -109,7 +109,7 @@ export function siteLabel(file: FieldFile, siteIndex: number, talks: readonly { 
 
 /**
  * A gate condition as the game prints it under Requirements. Must match conditionKind in the
- * server's gameplay.ts: a cutscene where someone joins reads "Make Cloud an ally".
+ * server's gameplay.ts: a cutscene that gives an ally reads "Make Cloud an ally".
  */
 export function gateRequirement(
   file: FieldFile,
@@ -118,8 +118,9 @@ export function gateRequirement(
 ): string {
   const row = questHexes(file).find((entry) => entry.questId === questId);
   const site = row ? file.sites[row.site] : undefined;
-  if (site?.kind === 'cutscene' && site.joins && site.chara_icon) {
-    const name = names.characters.find((character) => character.id === site.chara_icon)?.name;
+  const ally = site && allyOf(site);
+  if (ally !== undefined) {
+    const name = names.characters.find((character) => character.id === ally)?.name;
     if (name) return `Make ${name} an ally`;
   }
   if (!row || !site) return 'Deleted';
@@ -148,8 +149,8 @@ export function newSite(file: FieldFile, kind: Kind, at: HexAt): FieldSiteFile {
     case 'battle':
       return {
         kind, quest_id: questId, name: '', ...on, revealed_by: revealed,
-        waves: [[{ enemy: 1, level: 1 }]], goal_score: 1000, score_reward: { gems: 20 },
-        missions: ['no_kos', { within_turns: 20 }, { breaks: 1 }],
+        waves: [[{ enemy: 1, level: 1 }]], goal_score: 1000, score_reward: null,
+        missions: [{ no_kos: true, reward: null }, { within_turns: 20, reward: null }, { breaks: 1, reward: null }],
       };
     default:
       return { kind: 'cutscene', quest_id: questId, ...on, revealed_by: revealed, before_talk: 0 };

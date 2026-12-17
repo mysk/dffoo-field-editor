@@ -10,13 +10,20 @@ export const rewardSchema = z.union([
   }).strict(),
 ]);
 
+/**
+ * What a cutscene can give. An ally is one of its rewards: the chapter map works through them in order, and opens
+ * NEW ALLY for one of item type 4, whose id is the character (libDelta 0x4D5920).
+ */
+export const cutsceneRewardSchema = z.union([rewardSchema, z.object({ ally: z.number().int().positive() }).strict()]);
+
 const provenance = {
   notes: z.string().optional(),
   sources: z.array(z.string()).optional(),
 };
 
 const missionObject = {
-  reward: rewardSchema.optional(),
+  /** Null is no reward. Left out means 20 gems, as older maps were saved. */
+  reward: rewardSchema.nullable().optional(),
   ...provenance,
 };
 
@@ -63,16 +70,13 @@ const placed = {
 
 /**
  * The client shows a cutscene under its talk-event title, so a cutscene carries no name.
- * `joins` adds the character on its icon to the party.
  */
 export const cutsceneSchema = z
   .object({
     kind: z.literal('cutscene'),
     ...placed,
-    chara_icon: z.number().int().positive().optional(),
-    joins: z.literal(true).optional(),
-    /** What first watching it gives: the original's Initial Clear Bonus. */
-    clear_bonus: z.array(rewardSchema).optional(),
+    /** What first watching it gives, in the order the game shows it: the original's Initial Clear Bonus and Ally. */
+    clear_bonus: z.array(cutsceneRewardSchema).optional(),
   })
   .strict();
 
@@ -83,7 +87,8 @@ export const cutsceneSchema = z
 const battleContent = {
   waves: z.array(z.array(z.object({ enemy: z.number().int().positive(), level: z.number().int().positive() }).strict()).min(1)).min(1),
   goal_score: z.number().int().nonnegative(),
-  score_reward: rewardSchema,
+  /** Null is no reward. */
+  score_reward: rewardSchema.nullable(),
   missions: z.tuple([missionSchema, missionSchema, missionSchema]),
   clear_bonus: z.array(rewardSchema).optional(),
   break_bonus: z.number().int().nonnegative().optional(),
@@ -207,4 +212,16 @@ export const fieldFileSchema = z
 export type FieldFile = z.infer<typeof fieldFileSchema>;
 export type FieldSiteFile = z.infer<typeof siteSchema>;
 export type RewardFile = z.infer<typeof rewardSchema>;
+export type CutsceneRewardFile = z.infer<typeof cutsceneRewardSchema>;
 export type MissionFile = z.infer<typeof missionSchema>;
+
+export function rewardKind(reward: CutsceneRewardFile): 'gems' | 'gil' | 'ally' | 'item' {
+  return 'gems' in reward ? 'gems' : 'gil' in reward ? 'gil' : 'ally' in reward ? 'ally' : 'item';
+}
+
+/** The character a cutscene makes an ally, if it does. The map shows their head on its hex. */
+export function allyOf(site: FieldSiteFile): number | undefined {
+  if (site.kind !== 'cutscene') return undefined;
+  for (const reward of site.clear_bonus ?? []) if ('ally' in reward) return reward.ally;
+  return undefined;
+}

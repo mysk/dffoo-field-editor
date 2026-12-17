@@ -15,7 +15,7 @@ interface Labelled {
 export function TextField({ label, description, className, ...input }: Labelled & Omit<ComponentPropsWithRef<'input'>, 'className'>) {
   return (
     <Field.Root className={cx(styles.field, className)}>
-      <Field.Label className={styles.label}>{label}</Field.Label>
+      <Field.Label data-field-label className={styles.label}>{label}</Field.Label>
       <div className={styles.control}>
         <Field.Control className={styles.input} {...input} />
       </div>
@@ -27,7 +27,7 @@ export function TextField({ label, description, className, ...input }: Labelled 
 export function TextArea({ label, description, className, ...textarea }: Labelled & Omit<ComponentPropsWithRef<'textarea'>, 'className'>) {
   return (
     <Field.Root className={cx(styles.field, className)}>
-      <Field.Label className={styles.label}>{label}</Field.Label>
+      <Field.Label data-field-label className={styles.label}>{label}</Field.Label>
       <div className={cx(styles.control, styles.textareaControl)}>
         <Field.Control render={<textarea className={cx(styles.input, styles.textarea)} {...textarea} />} />
       </div>
@@ -41,7 +41,7 @@ export function CopyField({ label, value, copyLabel }: { label: ReactNode; value
   const [copied, setCopied] = useState(false);
   return (
     <Field.Root className={styles.field}>
-      <Field.Label className={styles.label}>{label}</Field.Label>
+      <Field.Label data-field-label className={styles.label}>{label}</Field.Label>
       <div className={cx(styles.control, styles.copyControl)}>
         <Field.Control className={cx(styles.input, styles.copyValue)} readOnly value={value} />
         <IconButton

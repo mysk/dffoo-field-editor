@@ -249,6 +249,7 @@ button.chip:hover {
 /* Workspace ---------------------------------------------------------------- */
 
 .workspace {
+  --inspector: clamp(380px, 40vw, 540px);
   position: relative;
   grid-row: 1 / -1;
   min-height: 0;
@@ -260,9 +261,10 @@ button.chip:hover {
   right: var(--space-3);
   bottom: var(--space-3);
   z-index: 3;
-  width: min(380px, calc(100% - 2 * var(--space-3)));
-  padding: var(--space-2) 6px var(--space-4);
-  overflow: auto;
+  width: var(--inspector);
+  padding: 0;
+  overflow: hidden;
+  container-type: inline-size;
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   background: var(--surface-1);
@@ -331,7 +333,7 @@ button.chip:hover {
     top: auto;
     left: var(--space-3);
     width: auto;
-    max-height: 60dvh;
+    height: 60dvh;
   }
 
   .workspace:has(.inspector) .mapControls {
@@ -340,7 +342,7 @@ button.chip:hover {
 }
 
 .workspace:has(.inspector) .mapControls {
-  right: min(404px, calc(100% - 8px));
+  right: calc(var(--inspector) + 24px);
 }
 
 @media (max-width: 760px) {
@@ -558,7 +560,7 @@ button.chip:hover {
 }
 
 .workspace:has(.inspector) .levels {
-  max-width: calc(100% - 404px - var(--space-3));
+  max-width: calc(100% - var(--inspector) - 24px - var(--space-3));
 }
 
 .levelList,

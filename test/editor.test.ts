@@ -283,12 +283,61 @@ describe('gates', () => {
 
   it('words each requirement as the game does', () => {
     const cloud = characters.find((character) => character.id === 1)!;
-    const joins: FieldSiteFile = { ...cutscene(2, [1, 2], 1, true), chara_icon: 1, joins: true } as FieldSiteFile;
+    const joins: FieldSiteFile = { ...cutscene(2, [1, 2], 1, true), clear_bonus: [{ gems: 50 }, { ally: 1 }] } as FieldSiteFile;
     const file = gateField(gate);
     const names = { talks, characters };
     expect(gateRequirement({ ...file, sites: [file.sites[0], joins, gate] }, 2, names)).toBe(`Make ${cloud.name} an ally`);
     const title = talks.find((talk) => talk.id === 4)!.name;
     expect(gateRequirement(file, 2, names)).toBe(`Clear ${title}`);
+  });
+});
+
+describe('allies', () => {
+  const old = {
+    field: 7,
+    sites: [
+      { ...cutscene(1, [1, 1], null), chara_icon: 1, joins: true, clear_bonus: [{ gems: 50 }, { item_type: 7, item_id: 42, num: 2 }] },
+      { ...cutscene(2, [1, 2], 1), chara_icon: 9 },
+      { ...cutscene(3, [1, 3], 2, true), chara_icon: 9, joins: true },
+    ],
+  };
+
+  it('opens a map saved when a cutscene said `joins`, and makes the ally a reward', () => {
+    const read = readDraft(old, '(file)');
+    if (!('file' in read)) throw new Error(read.errors.join());
+    expect(read.file.sites.map((site) => site.kind === 'cutscene' && site.clear_bonus)).toEqual([
+      [{ gems: 50 }, { item_type: 7, item_id: 42, num: 2 }, { ally: 1 }],
+      undefined,
+      [{ ally: 9 }],
+    ]);
+    expect(JSON.stringify(read.file)).not.toMatch(/joins|chara_icon/);
+    expect(checkFields([{ name: 'old.json', data: old }], nameTables())).toEqual([]);
+  });
+
+  it('keeps the order of the rewards, with an ally as item type 4', () => {
+    const file = parseFieldFile({ field: 7, sites: [{ ...cutscene(1, [1, 1], null), clear_bonus: [{ gems: 50 }, { ally: 1 }, { item_type: 7, item_id: 42, num: 2 }] }, cutscene(2, [1, 2], 1, true)] }, 'ally.json');
+    const compiled = compileFieldFile(file);
+    expect(compiled.sites[0].clearBonus).toEqual([
+      { item_type: 99, item_id: 2, item_num: 50 },
+      { item_type: 4, item_id: 1, item_num: 1 },
+      { item_type: 7, item_id: 42, item_num: 2 },
+    ]);
+    expect(compiled.joins.get(1)).toBe(1);
+    expect(compiled.sites[0].charaIcon).toBe(1);
+  });
+
+  it('reports gems, gil or an ally given twice, but not items', () => {
+    const book = { item_type: 7, item_id: 42, num: 1 };
+    const data = { field: 7, sites: [{ ...cutscene(1, [1, 1], null), clear_bonus: [{ gems: 50 }, { ally: 1 }, book, book, { gems: 5 }, { ally: 9 }] }, cutscene(2, [1, 2], 1, true)] };
+    expect(checkFields([{ name: 'twice.json', data }], nameTables()).map((problem) => problem.message)).toEqual([
+      expect.stringMatching(/gives gems twice/),
+      expect.stringMatching(/gives an ally twice/),
+    ]);
+  });
+
+  it('only lets a cutscene give an ally', () => {
+    const chest = { kind: 'treasure', quest_id: 4, hex: [1, 4], revealed_by: 1, treasure: [{ ally: 1 }] };
+    expect(readDraft({ field: 7, sites: [...old.sites, chest] }, '(file)')).toHaveProperty('errors');
   });
 });
 
@@ -306,17 +355,32 @@ describe('map effects and rewards', () => {
     expect(sites.filter((site) => site.symbolLabel !== -1).map((site) => [site.questId, site.symbolLabel])).toEqual([[303, 1], [306, 1]]);
   });
 
-  it('pays a mission its own reward, or 20 gems when it names none', () => {
+  it('gives nothing for a battle with no clear bonus', () => {
     const field = example();
     const battle = field.sites.find((site) => site.kind === 'battle')!;
     if (battle.kind !== 'battle') throw new Error('no battle');
-    battle.missions = [{ no_kos: true, reward: { gil: 500 } }, { within_turns: 20 }, { breaks: 1, reward: { item_type: 11, item_id: 2, num: 3 } }];
+    delete battle.clear_bonus;
+    expect(compileFieldFile(field).sites.find((site) => site.questId === battle.quest_id)!.battle!.clearBonus).toEqual([]);
+  });
+
+  it('pays a mission its own reward, nothing for null, and 20 gems when an older file leaves it out', () => {
+    const field = example();
+    const battle = field.sites.find((site) => site.kind === 'battle')!;
+    if (battle.kind !== 'battle') throw new Error('no battle');
+    battle.missions = [{ no_kos: true, reward: { gil: 500 } }, { within_turns: 20 }, { breaks: 1, reward: null }];
     const missions = compileFieldFile(field).sites.find((site) => site.questId === battle.quest_id)!.battle!.missions;
     expect(missions.map((mission) => mission.reward)).toEqual([
       { item_type: 99, item_id: 1, item_num: 500 },
       { item_type: 99, item_id: 2, item_num: 20 },
-      { item_type: 11, item_id: 2, item_num: 3 },
+      null,
     ]);
+  });
+
+  it('starts a new battle with no rewards', () => {
+    const field = example();
+    const added = newSite(field, 'battle', [1, 1]);
+    const { scoreReward, missions, clearBonus } = compileFieldFile({ ...field, sites: [...field.sites, added] }).sites.at(-1)!.battle!;
+    expect([scoreReward, ...missions.map((mission) => mission.reward), ...clearBonus]).toEqual([null, null, null, null]);
   });
 
   it('rejects a Torsion on a path, treasure or gate', () => {
@@ -368,6 +432,9 @@ describe('difficulty', () => {
     const cleared = withHard(battle, { ...battle, clear_bonus: undefined });
     expect(cleared.hard).toEqual({ clear_bonus: [] });
     expect(battleFor(cleared, 'hard').clear_bonus).toBeUndefined();
+    const unpaid = withHard(battle, { ...battle, score_reward: null });
+    expect(unpaid.hard).toEqual({ score_reward: null });
+    expect(battleFor(unpaid, 'hard').score_reward).toBeNull();
   });
 
   it('saves `hard` after the battle\'s own values and round-trips it', async () => {
