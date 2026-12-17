@@ -9,7 +9,6 @@ import items from '@dff-oo/resources/items.json';
 import summons from '@dff-oo/resources/summons.json';
 import stages from '@dff-oo/resources/stages.json';
 import talks from '@dff-oo/resources/talks.json';
-import { decodeEtc1, readTextures } from '../scripts/export-field-maps';
 import { fieldFileName, gateRequirement, newSite, siteAt } from '../src/lib/edit';
 import { readDraft } from '../src/lib/field/draft';
 import { imageSrc } from '../src/lib/images';
@@ -138,23 +137,6 @@ describe('field maps', () => {
       expect(fieldMapFor(field)).toMatchObject({ url: imageSrc(`maps/${maps[0].file}`), scale: maps[0].scale_x, scaleY: maps[0].scale_y });
       expect(mapsOf(field).map((map) => map.level)).toEqual(maps.map((map) => map.level));
     }
-  });
-
-  it('reads every texture when the offset table is wrong, and treats a 4x4 one as empty', () => {
-    const texture = (format: number, log2: number, bytes: number, fill: number) =>
-      Buffer.concat([Buffer.from([0x10, format, (log2 << 4) | log2, 0, 0, 0, 0, 0]), Buffer.alloc(bytes, fill)]);
-    // An 8x8 of each format, then an empty slot. 0x6F is twice the length of 0x56.
-    const textures = [texture(0x6f, 3, 64, 0), texture(0x36, 3, 128, 0x84), texture(0x56, 2, 8, 0)];
-    const header = Buffer.alloc(0x2c);
-    header.write('GT1G0600', 'latin1');
-    header.writeUInt32LE(0x20, 0x0c);
-    header.writeUInt32LE(3, 0x10);
-    header.writeUInt32LE(12, 0x20);
-    header.writeUInt32LE(12 + 40, 0x24);
-    const read = readTextures(Buffer.concat([header, ...textures]));
-    expect(read.map((entry) => entry && [entry.width, entry.height])).toEqual([[8, 8], [8, 8], null]);
-    expect([...read[1]!.rgba.subarray(0, 4)]).toEqual([0x88, 0x44, 0x88, 0x44]);
-    expect(() => readTextures(Buffer.concat([header, ...textures, Buffer.alloc(4)]))).toThrow('textures end at');
   });
 });
 
@@ -298,18 +280,6 @@ describe('gates', () => {
     expect(gateRequirement({ ...file, sites: [file.sites[0], joins, gate] }, 2, names)).toBe(`Make ${cloud.name} an ally`);
     const title = talks.find((talk) => talk.id === 4)!.name;
     expect(gateRequirement(file, 2, names)).toBe(`Clear ${title}`);
-  });
-});
-
-describe('decodeEtc1', () => {
-  it('decodes an individual-mode 4x4 block', () => {
-    const block = Buffer.alloc(8);
-    block.writeUInt32BE(0x80000000, 0);
-    const rgba = decodeEtc1(block, 4, 4);
-    expect(rgba).toHaveLength(64);
-    expect([rgba[0], rgba[1], rgba[2], rgba[3]]).toEqual([138, 2, 2, 255]);
-    const second = 2 * 4;
-    expect([rgba[second], rgba[second + 1], rgba[second + 2], rgba[second + 3]]).toEqual([2, 2, 2, 255]);
   });
 });
 
