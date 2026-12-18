@@ -156,55 +156,143 @@
   background: var(--window);
 }
 
-/* The game's NORMAL and HARD plates side by side. The one not chosen is dimmed. */
+/* Normal or Hard is chosen with the game's own plates, which stay in view. The colour of the
+   difficulty being edited, green or orange from the fills of the plates
+   (public/images/icons/difficulty-normal.png and difficulty-hard.png), runs along the top of the
+   chosen tab below them. */
+.tabs[data-difficulty="normal"] {
+  --tone: #00bb33;
+}
+
+.tabs[data-difficulty="hard"] {
+  --tone: #dd7711;
+}
+
+/* The game's NORMAL and HARD plates side by side, as on its own battle screen: the one chosen is
+   the larger and brighter of the two. */
 .difficulties {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-2);
-  padding-inline: var(--space-3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  min-height: 48px;
 }
 
 .difficulties button {
   display: grid;
-  justify-items: center;
+  place-items: center;
+  width: 150px;
   padding: 0;
   border: 0;
-  border-radius: var(--radius-sm);
   background: none;
-  opacity: 0.45;
-  filter: grayscale(0.7);
+  filter: brightness(0.6);
   cursor: pointer;
-  transition: opacity var(--duration-fast) var(--ease-out), filter var(--duration-fast) var(--ease-out);
 }
 
 .difficulties img {
   display: block;
-  width: 100%;
-  max-width: 150px;
+  width: 112px;
   height: auto;
 }
 
 .difficulties button[aria-pressed="true"] {
-  opacity: 1;
   filter: none;
+}
+
+.difficulties button[aria-pressed="true"] img {
+  width: 150px;
 }
 
 @media (hover: hover) {
   .difficulties button:hover:not([aria-pressed="true"]) {
-    opacity: 0.75;
+    filter: brightness(0.85);
   }
+}
+
+/* Enemies, Goals and Results are one switch, cut to the pointed ends of the game's plates above it.
+   The part chosen is ringed by the game's glowing red hex (public/images/icons/hex-event.png, the one
+   round the battle types above). Every part is 36px tall. The hex is 125px tall in its 256px
+   picture, starting 65.5px down and 38.5px in, so the picture is drawn 73.7px tall and hung 18.9px
+   above and 11.1px to each side of the part; its ends keep their shape and its middle stretches. */
+.tabs[data-difficulty] .tabList {
+  --hex: polygon(14px 0, calc(100% - 14px) 0, 100% 50%, calc(100% - 14px) 100%, 14px 100%, 0 50%);
+  position: relative;
+  isolation: isolate;
+  gap: 0;
+  margin: var(--space-2) var(--space-3) 0;
+  padding: 0;
+  /* The list scrolls sideways elsewhere, which would trim the glow that reaches past the part. */
+  overflow: visible;
+  background: none;
+}
+
+.tabs[data-difficulty] .tabList::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--surface-1);
+  clip-path: var(--hex);
+  content: '';
+}
+
+.tabs[data-difficulty] .tabList .tab {
+  position: relative;
+  isolation: isolate;
+  height: 36px;
+  min-height: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--fg-muted);
+  font-family: var(--font-display);
+  font-size: 1.0625rem;
+}
+
+.tabs[data-difficulty] .tabList .tab::after {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  clip-path: var(--hex);
+  content: '';
+}
+
+.tabs[data-difficulty] .tabList .tab:hover {
+  background: none;
+  color: var(--fg);
+}
+
+.tabs[data-difficulty] .tabList .tab:hover::after {
+  background: var(--surface-2);
+}
+
+/* The chosen part reads like the game's red button (Delete): white letters in that button's dark red
+   line, on a ground dark enough for the glow to show against. */
+.tabs[data-difficulty] .tabList .tab[data-active] {
+  --outline: #5a1204;
+  --outline-width: 0.16em;
+  background: none;
+  color: var(--on-accent);
+  font-weight: var(--weight-semibold);
+}
+
+.tabs[data-difficulty] .tabList .tab[data-active]::after {
+  background: linear-gradient(#3a0c14, #14060f);
+}
+
+.tabs[data-difficulty] .tabList .tab[data-active]::before {
+  position: absolute;
+  inset: -18.9px -11.1px;
+  z-index: -1;
+  border: solid transparent;
+  border-width: 0 28.8px;
+  border-image: url('../../public/images/icons/hex-event.png') 0 100 fill / 0 28.8px stretch;
+  content: '';
+  pointer-events: none;
 }
 
 .tabPanel {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
-}
-
-.hardNote {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
   gap: var(--space-3);
 }
 
@@ -359,10 +447,25 @@
   display: grid;
   grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
   gap: var(--space-2);
+  /* The heading is taller than a plain label, so the fields line up along their feet. */
+  align-items: end;
 }
 
-.mission > :first-child > [data-field-label] {
-  color: var(--gold);
+/* Every card opens with the same heading, so a field that the heading already names has its own
+   label read aloud only: Goal Score, Gil, Enhancement and EXP, and a Mission's kind and the number,
+   character or ability the kind asks for. */
+.mission [data-field-label],
+.amounts [data-field-label] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.card.goal {
+  padding: var(--space-3);
 }
 
 .reward {
@@ -372,6 +475,18 @@
   gap: var(--space-2);
   align-items: start;
   min-width: 0;
+}
+
+/* An item list: how many, then which. */
+.reward.rewardItems {
+  grid-template-columns: 92px minmax(0, 1fr);
+}
+
+/* Gil, Enhancement and EXP on one line, as the game's Results screen sets them beside its items. */
+.amounts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-3);
 }
 
 .rewardAlly {

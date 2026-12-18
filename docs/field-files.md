@@ -22,7 +22,7 @@ Each entry in `sites` is something on the map.
 | `kind` | What it is | Its own values |
 | --- | --- | --- |
 | `cutscene` | A cutscene, named by its talk title | `before_talk`, `clear_bonus` |
-| `battle` | A battle | `name`, `stage_id`, `strong_enemy`, `side_quest`, `waves`, `goal_score`, `score_reward`, `missions`, `clear_bonus`, `hard` |
+| `battle` | A battle | `name`, `stage_id`, `strong_enemy`, `side_quest`, `waves`, `goal_score`, `score_reward`, `missions`, `clear_bonus`, `items`, `gil`, `enhancement`, `exp`, `hard` |
 | `treasure` | A chest | `name`, `treasure` |
 | `path` | Empty hexes to walk along, in travel order | `hexes`, `first_quest_id` |
 | `gate` | A gate that opens once other sites are cleared | `opens_when` |
@@ -62,6 +62,18 @@ A battle has three missions, each with its own reward. A mission is one of:
 
  `"reward": null` is no reward, and so is `"score_reward": null`. A mission that leaves `reward` out, as older files do, gives 20 gems. `clear_bonus` is given the first time a site is cleared. Left out, it gives nothing. Before version 0.0.12 a battle without one gave 20 gems, so add them to older maps that relied on it.
 
+## Results
+
+After a battle the game shows a Results screen with four boxes: Items, Gil, Enhancement and EXP. A battle can set each, and gives them on every clear:
+
+```json
+{"items": [{"item_type": 11, "item_id": 2, "num": 1}], "gil": 28, "enhancement": 0, "exp": 4}
+```
+
+`items` holds items only. Left out, a battle gives no items and no Enhancement, 28 gil and 4 EXP, which is what the game's first battle shows. The game shows Enhancement as locked until Chapter 1 is cleared. Which value the client reads Enhancement from has not been worked out; its code names a `board_points` beside a battle's `break_bonus`, which may be it.
+
+`items` and `enhancement` are new. Files without them open as before, and a file that uses them does not open in an older editor.
+
 ## Normal and Hard
 
 Both difficulties share the map. A battle's `hard` holds only what differs, and the rest follows Normal:
@@ -77,7 +89,7 @@ Both difficulties share the map. A battle's `hard` holds only what differs, and 
 }
 ```
 
-It can set `waves`, `goal_score`, `score_reward`, `missions`, `clear_bonus`, `break_bonus`, `exp` and `gil`. An empty `clear_bonus` means Hard has none.
+It can set `waves`, `goal_score`, `score_reward`, `missions`, `clear_bonus`, `break_bonus`, `items`, `exp`, `gil` and `enhancement`. An empty `clear_bonus` or `items` means Hard has none.
 
 ## Stairs
 

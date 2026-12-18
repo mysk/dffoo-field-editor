@@ -17,8 +17,9 @@ export function battleFor(site: Battle, difficulty: Difficulty): Battle {
   const { hard, ...normal } = site;
   if (difficulty === 'normal' || !hard) return normal;
   const battle: Battle = { ...normal, ...hard };
-  // An empty Hard bonus means "none written", as an absent one does on Normal.
+  // An empty Hard list means "none written", as an absent one does on Normal.
   if (hard.clear_bonus?.length === 0) delete battle.clear_bonus;
+  if (hard.items?.length === 0) delete battle.items;
   return battle;
 }
 
@@ -42,7 +43,7 @@ export function withHard(site: Battle, edited: Battle): Battle {
   for (const key of BATTLE_CONTENT_KEYS) {
     if (same(edited[key], normal[key])) continue;
     if (edited[key] !== undefined) hard[key] = edited[key];
-    else if (key === 'clear_bonus') hard[key] = [];
+    else if (key === 'clear_bonus' || key === 'items') hard[key] = [];
   }
   return Object.keys(hard).length ? { ...normal, hard: hard as Battle['hard'] } : normal;
 }

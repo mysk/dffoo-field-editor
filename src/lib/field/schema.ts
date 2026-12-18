@@ -1,13 +1,15 @@
 import { z } from 'zod';
 
+export const itemSchema = z.object({
+  item_type: z.number().int(),
+  item_id: z.number().int(),
+  num: z.number().int().positive(),
+}).strict();
+
 export const rewardSchema = z.union([
   z.object({ gems: z.number().int().positive() }).strict(),
   z.object({ gil: z.number().int().positive() }).strict(),
-  z.object({
-    item_type: z.number().int(),
-    item_id: z.number().int(),
-    num: z.number().int().positive(),
-  }).strict(),
+  itemSchema,
 ]);
 
 /**
@@ -94,11 +96,17 @@ const battleContent = {
   missions: z.tuple([missionSchema, missionSchema, missionSchema]),
   clear_bonus: z.array(rewardSchema).optional(),
   break_bonus: z.number().int().nonnegative().optional(),
+  /**
+   * What every clear gives, as the game's Results screen lists it after a battle: Items, Gil, Enhancement and EXP.
+   * Left out, a battle gives no items and no Enhancement, and the field's or the game server's own EXP and gil.
+   */
+  items: z.array(itemSchema).optional(),
   exp: z.number().int().nonnegative().optional(),
   gil: z.number().int().nonnegative().optional(),
+  enhancement: z.number().int().nonnegative().optional(),
 };
 
-export const BATTLE_CONTENT_KEYS = ['waves', 'goal_score', 'score_reward', 'missions', 'clear_bonus', 'break_bonus', 'exp', 'gil'] as const satisfies readonly (keyof typeof battleContent)[];
+export const BATTLE_CONTENT_KEYS = ['waves', 'goal_score', 'score_reward', 'missions', 'clear_bonus', 'break_bonus', 'items', 'exp', 'gil', 'enhancement'] as const satisfies readonly (keyof typeof battleContent)[];
 
 /** Hard's own values for a battle. Anything left out is the same as on Normal. */
 export const hardBattleSchema = z.object(battleContent).partial().strict();
@@ -214,6 +222,7 @@ export const fieldFileSchema = z
 export type FieldFile = z.infer<typeof fieldFileSchema>;
 export type FieldSiteFile = z.infer<typeof siteSchema>;
 export type RewardFile = z.infer<typeof rewardSchema>;
+export type ItemFile = z.infer<typeof itemSchema>;
 export type CutsceneRewardFile = z.infer<typeof cutsceneRewardSchema>;
 export type MissionFile = z.infer<typeof missionSchema>;
 

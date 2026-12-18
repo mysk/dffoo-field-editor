@@ -13,7 +13,7 @@ const SITE_KEYS: Record<string, readonly string[]> = {
   battle: [
     'quest_id', 'kind', 'name', 'hex', 'level', 'revealed_by', 'before_talk', 'grants_summon', 'goal', 'torsion',
     'strong_enemy', 'side_quest', 'stage_id', 'quest_battle_id', 'waves', 'goal_score', 'score_reward', 'missions',
-    'clear_bonus', 'break_bonus', 'exp', 'gil', 'hard', ...PROVENANCE,
+    'clear_bonus', 'break_bonus', 'items', 'exp', 'gil', 'enhancement', 'hard', ...PROVENANCE,
   ],
   treasure: ['quest_id', 'kind', 'name', 'hex', 'level', 'revealed_by', 'treasure', 'quest_type', ...PROVENANCE],
   path: ['kind', 'hexes', 'level', 'first_quest_id', 'revealed_by', ...PROVENANCE],

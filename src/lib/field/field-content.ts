@@ -32,8 +32,12 @@ export interface FieldBattle {
   clearBonus: readonly FieldReward[];
   /** Paid once, on the clear that first has every mission (bar the score one) achieved. */
   completeBonus?: readonly FieldReward[];
+  /** What every clear gives: the Items of the game's Results screen. */
+  items: readonly FieldReward[];
   exp: number;
   gil: number;
+  /** The Enhancement of the game's Results screen, 0 when unset. Which value the client reads it from is not known. */
+  enhancement: number;
   /**
    * battle_stage.quest_battle_id, 1 when unset. While it is 301 and UI tutorial
    * 18 is unseen, the solo spawn (0x5401c0) leaves party slots 1 and 2 empty
