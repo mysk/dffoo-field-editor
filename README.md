@@ -7,7 +7,7 @@ Rebuild the chapter maps of DISSIDIA FINAL FANTASY OPERA OMNIA in your browser.
 
 **[Open the editor](https://mysk.github.io/field-editor/)**. There is nothing to install.
 
-[![Chapter 1 open in Field Editor](docs/screenshot.webp)][chapter-1]
+[![A battle of Chapter 1 open in Field Editor](docs/screenshot.webp)][chapter-1]
 
 ## What it does
 
@@ -22,7 +22,7 @@ See a finished map: **[open Chapter 1 in the editor][chapter-1]**.
 
 ## Contributing
 
-You can help without writing any code: pick a chapter you remember or have a video of, build its map, and send it in. [CONTRIBUTING.md](CONTRIBUTING.md) explains how, and how to work on the editor itself.
+This is a tool I made for my own use, shared in case it helps with your own projects. A map you make is yours to keep and use. [CONTRIBUTING.md](CONTRIBUTING.md) explains how to make one, how to share one back if you would like to, and how to work on the editor itself.
 
 ## Run it locally
 

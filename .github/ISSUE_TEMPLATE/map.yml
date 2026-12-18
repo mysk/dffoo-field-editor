@@ -1,5 +1,5 @@
-name: Send in a map
-description: A map you have built, finished or not.
+name: Share a map
+description: A map you have built and would like kept with the project, finished or not.
 title: "Map: "
 body:
   - type: input
