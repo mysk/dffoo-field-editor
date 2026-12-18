@@ -303,6 +303,7 @@ function referenceProblems(file: string, field: FieldFile, names: NameTables): F
     }
     if (site.score_reward) checkReward(file, site.score_reward, names, problems);
     for (const reward of site.clear_bonus ?? []) checkReward(file, reward, names, problems);
+    for (const reward of site.items ?? []) checkReward(file, reward, names, problems);
   }
   for (const site of field.sites) {
     if (site.kind !== 'treasure') continue;

@@ -464,6 +464,19 @@ describe('difficulty', () => {
     expect(battleFor(unpaid, 'hard').score_reward).toBeNull();
   });
 
+  it('keeps what every clear gives, and lets Hard change or clear it', () => {
+    const paid: Battle = { ...battle, items: [{ item_type: 11, item_id: 2, num: 3 }], gil: 120, enhancement: 5, exp: 40 };
+    const file = fieldFileSchema.parse(field(paid));
+    expect(compileFieldFile(file).sites[1].battle).toMatchObject({ items: [{ item_type: 11, item_id: 2, item_num: 3 }], gil: 120, enhancement: 5, exp: 40 });
+    expect(compileFieldFile(fieldFileSchema.parse(field(battle))).sites[1].battle).toMatchObject({ items: [], gil: 28, enhancement: 0, exp: 4 });
+    const harder = withHard(paid, { ...paid, gil: 900, items: undefined });
+    expect(harder.hard).toEqual({ items: [], gil: 900 });
+    expect(battleFor(harder, 'hard')).toMatchObject({ gil: 900, enhancement: 5, exp: 40 });
+    expect(battleFor(harder, 'hard').items).toBeUndefined();
+    expect(Object.keys(JSON.parse(formatField(file)).sites[1]).slice(-4)).toEqual(['items', 'exp', 'gil', 'enhancement']);
+    expect(fieldFileSchema.safeParse(field({ ...battle, items: [{ gems: 20 }] } as never)).success).toBe(false);
+  });
+
   it('saves `hard` after the battle\'s own values and round-trips it', async () => {
     const file = fieldFileSchema.parse(field({ ...battle, notes: 'n', hard: { goal_score: 20000, waves: [[{ enemy: 1, level: 50 }]] } }));
     const saved = JSON.parse(formatField(file)) as { sites: Record<string, unknown>[] };

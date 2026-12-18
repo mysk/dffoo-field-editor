@@ -3,6 +3,7 @@ import { Field } from '@base-ui/react/field';
 import { Select as BaseSelect } from '@base-ui/react/select';
 import { useMemo, type ReactNode } from 'react';
 import { cx } from './cx';
+import { GameIcon } from './GameIcon';
 import { CheckIcon, ChevronDownIcon, CloseIcon } from './icons';
 import fieldStyles from './Field.module.css';
 import styles from './Popup.module.css';
@@ -10,6 +11,8 @@ import styles from './Popup.module.css';
 export interface Option {
   value: string;
   label: string;
+  /** One of the game's sprites, by file name, shown before the label in a `Select`. */
+  icon?: string;
 }
 
 interface SelectProps {
@@ -26,7 +29,12 @@ export function Select({ label, options, value, onValueChange }: SelectProps) {
       <Field.Label data-field-label className={fieldStyles.label} nativeLabel={false} render={<div />}>{label}</Field.Label>
       <BaseSelect.Root items={options} value={value} onValueChange={(next) => onValueChange(next)}>
         <BaseSelect.Trigger className={styles.trigger}>
-          <BaseSelect.Value className={styles.value} />
+          <BaseSelect.Value className={styles.value}>
+            {(chosen: string | null) => {
+              const option = options.find((entry) => entry.value === chosen);
+              return option ? <>{option.icon && <GameIcon name={option.icon} size={24} />}{option.label}</> : null;
+            }}
+          </BaseSelect.Value>
           <BaseSelect.Icon className={styles.triggerIcon}>
             <ChevronDownIcon size={16} />
           </BaseSelect.Icon>
@@ -42,6 +50,7 @@ export function Select({ label, options, value, onValueChange }: SelectProps) {
                         <CheckIcon size={16} />
                       </BaseSelect.ItemIndicator>
                     </span>
+                    {option.icon && <GameIcon name={option.icon} size={28} />}
                     <BaseSelect.ItemText className={styles.itemText}>{option.label}</BaseSelect.ItemText>
                   </BaseSelect.Item>
                 ))}

@@ -32,7 +32,8 @@ export interface FieldCatalog {
   summons: ReadonlyMap<number, number>;
 }
 
-const FALLBACK = { breakBonus: 450, exp: 4, gil: 28, questBattleOffset: 50 };
+/** What a battle gives when its file does not say. 4 EXP and 28 gil are what the game's first battle shows on its Results screen. */
+export const FALLBACK = { breakBonus: 450, exp: 4, gil: 28, questBattleOffset: 50 };
 
 /** The item type a reward names a character by. The client opens NEW ALLY for it (libDelta 0x4D5920). */
 const ALLY_ITEM_TYPE = 4;
@@ -112,8 +113,10 @@ function battleFromSite(site: Extract<FieldSiteFile, { kind: 'battle' }>, offset
     scoreReward: site.score_reward && rewardFromFile(site.score_reward),
     missions: [missionFromFile(site.missions[0]), missionFromFile(site.missions[1]), missionFromFile(site.missions[2])],
     clearBonus: (site.clear_bonus ?? []).map((entry) => rewardFromFile(entry)),
+    items: (site.items ?? []).map((entry) => rewardFromFile(entry)),
     exp: site.exp ?? FALLBACK.exp,
     gil: site.gil ?? FALLBACK.gil,
+    enhancement: site.enhancement ?? 0,
     questBattleId: site.quest_battle_id ?? site.quest_id - offset,
   };
   if (site.stage_id !== undefined) battle.stageId = site.stage_id;
