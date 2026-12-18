@@ -705,3 +705,13 @@ describe('moving a site', () => {
     expect(moveHex(field, [1, 1], [1, 2])).toBe(field);
   });
 });
+
+describe('list options', () => {
+  it('lists each name once, without ids, and shows a later id of that name as the listed one', async () => {
+    const { namedOptions, shownValue } = await import('../src/lib/options');
+    const options = namedOptions([{ id: 1, name: 'Ifrit' }, { id: 4, name: 'Chocobo' }, { id: 8, name: 'Ifrit' }, { id: 9, name: '' }]);
+    expect(options).toEqual([{ value: '1', label: 'Ifrit' }, { value: '4', label: 'Chocobo' }, { value: '9', label: 'Unnamed (9)' }]);
+    expect(shownValue(options, '8')).toBe('1');
+    expect(shownValue(options, '4')).toBe('4');
+  });
+});

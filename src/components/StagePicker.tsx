@@ -60,7 +60,7 @@ export function StagePicker(props: {
           <IconButton className={styles.clear} label="Clear Stage" icon={<CloseIcon size={16} />} onClick={() => props.onChange(undefined)} />
         </div>
       )}
-      <Dialog open={open} onOpenChange={setOpen} title="Stage" className={styles.dialog}>
+      <Dialog open={open} onOpenChange={setOpen} title="Stage" className={`${styles.dialog} game-window`}>
         <div className={styles.search}>
           <TextField label="Search" type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Name, Number or Cutscene Title" />
         </div>
@@ -84,6 +84,7 @@ export function StagePicker(props: {
               {option.seen.length > 1 && (
                 <Popover
                   align="end"
+                  className="game-window"
                   trigger={<button type="button" className={styles.more} aria-label={`${option.seen.length} cutscenes on ${stageName(option)}`}>{option.seen.length} Cutscenes</button>}
                   title={stageName(option)}
                   description={`Seen in ${option.seen.length} cutscenes`}

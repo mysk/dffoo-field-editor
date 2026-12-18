@@ -531,13 +531,14 @@ export function Editor() {
         <img src={imageSrc('title/logo.png')} alt="DISSIDIA FINAL FANTASY OPERA OMNIA" width={441} height={181} />{' '}
         <span className="gold-text">{SITE_NAME}</span>
       </h1>
-      {resourceNote && (
-        <div className={styles.heroNote}>
+      <div className={styles.heroNote}>
+        {resourceNote && (
           <span className={styles.chip} data-tone="danger" title={resourceNote}>
             Resources Unavailable
           </span>
-        </div>
-      )}
+        )}
+        {!file && <Button variant="primary" className="game-button" onClick={() => setLoading(true)}>Load</Button>}
+      </div>
     </header>
   );
 
@@ -559,7 +560,7 @@ export function Editor() {
             </span>
           )}
           {!resourceNote && problems.length === 0 && (
-            <span className={styles.chip} data-tone="ok">
+            <span className={`${styles.chip} gold-text`} data-tone="ok">
               {file.sites.length} {file.sites.length === 1 ? 'site' : 'sites'}
             </span>
           )}
@@ -651,7 +652,7 @@ export function Editor() {
         description="Changes you have not saved will be lost."
         actions={
           <>
-            <DialogClose render={<Button className="game-button" />}>Keep Editing</DialogClose>
+            <DialogClose render={<Button variant="outline" />}>Keep Editing</DialogClose>
             <Button variant="danger" className="game-button" data-tone="danger" onClick={leave}>Leave</Button>
           </>
         }
@@ -666,7 +667,7 @@ export function Editor() {
         {title}
         <main className={styles.start}>
           <h2 className="sr-only">Choose a Map to Build</h2>
-          <MapPicker onCreate={open} action={<Button variant="primary" className="game-button" onClick={() => setLoading(true)}>Load</Button>} />
+          <MapPicker onCreate={open} />
         </main>
         {dialogs}
       </div>
@@ -979,10 +980,10 @@ export function Editor() {
           )}
           <div className={styles.legend}>
             <Button size="sm" aria-expanded={legendOpen} onClick={toggleLegend}>
-              {legendOpen ? 'Hide Legend' : 'Legend'}
+              {legendOpen ? 'Hide Legend' : 'Show Legend'}
             </Button>
             {legendOpen && (
-              <div className={styles.legendBody} aria-label="Map Legend">
+              <div className={`${styles.legendBody} game-window`} aria-label="Map Legend">
                 {LEGEND.map(({ icon, label }) => (
                   <span key={icon}>
                     <GameIcon name={icon} size={20} />
@@ -992,7 +993,7 @@ export function Editor() {
                 <span><PathHex /> Path</span>
                 <span><GameIcon name="start" size={20} /> Start</span>
                 <span><GameIcon name="goal" size={20} /> Goal</span>
-                <span><img src={torsionSrc()} alt="" width={20} height={20} /> Torsion</span>
+                <span><img className={styles.legendTorsion} src={torsionSrc()} alt="" width={20} height={20} /> Torsion</span>
               </div>
             )}
           </div>

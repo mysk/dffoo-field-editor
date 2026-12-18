@@ -24,11 +24,6 @@
   min-width: 0;
 }
 
-/* Level with the middle of the 46px search box. */
-.search > button {
-  margin-bottom: 5px;
-}
-
 .groups {
   display: flex;
   flex-direction: column;
@@ -123,5 +118,12 @@
 
   .list {
     grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  }
+}
+
+/* On a phone two to a row leaves the names covering the paintings. */
+@media (max-width: 480px) {
+  .list {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

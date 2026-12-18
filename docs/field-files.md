@@ -13,7 +13,7 @@ The schema is [src/lib/field/schema.ts](../src/lib/field/schema.ts), published a
 }
 ```
 
-Things are stored by id. Their names come from [src/data](../src/data), which was extracted from the global client.
+Things are stored by id. Their names come from [src/data](../src/data), which was extracted from the global client. The editor lists each name once and saves the lowest id that has it; a file that names another id of the same name keeps it until something else is chosen. Whoever reads the file decides which of a name's rows to use: see [importing.md](importing.md).
 
 ## Sites
 
