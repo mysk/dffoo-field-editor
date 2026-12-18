@@ -9,7 +9,7 @@ import items from '../src/data/items.json';
 import summons from '../src/data/summons.json';
 import stages from '../src/data/stages.json';
 import talks from '../src/data/talks.json';
-import { fieldFileName, gateRequirement, newSite, siteAt } from '../src/lib/edit';
+import { fieldFileName, gateRequirement, moveHex, newSite, siteAt } from '../src/lib/edit';
 import { readDraft } from '../src/lib/field/draft';
 import { imageSrc } from '../src/lib/images';
 import missionNames from '../src/data/missions.json';
@@ -677,5 +677,31 @@ describe('hex layout', () => {
       expect(east.cx - HEX_HALF_WIDTH).toBeCloseTo(here.cx + HEX_HALF_EDGE);
       expect(east.cy).toBeCloseTo(here.cy + HEX_HALF_HEIGHT);
     }
+  });
+});
+
+describe('moving a site', () => {
+  const start: FieldSiteFile = { quest_id: 1, kind: 'cutscene', hex: [1, 1], revealed_by: null, before_talk: 0 };
+  const path: FieldSiteFile = { kind: 'path', hexes: [[1, 2], [1, 3]], first_quest_id: 2, revealed_by: 1 };
+  const stairs: FieldSiteFile = { quest_id: 4, kind: 'stairs', hex: [1, 4], revealed_by: 3, direction: 'up', to: [1, 1, 0] };
+  const field: FieldFile = { field: 1, sites: [start, path, stairs] };
+
+  it('keeps everything but the hex, and stairs that led there follow it', () => {
+    const moved = moveHex(field, [1, 1], [2, 1]);
+    expect(moved.sites[0]).toEqual({ ...start, hex: [2, 1] });
+    expect(moved.sites[2]).toEqual({ ...stairs, to: [2, 1, 0] });
+  });
+
+  it('moves one hex of a path and leaves its order alone', () => {
+    expect(moveHex(field, [1, 3], [2, 3]).sites[1]).toEqual({ ...path, hexes: [[1, 2], [2, 3]] });
+  });
+
+  it('can move to another map, but not one hex of a longer path', () => {
+    expect(moveHex(field, [1, 4], [5, 5, 1]).sites[2]).toEqual({ ...stairs, hex: [5, 5], level: 1 });
+    expect(moveHex(field, [1, 3], [5, 5, 1])).toBe(field);
+  });
+
+  it('does nothing when the hex is taken', () => {
+    expect(moveHex(field, [1, 1], [1, 2])).toBe(field);
   });
 });

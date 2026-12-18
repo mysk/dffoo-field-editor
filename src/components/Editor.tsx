@@ -28,7 +28,7 @@ import { HEX_EVEN_COLUMN_SHIFT, HEX_HALF_HEIGHT, HEX_HALF_WIDTH, HEX_STEP_X, HEX
 import { allyOf, type FieldFile, type FieldSiteFile } from '../lib/field/schema';
 import { imageSrc } from '../lib/images';
 import { SITE_NAME, tabTitle } from '../lib/site';
-import { gateRequirement, questHexes, siteAt, siteLabel, fieldFileName, levelOf, sameHex, type HexAt } from '../lib/edit';
+import { gateRequirement, moveHex, questHexes, siteAt, siteLabel, fieldFileName, levelOf, sameHex, type HexAt } from '../lib/edit';
 import { PathHex, SitePanel, type BattleTab } from './SitePanel';
 import { MapPicker } from './MapPicker';
 import { NewField } from './NewField';
@@ -196,6 +196,9 @@ export function Editor() {
   const [level, setLevel] = useState(0);
   /** The stairs whose destination the next clicked hex sets. */
   const [linking, setLinking] = useState<number | null>(null);
+  /** The hex whose site the next clicked empty hex takes. */
+  const [moving, setMoving] = useState<HexAt | null>(null);
+  const [moveError, setMoveError] = useState('');
   const [at, setAt] = useState<HexAt | null>(null);
   const [cursor, setCursor] = useState<HexAt | null>(null);
   const [hover, setHover] = useState<HexAt | null>(null);
@@ -275,6 +278,7 @@ export function Editor() {
     setSaving(false);
     setHover(null);
     setLinking(null);
+    setMoving(null);
     setPast([]);
     setFuture([]);
     editedAt.current = 0;
@@ -326,6 +330,15 @@ export function Editor() {
 
   /** Select a hex, changing map when it is on another one. Picking where stairs lead ends here too. */
   function select(hex: HexAt) {
+    if (moving && file) {
+      const next = moveHex(file, moving, hex);
+      if (next === file) {
+        if (!sameHex(moving, hex)) setMoveError(siteAt(file, hex) >= 0 ? 'That hex is taken. Pick an empty one.' : 'A path stays on one map. Pick a hex on its own map.');
+        return;
+      }
+      setMoving(null);
+      edit(next);
+    }
     if (linking !== null && file) {
       const site = file.sites.find((entry) => entry.kind === 'stairs' && entry.quest_id === linking);
       setLinking(null);
@@ -413,9 +426,10 @@ export function Editor() {
       if (event.key === 'Escape' && !event.defaultPrevented) {
         const target = event.target as HTMLElement | null;
         const inField = target?.closest?.('input, textarea, select, [role="listbox"], [role="dialog"]');
-        if (linking !== null && !inField) {
+        if ((linking !== null || moving) && !inField) {
           event.preventDefault();
           setLinking(null);
+          setMoving(null);
           return;
         }
         if (at && !inField) {
@@ -434,7 +448,7 @@ export function Editor() {
     }
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [creating, loading, saving, file, past, future, at, linking]);
+  }, [creating, loading, saving, file, past, future, at, linking, moving]);
 
   useEffect(() => {
     const el = mapRef.current;
@@ -571,6 +585,7 @@ export function Editor() {
                         onClick={() => {
                           if (!hex) return;
                           setLinking(null);
+                          setMoving(null);
                           showLevel(levelOf(hex));
                           setAt(hex);
                           setCursor(hex);
@@ -934,7 +949,7 @@ export function Editor() {
               })()}
             </svg>
           </div>
-          {(levels.length > 1 || linking !== null) && (
+          {(levels.length > 1 || linking !== null || moving) && (
             <div className={styles.levels}>
               {levels.length > 1 && (
                 <div className={styles.levelList} role="group" aria-label="Maps of This Field">
@@ -945,6 +960,13 @@ export function Editor() {
                     </button>
                   ))}
                 </div>
+              )}
+              {moving && (
+                <p className={styles.linking} role="status">
+                  <GameIcon name="sticker-point" size={32} />
+                  {moveError || 'Click the empty hex to move it to.'}
+                  <Button size="sm" variant="ghost" onClick={() => setMoving(null)}>Cancel</Button>
+                </p>
               )}
               {linking !== null && (
                 <p className={styles.linking} role="status">
@@ -1006,7 +1028,7 @@ export function Editor() {
         </div>
         {at && (
           <aside ref={inspectorRef} className={`${styles.inspector} game-window`} aria-label="Hex Inspector">
-            <SitePanel file={file} at={at} resources={resources} difficulty={difficulty} onDifficultyChange={setDifficulty} tab={battleTab} onTabChange={setBattleTab} onChange={edit} onClose={closeInspector} onLink={setLinking} onShow={select} />
+            <SitePanel file={file} at={at} resources={resources} difficulty={difficulty} onDifficultyChange={setDifficulty} tab={battleTab} onTabChange={setBattleTab} onChange={edit} onClose={closeInspector} onLink={(id) => { setMoving(null); setLinking(id); }} onMove={() => { setLinking(null); setMoveError(''); setMoving(at); }} onShow={select} />
           </aside>
         )}
       </main>
