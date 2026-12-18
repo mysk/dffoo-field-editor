@@ -24,7 +24,7 @@ Each entry in `sites` is something on the map.
 | `cutscene` | A cutscene, named by its talk title | `before_talk`, `clear_bonus` |
 | `battle` | A battle | `name`, `stage_id`, `strong_enemy`, `side_quest`, `waves`, `goal_score`, `score_reward`, `missions`, `clear_bonus`, `items`, `gil`, `enhancement`, `exp`, `hard` |
 | `treasure` | A chest | `name`, `treasure` |
-| `path` | Empty hexes to walk along, in travel order | `hexes`, `first_quest_id` |
+| `path` | Empty hexes to walk along | `hexes`, `first_quest_id` |
 | `gate` | A gate that opens once other sites are cleared | `opens_when` |
 | `stairs` | Stairs to another hex | `direction`, `to` |
 
@@ -33,12 +33,28 @@ These are shared:
 - `hex` is the column and row. A path has `hexes` instead.
 - `level` is which of the field's maps the site is on. The first map is 0 and is left out.
 - `quest_id` is unique in the file. The editor gives out the next free one. A path has `first_quest_id`, and its hexes count up from there. `field * 100 + 99` is kept for clearing the field and cannot be used.
-- `revealed_by` is the quest id of the site that makes this one appear. The start has `null`. There is one start.
+- `revealed_by` is the quest id of the site that makes this one appear. The start has `null`. There is one start, on a cutscene or a battle. See [What reveals a hex](#what-reveals-a-hex).
 - `goal` marks the site that clears the field. There is one goal, on a cutscene or a battle.
 - `grants_summon` and `torsion` are for cutscenes and battles. A Torsion, the game's swirling vortex, is drawn one hex above its site.
 - `sources` is a list of links that show where the information came from, and `notes` is free text. The editor keeps both but cannot edit them yet.
 
 `world`, `defaults` and a battle's `quest_battle_id` are for game servers. The editor keeps them but does not show them, and a map does not need them.
+
+## What reveals a hex
+
+Clearing a cutscene or a battle makes more of the map appear: usually a run of path and whatever stands at the end of it. Every hex names what reveals it in `revealed_by`, and all the hexes that name the same thing appear together. Here clearing battle 2 shows three hexes of path and the cutscene after them (their other values are left out):
+
+```json
+{"quest_id": 2, "kind": "battle", "hex": [1, 2], "revealed_by": 1},
+{"kind": "path", "hexes": [[1, 3], [1, 4], [1, 5]], "first_quest_id": 3, "revealed_by": 2},
+{"quest_id": 6, "kind": "cutscene", "hex": [1, 6], "revealed_by": 2}
+```
+
+- A path reveals nothing. It is only somewhere to walk, so `revealed_by` never names a path. The editor used to name the path hex next door for a new site; such a file still opens, and each of those sites is moved to what reveals that path, which plays the same.
+- A `path` entry is only a way to write several path hexes at once. Its hexes share a map, a `revealed_by` and their notes, and their quest ids count up from `first_quest_id`. Where the entries begin and end means nothing: the editor joins and cuts them as it needs to, and no hex's quest id changes when it does.
+- `revealed_by` can be left out while a map is being made. It means nothing has been chosen yet, and the editor lists those hexes as a problem. A map is not finished until every hex has one. Leaving it out is new: files that never do open as before, and a file that does will not open in an older editor.
+
+In the editor, what is on a hex and what reveals it are separate. Changing a path hex into a battle leaves its Revealed By as it was. Hexes move from one reveal to another only when their Revealed By is set, one at a time or several together.
 
 ## Rewards and missions
 

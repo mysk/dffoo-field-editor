@@ -4,7 +4,8 @@ import type { Hex } from './hex';
 export interface RevealSite {
   questId: number;
   kind: string;
-  revealedBy: number | null;
+  /** Null is from the start. Undefined is not chosen yet, so it never shows. */
+  revealedBy: number | null | undefined;
   opensWhen?: readonly number[];
 }
 
@@ -13,6 +14,11 @@ export interface RevealSite {
  * A gate opens once it has been revealed and every quest in `opensWhen` is satisfied,
  * so a condition cleared before the gate appears does not open it, and a gate can wait on a gate.
  */
+/** Whether what reveals a site is among these quests. The start always shows; a site with no reveal chosen never does. */
+function shows(site: RevealSite, quests: ReadonlySet<number>): boolean {
+  return site.revealedBy === null || (site.revealedBy !== undefined && quests.has(site.revealedBy));
+}
+
 export function satisfiedQuests(sites: readonly RevealSite[], cleared: readonly number[]): Set<number> {
   const satisfied = new Set<number>(cleared);
   const gates = sites.filter((site) => site.kind === 'gate');
@@ -21,7 +27,7 @@ export function satisfiedQuests(sites: readonly RevealSite[], cleared: readonly 
     grew = false;
     for (const gate of gates) {
       if (satisfied.has(gate.questId)) continue;
-      const revealed = gate.revealedBy === null || satisfied.has(gate.revealedBy);
+      const revealed = shows(gate, satisfied);
       const open = (gate.opensWhen ?? []).every((id) => satisfied.has(id));
       if (revealed && open) {
         satisfied.add(gate.questId);
@@ -49,13 +55,13 @@ export function shownCleared(kind: string, cleared: boolean): boolean {
 export function visibleOnField<T extends RevealSite>(sites: readonly T[], cleared: readonly number[]): T[] {
   const revealed = new Set(revealedOnField(sites, cleared));
   const gatesShown = new Set([...revealed].filter((site) => site.kind === 'gate').map((site) => site.questId));
-  return sites.filter((site) => revealed.has(site) || (site.revealedBy !== null && gatesShown.has(site.revealedBy)));
+  return sites.filter((site) => revealed.has(site) || (site.revealedBy != null && gatesShown.has(site.revealedBy)));
 }
 
 /** Sites the player can see: the start, and every site whose revealer is cleared or an open gate. */
 export function revealedOnField<T extends RevealSite>(sites: readonly T[], cleared: readonly number[]): T[] {
   const satisfied = satisfiedQuests(sites, cleared);
-  return sites.filter((site) => site.revealedBy === null || satisfied.has(site.revealedBy));
+  return sites.filter((site) => shows(site, satisfied));
 }
 
 /** One condition of a gate that is on the map. */
@@ -77,7 +83,7 @@ export function gateConditions(sites: readonly RevealSite[], cleared: readonly n
   const rows: GateCondition[] = [];
   for (const site of sites) {
     if (site.kind !== 'gate') continue;
-    const revealed = site.revealedBy === null || satisfied.has(site.revealedBy);
+    const revealed = shows(site, satisfied);
     if (!revealed) continue;
     (site.opensWhen ?? []).forEach((condQuestId, index) => {
       rows.push({
@@ -107,7 +113,7 @@ export function gatesOpenedBy<T extends RevealSite>(
       site.kind === 'gate' &&
       !was.has(site.questId) &&
       now.has(site.questId) &&
-      (site.revealedBy === null || was.has(site.revealedBy)),
+      shows(site, was),
   );
 }
 
@@ -124,7 +130,7 @@ export function leaksPastGate<T extends RevealSite & { hexX: number; hexY: numbe
   const byId = new Map(sites.map((site) => [site.questId, site]));
   const behind = (site: T): boolean => {
     const seen = new Set<number>();
-    for (let id = site.revealedBy; id !== null && !seen.has(id); id = byId.get(id)?.revealedBy ?? null) {
+    for (let id = site.revealedBy ?? null; id !== null && !seen.has(id); id = byId.get(id)?.revealedBy ?? null) {
       if (id === gate.questId) return true;
       seen.add(id);
     }
@@ -153,5 +159,5 @@ export function visibleWhenGateOpens<T extends RevealSite>(sites: readonly T[], 
   };
   addChain(gate.questId);
   for (const cond of gate.opensWhen ?? []) addChain(cond);
-  return sites.filter((site) => site.revealedBy === null || site.revealedBy === gate.questId || showing.has(site.revealedBy));
+  return sites.filter((site) => site.revealedBy === gate.questId || shows(site, showing));
 }

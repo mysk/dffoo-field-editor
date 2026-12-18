@@ -67,8 +67,8 @@ export interface FieldSite {
   hexY: number;
   /** Which of the field's maps the hex is on. */
   hexZ: number;
-  /** The site appears once this quest is cleared; null means from the start. */
-  revealedBy: number | null;
+  /** The site appears once this quest is cleared; null means from the start. Undefined is not chosen yet, in an unfinished map. */
+  revealedBy: number | null | undefined;
   /** Character id from MessageData_Character drawn on the hex, or -1. On stairs it is the FieldMap_Hex sprite instead. */
   charaIcon: number;
   /** field_quest symbol_label: 1 draws a Torsion (the game's vortex) one hex above (a site's `torsion`), -1 nothing. */

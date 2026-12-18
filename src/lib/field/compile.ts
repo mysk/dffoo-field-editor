@@ -259,5 +259,7 @@ export function parseFieldFile(data: unknown, filename: string): FieldFile {
       .join('; ');
     throw new Error(`${filename} does not match the field schema: ${detail}`);
   }
+  const open = parsed.data.sites.filter((site) => site.revealed_by === undefined).length;
+  if (open) throw new Error(`${filename} is unfinished: ${open} of its sites have no revealed_by`);
   return parsed.data;
 }

@@ -5,8 +5,7 @@ import { FALLBACK, MISSION_TYPES, missionReward } from '../lib/field/compile';
 import { DIFFICULTIES, battleFor, withHard, type Difficulty } from '../lib/field/difficulty';
 import { rewardKind, type CutsceneRewardFile, type ItemFile, type MissionFile, type RewardFile, type FieldFile, type FieldSiteFile } from '../lib/field/schema';
 import type { Resources } from '../lib/resources';
-import { KINDS, adjacentPaths, changeKind, clearHex, defaultReveal, extendPath, gateRequirement, levelOf, newSite, questHexes, sameHex, siteAt, siteLabel, type HexAt, type Kind } from '../lib/edit';
-import { fieldClearMarker } from '../lib/field/check';
+import { KINDS, changeKind, clearHex, clearHexes, gateRequirement, levelOf, questHexes, sameHex, setReveal, siteAt, siteLabel, type HexAt, type Kind } from '../lib/edit';
 import { GAME_HEX_FRAME, battleHelmet, difficultySrc, kindIcon, siteIcon, stairsIcon } from '../lib/game-icons';
 import { HEX_HALF_EDGE, HEX_HALF_HEIGHT, HEX_HALF_WIDTH } from '../lib/field/hex';
 import { mapName } from '../lib/field-map';
@@ -85,6 +84,8 @@ export function SitePanel(props: {
   onLink: (questId: number) => void;
   /** Let the next clicked empty hex be where this site goes. */
   onMove: () => void;
+  /** Put a new site of this kind on the hex, which is empty. */
+  onAdd: (kind: Kind) => void;
   onShow: (hex: HexAt) => void;
 }) {
   const { file, at, resources } = props;
@@ -108,12 +109,6 @@ export function SitePanel(props: {
   }
 
   if (!site) {
-    const taken = new Set([...questHexes(file).map((row) => row.questId), fieldClearMarker(file.field)]);
-    const extendable = adjacentPaths(file, at).filter((path) => {
-      const strip = file.sites[path];
-      return strip.kind === 'path' && !taken.has(strip.first_quest_id + strip.hexes.length);
-    });
-    const kinds = file.sites.length ? KINDS : KINDS.filter(({ kind }) => kind === 'cutscene' || kind === 'battle');
     return (
       <div className={styles.panel}>
         <header className={styles.header}>
@@ -129,24 +124,14 @@ export function SitePanel(props: {
         <div className={styles.body}>
           <TorsionNote file={file} at={at} talks={resources.talks} onShow={props.onShow} />
           <div className={styles.kinds}>
-            {kinds.map(({ kind, label }) => (
-              <button key={kind} type="button" onClick={() => props.onChange({ ...file, sites: [...file.sites, newSite(file, kind, at)] })}>
+            {KINDS.map(({ kind, label }) => (
+              <button key={kind} type="button" onClick={() => props.onAdd(kind)}>
                 {kind === 'path' ? <PathHex /> : <IconHex name={kindIcon(kind)} />}
                 {label}
               </button>
             ))}
           </div>
-          {file.sites.length === 0 && <p className={styles.meta}>The first site has to be the start, so it must be a cutscene or a battle.</p>}
-          {extendable.map((path) => {
-            const strip = file.sites[path];
-            if (strip.kind !== 'path') return null;
-            const [endX, endY] = strip.hexes[strip.hexes.length - 1];
-            return (
-              <Button key={path} variant="outline" block onClick={() => props.onChange(extendPath(file, path, at))}>
-                Extend the path from {endX}, {endY}
-              </Button>
-            );
-          })}
+          <p className={styles.meta}>Path keeps going: click or drag over each hex the party can walk on.</p>
         </div>
       </div>
     );
@@ -155,7 +140,8 @@ export function SitePanel(props: {
   const ownIds = site.kind === 'path'
     ? site.hexes.map((_, step) => site.first_quest_id + step)
     : [site.quest_id];
-  const revealOptions = quests.filter((option) => !ownIds.includes(Number(option.value)));
+  const gateOptions = quests.all.filter((option) => !ownIds.includes(Number(option.value)));
+  const revealOptions = quests.revealers.filter((option) => !ownIds.includes(Number(option.value)));
 
   const about = (
     <>
@@ -164,7 +150,7 @@ export function SitePanel(props: {
           label="Type"
           options={KIND_OPTIONS}
           value={site.kind}
-          onValueChange={(kind) => kind && put(changeKind(file, site, kind as Kind, at))}
+          onValueChange={(kind) => kind && props.onChange(changeKind(file, at, kind as Kind))}
         />
 
         {site.kind === 'cutscene' && (
@@ -194,10 +180,10 @@ export function SitePanel(props: {
           <Combobox
             label="Revealed By"
             options={revealOptions}
-            value={String(site.revealed_by)}
-            onValueChange={(key) => {
-              if (key !== null) put({ ...site, revealed_by: Number(key) });
-            }}
+            value={site.revealed_by === undefined ? null : String(site.revealed_by)}
+            onValueChange={(key) => props.onChange(setReveal(file, [at], key === null ? undefined : Number(key)))}
+            clearable
+            placeholder="Not Chosen Yet"
           />
         )}
         {site.kind === 'battle' && (
@@ -217,16 +203,14 @@ export function SitePanel(props: {
             <Checkbox
               label="Start"
               checked={site.revealed_by === null}
-              disabled={site.revealed_by === null && defaultReveal(file, at) === null}
-              onCheckedChange={(checked) => put(checked ? { ...site, revealed_by: null, goal: undefined } : { ...site, revealed_by: defaultReveal(file, at) })}
+              onCheckedChange={(checked) => put(checked ? { ...site, revealed_by: null, goal: undefined } : { ...site, revealed_by: undefined })}
             />
             <Checkbox
               label="Goal"
               title="The start can't also be the goal."
               checked={site.goal === true}
-              disabled={site.revealed_by === null && defaultReveal(file, at) === null}
               onCheckedChange={(checked) => put(checked
-                ? { ...site, goal: true, revealed_by: site.revealed_by === null ? defaultReveal(file, at) : site.revealed_by }
+                ? { ...site, goal: true, revealed_by: site.revealed_by ?? undefined }
                 : { ...site, goal: undefined })}
             />
             <PlacedChecks site={site} onChange={put} />
@@ -237,7 +221,7 @@ export function SitePanel(props: {
       {site.kind === 'gate' && (
         <>
           <OpensWhen
-            options={revealOptions}
+            options={gateOptions}
             selected={site.opens_when.map(String)}
             onChange={(ids) => put({ ...site, opens_when: ids.map(Number) })}
           />
@@ -291,10 +275,7 @@ export function SitePanel(props: {
           {site.kind === 'path' ? <PathHex /> : <GameIcon name={siteIcon(site) ?? kindIcon(site.kind)} size={44} />}
           <div className={styles.headerText}>
             <h2 className={styles.heading}>{siteLabel(file, index, resources.talks)}</h2>
-            <p className={styles.meta}>
-              Hex {at[0]}, {at[1]}
-              {site.kind === 'path' && site.hexes.length > 1 ? ` · one of ${site.hexes.length} revealed together` : ''}
-            </p>
+            <p className={styles.meta}>Hex {at[0]}, {at[1]}</p>
           </div>
           <IconButton label="Close Inspector" icon={<CloseIcon size={16} />} onClick={props.onClose} />
         </div>
@@ -434,11 +415,62 @@ function OpensWhen(props: { options: Option[]; selected: readonly string[]; onCh
   );
 }
 
-function questOptions(file: FieldFile, talks: Resources['talks']): Option[] {
-  return questHexes(file)
-    .filter((row) => row.site >= 0)
-    .map((row) => ({ value: String(row.questId), label: `${siteLabel(file, row.site, talks)} (${row.hex[0]}, ${row.hex[1]}${row.hex[2] ? `, ${mapName(row.hex[2])}` : ''})` }))
-    .sort((a, b) => Number(a.value) - Number(b.value));
+/** Everything on the map by name and hex, and the part of it that can reveal something: a path reveals nothing. */
+function questOptions(file: FieldFile, talks: Resources['talks']): { all: Option[]; revealers: Option[] } {
+  const rows = questHexes(file).filter((row) => row.site >= 0).sort((a, b) => a.questId - b.questId);
+  const option = (row: (typeof rows)[number]): Option => ({
+    value: String(row.questId),
+    label: `${siteLabel(file, row.site, talks)} (${row.hex[0]}, ${row.hex[1]}${row.hex[2] ? `, ${mapName(row.hex[2])}` : ''})`,
+  });
+  return { all: rows.map(option), revealers: rows.filter((row) => file.sites[row.site].kind !== 'path').map(option) };
+}
+
+/** Several hexes picked together. They share one thing to set, what reveals them, and can be deleted together. */
+export function SelectionPanel(props: {
+  file: FieldFile;
+  hexes: readonly HexAt[];
+  resources: Resources;
+  onChange: (file: FieldFile) => void;
+  onClose: () => void;
+}) {
+  const { file, hexes } = props;
+  const quests = useMemo(() => questOptions(file, props.resources.talks), [file, props.resources.talks]);
+  const rows = questHexes(file).filter((row) => hexes.some((hex) => sameHex(hex, row.hex)));
+  const own = new Set(rows.map((row) => String(row.questId)));
+  const reveals = [...new Set(rows.map((row) => file.sites[row.site].revealed_by))];
+  const shared = reveals.length === 1 ? reveals[0] : undefined;
+  return (
+    <div className={styles.panel}>
+      <header className={styles.header}>
+        <div className={styles.headerRow}>
+          <PathHex />
+          <div className={styles.headerText}>
+            <h2 className={styles.heading}>{hexes.length} {hexes.length === 1 ? 'Hex' : 'Hexes'} Selected</h2>
+            <p className={styles.meta}>Click a hex to add it or take it out.</p>
+          </div>
+          <IconButton label="Close Inspector" icon={<CloseIcon size={16} />} onClick={props.onClose} />
+        </div>
+      </header>
+      <div className={styles.body}>
+        <div className={styles.fields}>
+          <Combobox
+            className={styles.span}
+            label="Revealed By"
+            options={quests.revealers.filter((option) => !own.has(option.value))}
+            value={typeof shared === 'number' ? String(shared) : null}
+            onValueChange={(key) => props.onChange(setReveal(file, hexes, key === null ? undefined : Number(key)))}
+            clearable
+            placeholder={reveals.length > 1 ? 'Not the Same for All' : shared === null ? 'The Start' : 'Not Chosen Yet'}
+          />
+        </div>
+      </div>
+      <div className={styles.actions}>
+        <Button variant="danger" className="game-button" data-tone="danger" disabled={hexes.length === 0} onClick={() => props.onChange(clearHexes(file, hexes))}>
+          Delete
+        </Button>
+      </div>
+    </div>
+  );
 }
 
 interface PanelOptions {

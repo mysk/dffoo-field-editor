@@ -22,6 +22,8 @@ export interface FieldProblem {
   message: string;
   /** x, y and level of the hex to show for it. */
   hex?: [number, number, number];
+  /** Every hex it is about, when there are several. The editor selects them together. */
+  hexes?: [number, number, number][];
 }
 
 type Site = CompiledFile['sites'][number];
@@ -193,9 +195,44 @@ function fieldProblems(group: Expanded[]): FieldProblem[] {
     problems.push({ file, hex: at(occupants[1]), message: `${place(occupants[1])} shares its hex with a ${occupants[0].kind}` });
   }
   const known = new Set(sites.map((site) => site.questId));
+  // Hexes with no reveal chosen are one problem a map, however many there are: they are set together.
+  const open = new Map<number, Site[]>();
   for (const site of sites) {
-    if (site.revealedBy !== null && !known.has(site.revealedBy)) {
-      problems.push({ file, hex: at(site), message: `${place(site)}: what revealed it was deleted. Choose another under Revealed by.` });
+    if (site.revealedBy !== undefined) continue;
+    open.set(site.hexZ, [...(open.get(site.hexZ) ?? []), site]);
+  }
+  for (const [level, waiting] of [...open].sort((a, b) => a[0] - b[0])) {
+    const where = level ? ` on Map ${level + 1}` : '';
+    problems.push({
+      file,
+      hex: at(waiting[0]),
+      hexes: waiting.map(at),
+      message: waiting.length === 1
+        ? `${place(waiting[0])} has no Revealed By yet`
+        : `${waiting.length} hexes${where} have no Revealed By yet`,
+    });
+  }
+  // The same goes for hexes left behind when what revealed them was deleted.
+  const orphaned = new Map<string, Site[]>();
+  for (const site of sites) {
+    if (site.revealedBy == null || known.has(site.revealedBy)) continue;
+    const key = `${site.revealedBy} ${site.hexZ}`;
+    orphaned.set(key, [...(orphaned.get(key) ?? []), site]);
+  }
+  for (const left of orphaned.values()) {
+    const where = left[0].hexZ ? ` on Map ${left[0].hexZ + 1}` : '';
+    problems.push({
+      file,
+      hex: at(left[0]),
+      hexes: left.map(at),
+      message: left.length === 1
+        ? `${place(left[0])}: what revealed it was deleted. Choose another under Revealed By.`
+        : `${left.length} hexes${where}, the first at ${left[0].hexX}, ${left[0].hexY}: what revealed them was deleted. Choose another under Revealed By.`,
+    });
+  }
+  for (const site of sites) {
+    if (site.revealedBy != null && byId.get(site.revealedBy)?.kind === 'path') {
+      problems.push({ file, hex: at(site), message: `${place(site)} is revealed by a path, and a path reveals nothing. Choose another under Revealed By.` });
     }
     if (site.warpTo) {
       const to = site.warpTo;
@@ -253,7 +290,7 @@ function fieldProblems(group: Expanded[]): FieldProblem[] {
       else {
         const chain = new Set<number>();
         for (let id: number | null = revealer.questId; id !== null && !chain.has(id); id = byId.get(id)?.revealedBy ?? null) chain.add(id);
-        visible = sites.filter((site) => site.revealedBy === null || chain.has(site.revealedBy));
+        visible = sites.filter((site) => site.revealedBy === null || (site.revealedBy !== undefined && chain.has(site.revealedBy)));
       }
       const lost = stranded(visible.map(cellOf), starts[0].questId)
         .filter((id) => byId.get(id)?.revealedBy === revealer.questId);

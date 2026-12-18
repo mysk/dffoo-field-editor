@@ -9,7 +9,7 @@ import items from '../src/data/items.json';
 import summons from '../src/data/summons.json';
 import stages from '../src/data/stages.json';
 import talks from '../src/data/talks.json';
-import { fieldFileName, gateRequirement, moveHex, newSite, siteAt } from '../src/lib/edit';
+import { addSite, changeKind, clearHex, fieldFileName, gateRequirement, moveHex, newSite, questHexes, revealedWith, setReveal, siteAt } from '../src/lib/edit';
 import { readDraft } from '../src/lib/field/draft';
 import { imageSrc } from '../src/lib/images';
 import missionNames from '../src/data/missions.json';
@@ -709,13 +709,89 @@ describe('moving a site', () => {
     expect(moveHex(field, [1, 3], [2, 3]).sites[1]).toEqual({ ...path, hexes: [[1, 2], [2, 3]] });
   });
 
-  it('can move to another map, but not one hex of a longer path', () => {
+  it('can move to another map, and takes one hex of a longer path with its quest id', () => {
     expect(moveHex(field, [1, 4], [5, 5, 1]).sites[2]).toEqual({ ...stairs, hex: [5, 5], level: 1 });
-    expect(moveHex(field, [1, 3], [5, 5, 1])).toBe(field);
+    const moved = moveHex(field, [1, 3], [5, 5, 1]);
+    expect(moved.sites.slice(1, 3)).toEqual([
+      { ...path, hexes: [[1, 2]] },
+      { ...path, hexes: [[5, 5]], first_quest_id: 3, level: 1 },
+    ]);
   });
 
   it('does nothing when the hex is taken', () => {
     expect(moveHex(field, [1, 1], [1, 2])).toBe(field);
+  });
+});
+
+describe('what reveals a hex', () => {
+  const start: FieldSiteFile = { quest_id: 1, kind: 'cutscene', hex: [1, 1], revealed_by: null, before_talk: 0 };
+  const from = (file: FieldFile, hexes: [number, number][]) => hexes.reduce((next, hex) => addSite(next, 'path', hex), file);
+  const reveal = (file: FieldFile, hex: [number, number]) => file.sites[siteAt(file, hex)].revealed_by;
+  const problems = (file: FieldFile) => checkFields([{ name: 'field.json', data: file }], null);
+
+  it('reveals a run of new path with what it leads from, and what comes after with the newest thing beside it', () => {
+    const path = from({ field: 1, sites: [start] }, [[1, 2], [1, 3], [1, 4]]);
+    // The file keeps the run as one site, though each hex was laid on its own.
+    expect(path.sites[1]).toEqual({ kind: 'path', hexes: [[1, 2], [1, 3], [1, 4]], first_quest_id: 2, revealed_by: 1 });
+    const battle = addSite(path, 'battle', [1, 5]);
+    expect(reveal(battle, [1, 5])).toBe(1);
+    expect(reveal(addSite(battle, 'path', [1, 6]), [1, 6])).toBe(5);
+  });
+
+  it('leaves a map laid out first with no reveal, as one problem however many hexes it has', () => {
+    const laid = from({ field: 1, sites: [] }, [[1, 1], [1, 2], [1, 3], [1, 4], [1, 5]]);
+    expect(laid.sites).toEqual([{ kind: 'path', hexes: [[1, 1], [1, 2], [1, 3], [1, 4], [1, 5]], first_quest_id: 1001 }]);
+    const open = problems(laid).filter((problem) => problem.hexes);
+    expect(open.map((problem) => problem.message)).toEqual(['5 hexes have no Revealed By yet']);
+    expect(open[0].hexes).toHaveLength(5);
+    expect(readDraft(JSON.parse(formatField(laid)), 'field.json')).toEqual({ file: laid });
+    expect(() => parseFieldFile(laid, 'field.json')).toThrow('unfinished');
+  });
+
+  it('does not change what reveals a hex when what is on it changes', () => {
+    const laid = from({ field: 1, sites: [] }, [[1, 1], [1, 2], [1, 3], [1, 4], [1, 5]]);
+    const battle = changeKind(laid, [1, 3], 'battle');
+    expect(battle.sites.map((site) => site.kind)).toEqual(['path', 'battle', 'path']);
+    expect(battle.sites.every((site) => site.revealed_by === undefined)).toBe(true);
+    expect(questHexes(battle).map((row) => row.questId).sort()).toEqual([1001, 1002, 1003, 1004, 1005]);
+    expect(revealedWith(battle, [1, 1])).toHaveLength(5);
+    expect(problems(battle).filter((problem) => problem.hexes).map((problem) => problem.message)).toEqual(['5 hexes have no Revealed By yet']);
+  });
+
+  it('moves hexes to another reveal only when it is set, whatever is on them', () => {
+    const laid = from({ field: 1, sites: [] }, [[1, 1], [1, 2], [1, 3], [1, 4], [1, 5]]);
+    const built = changeKind(changeKind(laid, [1, 5], 'cutscene'), [1, 2], 'battle');
+    const set = setReveal(built, [[1, 3], [1, 4], [1, 5]], 1002);
+    expect(revealedWith(set, [1, 4]).map(([, y]) => y).sort()).toEqual([3, 4, 5]);
+    expect(revealedWith(set, [1, 1]).map(([, y]) => y).sort()).toEqual([1, 2]);
+    expect(set.sites.find((site) => site.kind === 'path' && site.revealed_by === 1002)).toMatchObject({ hexes: [[1, 3], [1, 4]], first_quest_id: 1003 });
+    // A hex is not revealed by itself, and nothing changes when nothing would.
+    expect(reveal(setReveal(set, [[1, 2]], 1002), [1, 2])).toBeUndefined();
+    expect(setReveal(set, [[1, 3]], 1002)).toBe(set);
+    expect(reveal(setReveal(set, [[1, 3]], undefined), [1, 3])).toBeUndefined();
+  });
+
+  it('keeps the reveal of the hexes left when one in the middle of a path is deleted', () => {
+    const path = from({ field: 1, sites: [start] }, [[1, 2], [1, 3], [1, 4]]);
+    expect(clearHex(path, [1, 3]).sites.slice(1)).toEqual([
+      { kind: 'path', hexes: [[1, 2]], first_quest_id: 2, revealed_by: 1 },
+      { kind: 'path', hexes: [[1, 4]], first_quest_id: 4, revealed_by: 1 },
+    ]);
+  });
+
+  it('opens a map where a path was said to reveal something, as revealed by what reveals that path', () => {
+    const saved = {
+      field: 1,
+      sites: [
+        start,
+        { kind: 'path', hexes: [[1, 2]], first_quest_id: 2, revealed_by: 1 },
+        { kind: 'path', hexes: [[1, 3]], first_quest_id: 3, revealed_by: 2 },
+        { quest_id: 4, kind: 'cutscene', hex: [1, 4], revealed_by: 3, before_talk: 0, goal: true },
+      ],
+    };
+    const opened = readDraft(saved, 'field.json');
+    expect('file' in opened && opened.file.sites.map((site) => site.revealed_by)).toEqual([null, 1, 1, 1]);
+    expect(problems(saved as FieldFile).map((problem) => problem.message).filter((message) => message.includes('path'))).toEqual([]);
   });
 });
 
