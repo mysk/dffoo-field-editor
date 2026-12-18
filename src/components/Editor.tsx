@@ -71,8 +71,8 @@ const FRAME_CENTRE_Y = (GAME_HEX_FRAME.top + GAME_HEX_FRAME.height / 2) * FRAME_
 const LEGEND: { icon: string; label: string }[] = [
   { icon: 'cutscene', label: 'Cutscene' },
   { icon: 'helmet-silver', label: 'Battle' },
-  { icon: 'helmet-gold', label: 'Strong enemy' },
-  { icon: 'helmet-green', label: 'Side quest' },
+  { icon: 'helmet-gold', label: 'Strong Enemy' },
+  { icon: 'helmet-green', label: 'Side Quest' },
   { icon: 'treasure', label: 'Treasure' },
   { icon: 'gate', label: 'Gate' },
   { icon: stairsIcon('down'), label: 'Stairs' },
@@ -534,7 +534,7 @@ export function Editor() {
       {resourceNote && (
         <div className={styles.heroNote}>
           <span className={styles.chip} data-tone="danger" title={resourceNote}>
-            Resources unavailable
+            Resources Unavailable
           </span>
         </div>
       )}
@@ -543,8 +543,8 @@ export function Editor() {
 
   const hud = file && (
     <header className={styles.hud}>
-      <button type="button" className={styles.home} title="All maps" onClick={goHome}>
-        <img src={imageSrc('title/logo-small.png')} alt="All maps" width={341} height={140} />
+      <button type="button" className={styles.home} title="All Maps" onClick={goHome}>
+        <img src={imageSrc('title/logo-small.png')} alt="All Maps" width={341} height={140} />
       </button>
       <h1 className={styles.plate} title={identity}>
         <img src={gameIconSrc('name-plate')} alt="" />
@@ -555,7 +555,7 @@ export function Editor() {
         <div className={styles.status}>
           {resourceNote && (
             <span className={styles.chip} data-tone="danger" title={resourceNote}>
-              Resources unavailable
+              Resources Unavailable
             </span>
           )}
           {!resourceNote && problems.length === 0 && (
@@ -608,7 +608,7 @@ export function Editor() {
         </div>
         {narrow ? (
           <Menu trigger={<Button className="game-button">Menu</Button>}>
-            <MenuItem onClick={goHome}>All maps</MenuItem>
+            <MenuItem onClick={goHome}>All Maps</MenuItem>
             <MenuItem onClick={() => setCreating(true)}>New</MenuItem>
             <MenuItem onClick={() => setLoading(true)}>Load</MenuItem>
             <MenuItem onClick={() => setSaving(true)}>Save</MenuItem>
@@ -651,7 +651,7 @@ export function Editor() {
         description="Changes you have not saved will be lost."
         actions={
           <>
-            <DialogClose render={<Button className="game-button" />}>Keep editing</DialogClose>
+            <DialogClose render={<Button className="game-button" />}>Keep Editing</DialogClose>
             <Button variant="danger" className="game-button" data-tone="danger" onClick={leave}>Leave</Button>
           </>
         }
@@ -665,7 +665,7 @@ export function Editor() {
       <div className={styles.app}>
         {title}
         <main className={styles.start}>
-          <h2 className="sr-only">Choose a map to build</h2>
+          <h2 className="sr-only">Choose a Map to Build</h2>
           <MapPicker onCreate={open} action={<Button variant="primary" className="game-button" onClick={() => setLoading(true)}>Load</Button>} />
         </main>
         {dialogs}
@@ -952,7 +952,7 @@ export function Editor() {
           {(levels.length > 1 || linking !== null || moving) && (
             <div className={styles.levels}>
               {levels.length > 1 && (
-                <div className={styles.levelList} role="group" aria-label="Maps of this field">
+                <div className={styles.levelList} role="group" aria-label="Maps of This Field">
                   {levels.map((entry) => (
                     <button key={entry} type="button" aria-pressed={entry === level} onClick={() => showLevel(entry)}>
                       {fieldMapFor(file.field, entry) && <img src={fieldMapFor(file.field, entry)!.thumb} alt="" />}
@@ -979,10 +979,10 @@ export function Editor() {
           )}
           <div className={styles.legend}>
             <Button size="sm" aria-expanded={legendOpen} onClick={toggleLegend}>
-              {legendOpen ? 'Hide legend' : 'Legend'}
+              {legendOpen ? 'Hide Legend' : 'Legend'}
             </Button>
             {legendOpen && (
-              <div className={styles.legendBody} aria-label="Map legend">
+              <div className={styles.legendBody} aria-label="Map Legend">
                 {LEGEND.map(({ icon, label }) => (
                   <span key={icon}>
                     <GameIcon name={icon} size={20} />
@@ -1003,10 +1003,10 @@ export function Editor() {
               </div>
             )}
             {fieldMap && (
-              <Tooltip content={showImage ? 'Hide field image' : 'Show field image'}>
+              <Tooltip content={showImage ? 'Hide Field Image' : 'Show Field Image'}>
                 <IconButton
                   size="sm"
-                  label={showImage ? 'Hide field image' : 'Show field image'}
+                  label={showImage ? 'Hide Field Image' : 'Show Field Image'}
                   aria-pressed={showImage}
                   icon={<ImageIcon size={16} />}
                   variant={showImage ? 'secondary' : 'ghost'}
@@ -1014,20 +1014,20 @@ export function Editor() {
                 />
               </Tooltip>
             )}
-            <Tooltip content="Zoom out">
-              <IconButton size="sm" label="Zoom out" icon={<ZoomOutIcon size={16} />} onClick={() => zoomBy(1.25)} />
+            <Tooltip content="Zoom Out">
+              <IconButton size="sm" label="Zoom Out" icon={<ZoomOutIcon size={16} />} onClick={() => zoomBy(1.25)} />
             </Tooltip>
-            <Tooltip content="Fit the field">
-              <IconButton size="sm" label="Fit the field" icon={<FitIcon size={16} />} onClick={() => setCamera(fitCamera(file, level, image, aspect, HUD_HEIGHT / (mapRef.current?.clientHeight || 800)))} />
+            <Tooltip content="Fit the Field">
+              <IconButton size="sm" label="Fit the Field" icon={<FitIcon size={16} />} onClick={() => setCamera(fitCamera(file, level, image, aspect, HUD_HEIGHT / (mapRef.current?.clientHeight || 800)))} />
             </Tooltip>
-            <Tooltip content="Zoom in">
-              <IconButton size="sm" label="Zoom in" icon={<ZoomInIcon size={16} />} onClick={() => zoomBy(1 / 1.25)} />
+            <Tooltip content="Zoom In">
+              <IconButton size="sm" label="Zoom In" icon={<ZoomInIcon size={16} />} onClick={() => zoomBy(1 / 1.25)} />
             </Tooltip>
           </div>
           <span className="sr-only" role="status">{cursorNote}</span>
         </div>
         {at && (
-          <aside ref={inspectorRef} className={`${styles.inspector} game-window`} aria-label="Hex inspector">
+          <aside ref={inspectorRef} className={`${styles.inspector} game-window`} aria-label="Hex Inspector">
             <SitePanel file={file} at={at} resources={resources} difficulty={difficulty} onDifficultyChange={setDifficulty} tab={battleTab} onTabChange={setBattleTab} onChange={edit} onClose={closeInspector} onLink={(id) => { setMoving(null); setLinking(id); }} onMove={() => { setLinking(null); setMoveError(''); setMoving(at); }} onShow={select} />
           </aside>
         )}

@@ -12,6 +12,10 @@ import talks from '../src/data/talks.json';
 import { fieldFileName, gateRequirement, moveHex, newSite, siteAt } from '../src/lib/edit';
 import { readDraft } from '../src/lib/field/draft';
 import { imageSrc } from '../src/lib/images';
+import missionNames from '../src/data/missions.json';
+import { GAME_BATTLE_FILES, fillBattle, missionFromGame } from '../src/lib/game-battles';
+import stageTalks from '../src/data/stage-talks.json';
+import { STAGES_WITHOUT_PICTURE, stageCutscenes, stagePicture } from '../src/lib/stages';
 import { fieldMapFor, mapsOf } from '../src/lib/field-map';
 import fieldMaps from '../src/lib/field-maps.json';
 import { withStageNames, type Stage } from '../src/lib/resources';
@@ -23,7 +27,7 @@ import { battleFor, withHard } from '../src/lib/field/difficulty';
 import { formatField } from '../src/lib/field/format';
 import { HEX_HALF_EDGE, HEX_HALF_HEIGHT, HEX_HALF_WIDTH, fieldImageRect, hexPixel } from '../src/lib/field/hex';
 import { revealedOnField, shownCleared, visibleOnField } from '../src/lib/field/gates';
-import { fieldFileSchema, type FieldFile, type FieldSiteFile } from '../src/lib/field/schema';
+import { fieldFileSchema, siteSchema, type FieldFile, type FieldSiteFile } from '../src/lib/field/schema';
 import { fieldJsonSchema } from '../scripts/export-schema';
 import { decodeField, encodeField, linkToken } from '../src/lib/share';
 
@@ -46,6 +50,29 @@ function nameTables(): NameTables {
 }
 
 describe('stage names', () => {
+  it('has a picture for every stage but the ones listed as having none', () => {
+    const ids = (stages as Stage[]).map((stage) => stage.id);
+    expect(ids).not.toContain(0);
+    for (const id of ids) {
+      const file = join(root, 'public', 'images', 'stages', `${String(id).padStart(3, '0')}.webp`);
+      expect(existsSync(file), `stage ${id}`).toBe(!STAGES_WITHOUT_PICTURE.includes(id));
+      expect(stagePicture(id) === null).toBe(STAGES_WITHOUT_PICTURE.includes(id));
+    }
+  });
+
+  it('names every stage that has a picture, and lists cutscenes only for stages and talks that exist', () => {
+    const ids = new Set((stages as Stage[]).map((stage) => stage.id));
+    const named = new Set(stageNames.filter((row) => row.name).map((row) => row.id));
+    for (const id of ids) expect(named.has(id), `stage ${id}`).toBe(!STAGES_WITHOUT_PICTURE.includes(id));
+    const titles = new Set(talks.map((talk) => talk.id));
+    for (const [id, seen] of Object.entries(stageTalks)) {
+      expect(ids.has(Number(id)), `stage ${id}`).toBe(true);
+      for (const talk of seen) expect(titles.has(talk), `talk ${talk}`).toBe(true);
+    }
+    expect(stageCutscenes(1)[0]).toBe(1);
+    expect(stageCutscenes(18)).toEqual([]);
+  });
+
   it('merges checked names over the extracted stages', () => {
     const merged = withStageNames(
       [{ id: 1, name: '', model: 'S001' }, { id: 50, name: '', model: 'S050' }],
@@ -56,8 +83,8 @@ describe('stage names', () => {
       confirmed: true,
       model: 'S001',
     });
-    expect(merged.find((stage) => stage.id === 4)).toMatchObject({ name: 'Ruined temple', confirmed: false });
-    expect(merged.find((stage) => stage.id === 50)?.name).toBe('');
+    expect(merged.find((stage) => stage.id === 4)).toMatchObject({ name: 'Ruined Temple', confirmed: false });
+    expect(merged.find((stage) => stage.id === 18)?.name ?? '').toBe('');
     expect(merged.map((stage) => stage.id)).toEqual([...merged.map((stage) => stage.id)].sort((a, b) => a - b));
   });
 });
@@ -505,6 +532,75 @@ describe('an unfinished map', () => {
     }
     expect(readDraft({ field: 0, sites: [] }, '(file)')).toHaveProperty('errors');
     expect(readDraft([], '(file)')).toHaveProperty('errors');
+  });
+});
+
+describe('game battles', () => {
+  const names = { characters, abilities };
+  const example = (): FieldFile => fieldFileSchema.parse(JSON.parse(readFileSync(join(root, 'examples', 'field-0001.json'), 'utf8')));
+  const battle = (): Extract<FieldSiteFile, { kind: 'battle' }> => ({
+    ...(newSite(example(), 'battle', [1, 1]) as Extract<FieldSiteFile, { kind: 'battle' }>),
+    name: 'Mine',
+    missions: [{ no_kos: true, reward: { gil: 500 } }, { within_turns: 9, reward: null }, { breaks: 1 }],
+  });
+
+  it('only names stages, enemies and missions the editor can write', () => {
+    const stageIds = new Set((stages as Stage[]).map((stage) => stage.id));
+    const types = new Set(missionNames.map((row) => row.id));
+    for (const file of GAME_BATTLE_FILES) {
+      for (const entry of file.battles) {
+        expect(stageIds.has(entry.stage), `${file.file} ${entry.id}`).toBe(true);
+        for (const side of entry.hard ? [entry, entry.hard] : [entry]) {
+          expect(side.waves.length).toBeGreaterThan(0);
+          expect(side.missions).toHaveLength(3);
+          for (const mission of side.missions) {
+            expect(types.has(mission[0])).toBe(true);
+            expect(missionFromGame(mission, names), `${file.file} ${side.id}`).not.toBeNull();
+          }
+        }
+      }
+    }
+  });
+
+  it('fills stage, enemies, score and missions on both difficulties, and keeps the name and rewards', () => {
+    const source = GAME_BATTLE_FILES.find((file) => file.file === 'config_bq_main_002_data.bin')!.battles.find((entry) => entry.hard)!;
+    const filled = fillBattle(battle(), source, names);
+    expect(filled.name).toBe('Mine');
+    expect(filled.stage_id).toBe(source.stage);
+    expect(filled.goal_score).toBe(source.score);
+    expect(filled.waves.map((wave) => wave.map((slot) => [slot.enemy, slot.level]))).toEqual(source.waves);
+    expect(filled.missions[0]).toMatchObject({ reward: { gil: 500 } });
+    expect(filled.missions[1]).toMatchObject({ reward: null });
+    const hard = battleFor(filled, 'hard');
+    expect(hard.goal_score).toBe(source.hard!.score);
+    expect(hard.waves[0][0].level).toBe(source.hard!.waves[0][0][1]);
+    expect(siteSchema.safeParse(filled).success).toBe(true);
+  });
+
+  it('writes the two missions the client adds, and compiles them to the mission types of the client', () => {
+    expect(missionFromGame([5, 0], names)).toEqual({ no_breaks_taken: true });
+    expect(missionFromGame([10, 0], names)).toEqual({ use_summon: true });
+    expect(missionFromGame([8, 999999], names)).toBeNull();
+    expect(missionFromGame([99, 0], names)).toBeNull();
+    const field = example();
+    const site = { ...battle(), missions: [{ no_breaks_taken: true }, { use_summon: true }, { no_kos: true }] } as FieldSiteFile;
+    const compiled = compileFieldFile({ ...field, sites: [...field.sites, site] }).sites.at(-1)!.battle!;
+    expect(compiled.missions.map((mission) => mission.type)).toEqual([5, 10, 2]);
+  });
+});
+
+describe('starter fields', () => {
+  it('open without problems and hold every battle of their chapter', () => {
+    for (const source of GAME_BATTLE_FILES.filter((file) => file.kind === 'main')) {
+      const name = fieldFileName(source.number);
+      const data = JSON.parse(readFileSync(join(root, 'fields', name), 'utf8'));
+      const file = fieldFileSchema.parse(data);
+      expect(file.field).toBe(source.number);
+      expect(file.sites).toHaveLength(source.battles.length);
+      expect(new Set(file.sites.map((site) => ('hex' in site ? site.hex.join() : ''))).size).toBe(file.sites.length);
+      // Nothing is wrong with them but what is still to do.
+      expect(checkFields([{ name, data }], null).map((problem) => problem.message)).toEqual(['The map has no goal. Tick Goal on its last cutscene or battle.']);
+    }
   });
 });
 

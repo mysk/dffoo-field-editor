@@ -49,6 +49,7 @@ It is a static [Next.js](https://nextjs.org/) site with no server. The buttons, 
 
 - [Field files](docs/field-files.md): what a saved map contains
 - [Game images](docs/game-images.md): what is in `public/images`, and how a painting lines up with the hexes
+- [Game battles](docs/game-battles.md): the battles of chapters 1 to 4 as the app's own tables have them
 - [Battle stages](docs/stages.md): which stage ids have been identified
 
 ## License

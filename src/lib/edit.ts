@@ -101,7 +101,7 @@ export function siteLabel(file: FieldFile, siteIndex: number, talks: readonly { 
     case 'gate':
       return 'Gate';
     case 'stairs':
-      return site.direction === 'up' ? 'Stairs up' : 'Stairs down';
+      return site.direction === 'up' ? 'Stairs Up' : 'Stairs Down';
     default:
       return 'Path';
   }

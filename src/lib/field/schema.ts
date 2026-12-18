@@ -32,6 +32,8 @@ export const missionSchema = z.union([
   z.object({ no_kos: z.literal(true), ...missionObject }).strict(),
   z.object({ within_turns: z.number().int().positive(), ...missionObject }).strict(),
   z.object({ breaks: z.number().int().positive(), ...missionObject }).strict(),
+  z.object({ no_breaks_taken: z.literal(true), ...missionObject }).strict(),
+  z.object({ use_summon: z.literal(true), ...missionObject }).strict(),
   z.object({
     in_party: z.number().int().positive(),
     label: z.string().min(1),

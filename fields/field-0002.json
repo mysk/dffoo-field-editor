@@ -1,0 +1,1207 @@
+{
+  "$schema": "https://mysk.github.io/field-editor/field.schema.json",
+  "field": 2,
+  "sites": [
+    {
+      "quest_id": 2001,
+      "kind": "battle",
+      "name": "Battle 51 (Lv 7)",
+      "hex": [1,1],
+      "revealed_by": null,
+      "stage_id": 1,
+      "waves": [
+        [{"enemy":10,"level":7},{"enemy":10,"level":7}],
+        [{"enemy":1,"level":7},{"enemy":1,"level":7}],
+        [{"enemy":10,"level":7},{"enemy":1,"level":7},{"enemy":10,"level":7}]
+      ],
+      "goal_score": 1100,
+      "score_reward": null,
+      "missions": [{"no_kos":true,"reward":null},{"within_turns":30,"reward":null},{"breaks":3,"reward":null}],
+      "hard": {
+        "waves": [
+          [{"enemy":10,"level":15},{"enemy":10,"level":15}],
+          [{"enemy":1,"level":15},{"enemy":1,"level":15}],
+          [{"enemy":10,"level":15},{"enemy":1,"level":15},{"enemy":10,"level":15}]
+        ],
+        "goal_score": 1500,
+        "missions": [{"no_kos":true,"reward":null},{"within_turns":20,"reward":null},{"breaks":3,"reward":null}]
+      },
+      "sources": ["config_bq_main_002_data.bin: battle 51, Hard from battle 470"]
+    },
+    {
+      "quest_id": 2002,
+      "kind": "battle",
+      "name": "Battle 52 (Lv 7)",
+      "hex": [2,1],
+      "revealed_by": 2001,
+      "stage_id": 1,
+      "waves": [[{"enemy":1,"level":7},{"enemy":10,"level":7}],[{"enemy":10,"level":7},{"enemy":11,"level":7}]],
+      "goal_score": 1300,
+      "score_reward": null,
+      "missions": [{"no_kos":true,"reward":null},{"within_turns":20,"reward":null},{"breaks":2,"reward":null}],
+      "hard": {
+        "waves": [
+          [{"enemy":1,"level":15},{"enemy":10,"level":15}],
+          [{"enemy":10,"level":15},{"enemy":11,"level":15}]
+        ],
+        "goal_score": 1800,
+        "missions": [{"no_kos":true,"reward":null},{"within_turns":10,"reward":null},{"breaks":2,"reward":null}]
+      },
+      "sources": ["config_bq_main_002_data.bin: battle 52, Hard from battle 471"]
+    },
+    {
+      "quest_id": 2003,
+      "kind": "battle",
+      "name": "Battle 53 (Lv 7)",
+      "hex": [3,1],
+      "revealed_by": 2002,
+      "stage_id": 1,
+      "waves": [
+        [{"enemy":10,"level":7},{"enemy":11,"level":7}],
+        [{"enemy":1,"level":7},{"enemy":1,"level":7},{"enemy":1,"level":7}],
+        [{"enemy":10,"level":7},{"enemy":11,"level":7},{"enemy":10,"level":7}]
+      ],
+      "goal_score": 1300,
+      "score_reward": null,
+      "missions": [{"no_kos":true,"reward":null},{"within_turns":30,"reward":null},{"breaks":3,"reward":null}],
+      "hard": {
+        "waves": [
+          [{"enemy":10,"level":15},{"enemy":11,"level":15}],
+          [{"enemy":1,"level":15},{"enemy":1,"level":15},{"enemy":1,"level":15}],
+          [{"enemy":10,"level":15},{"enemy":11,"level":15},{"enemy":10,"level":15}]
+        ],
+        "goal_score": 1700,
+        "missions": [{"no_kos":true,"reward":null},{"within_turns":20,"reward":null},{"breaks":3,"reward":null}]
+      },
+      "sources": ["config_bq_main_002_data.bin: battle 53, Hard from battle 472"]
+    },
+    {
+      "quest_id": 2004,
+      "kind": "battle",
+      "name": "Battle 54 (Lv 7)",
+      "hex": [4,1],
+      "revealed_by": 2003,
+      "stage_id": 1,
+      "waves": [
+        [{"enemy":10,"level":7},{"enemy":10,"level":7},{"enemy":10,"level":7}],
+        [{"enemy":10,"level":7},{"enemy":11,"level":7},{"enemy":10,"level":7}]
+      ],
+      "goal_score": 1200,
+      "score_reward": null,
+      "missions": [{"no_kos":true,"reward":null},{"within_turns":30,"reward":null},{"breaks":2,"reward":null}],
+      "hard": {
+        "waves": [
+          [{"enemy":10,"level":9},{"enemy":10,"level":9},{"enemy":10,"level":9}],
+          [{"enemy":10,"level":9},{"enemy":11,"level":9},{"enemy":10,"level":9}]
+        ],
+        "missions": [
+          {"no_kos":true,"reward":null},
+          {"within_turns":30,"reward":null},
+          {"no_breaks_taken":true,"reward":null}
+        ]
+      },
+      "sources": ["config_bq_main_002_data.bin: battle 54, Hard from battle 77"]
+    },
+    {
+      "quest_id": 2005,
+      "kind": "battle",
+      "name": "Battle 55 (Lv 8)",
+      "hex": [5,1],
+      "revealed_by": 2004,
+      "stage_id": 1,
+      "waves": [
+        [{"enemy":1,"level":8},{"enemy":1,"level":8}],
+        [{"enemy":10,"level":8},{"enemy":11,"level":8}],
+        [{"enemy":1,"level":8},{"enemy":10,"level":8},{"enemy":1,"level":8}],
+        [{"enemy":13,"level":8}]
+      ],
+      "goal_score": 1000,
+      "score_reward": null,
+      "missions": [
+        {"no_kos":true,"reward":null},
+        {"within_turns":50,"reward":null},
+        {"use_summon":true,"reward":null}
+      ],
+      "hard": {
+        "waves": [
+          [{"enemy":1,"level":16},{"enemy":1,"level":16}],
+          [{"enemy":10,"level":16},{"enemy":11,"level":16}],
+          [{"enemy":1,"level":16},{"enemy":10,"level":16},{"enemy":1,"level":16}],
+          [{"enemy":13,"level":16}]
+        ],
+        "goal_score": 1300,
+        "missions": [{"no_kos":true,"reward":null},{"within_turns":40,"reward":null},{"breaks":4,"reward":null}]
+      },
+      "sources": ["config_bq_main_002_data.bin: battle 55, Hard from battle 474"]
+    },
+    {
+      "quest_id": 2006,
+      "kind": "battle",
+      "name": "Battle 56 (Lv 8)",
+      "hex": [6,1],
+      "revealed_by": 2005,
+      "stage_id": 4,
+      "waves": [
+        [{"enemy":10,"level":8},{"enemy":11,"level":8}],
+        [{"enemy":1,"level":8},{"enemy":7,"level":8},{"enemy":1,"level":8}]
+      ],
+      "goal_score": 1200,
+      "score_reward": null,
+      "missions": [{"no_kos":true,"reward":null},{"within_turns":30,"reward":null},{"breaks":2,"reward":null}],
+      "hard": {
+        "waves": [
+          [{"enemy":10,"level":16},{"enemy":11,"level":16}],
+          [{"enemy":1,"level":16},{"enemy":7,"level":16},{"enemy":1,"level":16}]
+        ],
+        "goal_score": 1600,
+        "missions": [{"no_kos":true,"reward":null},{"within_turns":20,"reward":null},{"breaks":2,"reward":null}]
+      },
+      "sources": ["config_bq_main_002_data.bin: battle 56, Hard from battle 475"]
+    },
+    {
+      "quest_id": 2007,
+      "kind": "battle",
+      "name": "Battle 57 (Lv 8)",
+      "hex": [7,1],
+      "revealed_by": 2006,
+      "stage_id": 4,
+      "waves": [
+        [{"enemy":1,"level":8},{"enemy":1,"level":8},{"enemy":1,"level":8}],
+        [{"enemy":10,"level":8},{"enemy":10,"level":8},{"enemy":10,"level":8}],
+        [{"enemy":7,"level":8},{"enemy":10,"level":8}]
+      ],
+      "goal_score": 1300,
+      "score_reward": null,
+      "missions": [{"no_kos":true,"reward":null},{"within_turns":30,"reward":null},{"breaks":3,"reward":null}],
+      "hard": {
+        "waves": [
+          [{"enemy":1,"level":16},{"enemy":1,"level":16},{"enemy":1,"level":16}],
+          [{"enemy":10,"level":16},{"enemy":10,"level":16},{"enemy":10,"level":16}],
+          [{"enemy":7,"level":16},{"enemy":10,"level":16}]
+        ],
+        "goal_score": 1800,
+        "missions": [{"no_kos":true,"reward":null},{"within_turns":20,"reward":null},{"breaks":3,"reward":null}]
+      },
+      "sources": ["config_bq_main_002_data.bin: battle 57, Hard from battle 476"]
+    },
+    {
+      "quest_id": 2008,
+      "kind": "battle",
+      "name": "Battle 58 (Lv 8)",
+      "hex": [8,1],
+      "revealed_by": 2007,
+      "stage_id": 4,
+      "waves": [
+        [{"enemy":1,"level":8},{"enemy":7,"level":8},{"enemy":1,"level":8}],
+        [{"enemy":7,"level":8},{"enemy":7,"level":8}]
+      ],
+      "goal_score": 1200,
+      "score_reward": null,
+      "missions": [{"no_kos":true,"reward":null},{"within_turns":30,"reward":null},{"breaks":2,"reward":null}],
+      "hard": {
+        "waves": [
+          [{"enemy":1,"level":16},{"enemy":7,"level":16},{"enemy":1,"level":16}],
+          [{"enemy":7,"level":16},{"enemy":7,"level":16}]
+        ],
+        "goal_score": 1700,
+        "missions": [{"no_kos":true,"reward":null},{"within_turns":20,"reward":null},{"breaks":2,"reward":null}]
+      },
+      "sources": ["config_bq_main_002_data.bin: battle 58, Hard from battle 477"]
+    },
+    {
+      "quest_id": 2009,
+      "kind": "battle",
+      "name": "Battle 59 (Lv 8)",
+      "hex": [1,2],
+      "revealed_by": 2008,
+      "stage_id": 4,
+      "waves": [
+        [{"enemy":7,"level":8},{"enemy":1,"level":8}],
+        [{"enemy":10,"level":8},{"enemy":10,"level":8}],
+        [{"enemy":7,"level":8},{"enemy":10,"level":8},{"enemy":7,"level":8}]
+      ],
+      "goal_score": 1400,
+      "score_reward": null,
+      "missions": [{"no_kos":true,"reward":null},{"within_turns":30,"reward":null},{"breaks":3,"reward":null}],
+      "hard": {
+        "waves": [
+          [{"enemy":7,"level":16},{"enemy":1,"level":16}],
+          [{"enemy":10,"level":16},{"enemy":10,"level":16}],
+          [{"enemy":7,"level":16},{"enemy":10,"level":16},{"enemy":7,"level":16}]
+        ],
+        "goal_score": 1900,
+        "missions": [{"no_kos":true,"reward":null},{"within_turns":20,"reward":null},{"breaks":3,"reward":null}]
+      },
+      "sources": ["config_bq_main_002_data.bin: battle 59, Hard from battle 478"]
+    },
+    {
+      "quest_id": 2010,
+      "kind": "battle",
+      "name": "Battle 60 (Lv 8)",
+      "hex": [2,2],
+      "revealed_by": 2009,
+      "stage_id": 4,
+      "waves": [
+        [{"enemy":10,"level":8},{"enemy":7,"level":8},{"enemy":10,"level":8}],
+        [{"enemy":1,"level":8},{"enemy":1,"level":8}],
+        [{"enemy":7,"level":8},{"enemy":7,"level":8},{"enemy":7,"level":8}]
+      ],
+      "goal_score": 1400,
+      "score_reward": null,
+      "missions": [{"no_kos":true,"reward":null},{"within_turns":40,"reward":null},{"breaks":3,"reward":null}],
+      "hard": {
+        "waves": [
+          [{"enemy":10,"level":16},{"enemy":7,"level":16},{"enemy":10,"level":16}],
+          [{"enemy":1,"level":16},{"enemy":1,"level":16}],
+          [{"enemy":7,"level":16},{"enemy":7,"level":16},{"enemy":7,"level":16}]
+        ],
+        "goal_score": 2000,
+        "missions": [{"no_kos":true,"reward":null},{"within_turns":30,"reward":null},{"breaks":3,"reward":null}]
+      },
+      "sources": ["config_bq_main_002_data.bin: battle 60, Hard from battle 479"]
+    },
+    {
+      "quest_id": 2011,
+      "kind": "battle",
+      "name": "Battle 61 (Lv 9)",
+      "hex": [3,2],
+      "revealed_by": 2010,
+      "stage_id": 4,
+      "waves": [
+        [{"enemy":7,"level":9},{"enemy":1,"level":9},{"enemy":7,"level":9}],
+        [{"enemy":1,"level":9},{"enemy":1,"level":9}],
+        [{"enemy":10,"level":9},{"enemy":10,"level":9}],
+        [{"enemy":14,"level":9}]
+      ],
+      "goal_score": 1300,
+      "score_reward": null,
+      "missions": [{"no_kos":true,"reward":null},{"within_turns":60,"reward":null},{"breaks":4,"reward":null}],
+      "hard": {
+        "waves": [
+          [{"enemy":7,"level":17},{"enemy":1,"level":17},{"enemy":7,"level":17}],
+          [{"enemy":1,"level":17},{"enemy":1,"level":17}],
+          [{"enemy":10,"level":17},{"enemy":10,"level":17}],
+          [{"enemy":14,"level":17}]
+        ],
+        "goal_score": 1800,
+        "missions": [{"no_kos":true,"reward":null},{"within_turns":50,"reward":null},{"breaks":4,"reward":null}]
+      },
+      "sources": ["config_bq_main_002_data.bin: battle 61, Hard from battle 480"]
+    },
+    {
+      "quest_id": 2012,
+      "kind": "battle",
+      "name": "Battle 62 (Lv 9)",
+      "hex": [4,2],
+      "revealed_by": 2011,
+      "stage_id": 17,
+      "waves": [
+        [{"enemy":5,"level":9},{"enemy":5,"level":9}],
+        [{"enemy":1,"level":9},{"enemy":5,"level":9}],
+        [{"enemy":31,"level":9},{"enemy":22,"level":9}]
+      ],
+      "goal_score": 1300,
+      "score_reward": null,
+      "missions": [{"no_kos":true,"reward":null},{"within_turns":40,"reward":null},{"breaks":3,"reward":null}],
+      "hard": {
+        "waves": [
+          [{"enemy":5,"level":17},{"enemy":5,"level":17}],
+          [{"enemy":1,"level":17},{"enemy":5,"level":17}],
+          [{"enemy":31,"level":17},{"enemy":22,"level":17}]
+        ],
+        "goal_score": 1900,
+        "missions": [{"no_kos":true,"reward":null},{"within_turns":30,"reward":null},{"breaks":3,"reward":null}]
+      },
+      "sources": ["config_bq_main_002_data.bin: battle 62, Hard from battle 481"]
+    },
+    {
+      "quest_id": 2013,
+      "kind": "battle",
+      "name": "Battle 63 (Lv 9)",
+      "hex": [5,2],
+      "revealed_by": 2012,
+      "stage_id": 17,
+      "waves": [[{"enemy":8,"level":9},{"enemy":8,"level":9}],[{"enemy":35,"level":9},{"enemy":28,"level":9}]],
+      "goal_score": 1200,
+      "score_reward": null,
+      "missions": [{"no_kos":true,"reward":null},{"within_turns":30,"reward":null},{"breaks":2,"reward":null}],
+      "hard": {
+        "waves": [
+          [{"enemy":8,"level":17},{"enemy":8,"level":17}],
+          [{"enemy":35,"level":17},{"enemy":28,"level":17}]
+        ],
+        "goal_score": 1600,
+        "missions": [{"no_kos":true,"reward":null},{"within_turns":20,"reward":null},{"breaks":2,"reward":null}]
+      },
+      "sources": ["config_bq_main_002_data.bin: battle 63, Hard from battle 482"]
+    },
+    {
+      "quest_id": 2014,
+      "kind": "battle",
+      "name": "Battle 64 (Lv 9)",
+      "hex": [6,2],
+      "revealed_by": 2013,
+      "stage_id": 17,
+      "waves": [
+        [{"enemy":4,"level":9}],
+        [{"enemy":1,"level":9},{"enemy":4,"level":9}],
+        [{"enemy":24,"level":9},{"enemy":20,"level":9}]
+      ],
+      "goal_score": 1300,
+      "score_reward": null,
+      "missions": [{"no_kos":true,"reward":null},{"within_turns":40,"reward":null},{"breaks":3,"reward":null}],
+      "hard": {
+        "waves": [
+          [{"enemy":4,"level":17}],
+          [{"enemy":1,"level":17},{"enemy":4,"level":17}],
+          [{"enemy":24,"level":17},{"enemy":20,"level":17}]
+        ],
+        "goal_score": 1800,
+        "missions": [{"no_kos":true,"reward":null},{"within_turns":30,"reward":null},{"breaks":3,"reward":null}]
+      },
+      "sources": ["config_bq_main_002_data.bin: battle 64, Hard from battle 483"]
+    },
+    {
+      "quest_id": 2015,
+      "kind": "battle",
+      "name": "Battle 65 (Lv 9)",
+      "hex": [7,2],
+      "revealed_by": 2014,
+      "stage_id": 17,
+      "waves": [
+        [{"enemy":10,"level":9},{"enemy":11,"level":9}],
+        [{"enemy":32,"level":9},{"enemy":26,"level":9}]
+      ],
+      "goal_score": 1200,
+      "score_reward": null,
+      "missions": [{"no_kos":true,"reward":null},{"within_turns":30,"reward":null},{"breaks":2,"reward":null}],
+      "hard": {
+        "waves": [
+          [{"enemy":10,"level":17},{"enemy":11,"level":17}],
+          [{"enemy":32,"level":17},{"enemy":26,"level":17}]
+        ],
+        "goal_score": 1700,
+        "missions": [{"no_kos":true,"reward":null},{"within_turns":20,"reward":null},{"breaks":2,"reward":null}]
+      },
+      "sources": ["config_bq_main_002_data.bin: battle 65, Hard from battle 484"]
+    },
+    {
+      "quest_id": 2016,
+      "kind": "battle",
+      "name": "Battle 66 (Lv 9)",
+      "hex": [8,2],
+      "revealed_by": 2015,
+      "stage_id": 17,
+      "waves": [
+        [{"enemy":7,"level":9},{"enemy":7,"level":9}],
+        [{"enemy":7,"level":9},{"enemy":1,"level":9}],
+        [{"enemy":34,"level":9},{"enemy":21,"level":9}]
+      ],
+      "goal_score": 1300,
+      "score_reward": null,
+      "missions": [{"no_kos":true,"reward":null},{"within_turns":40,"reward":null},{"breaks":3,"reward":null}],
+      "hard": {
+        "waves": [
+          [{"enemy":7,"level":17},{"enemy":7,"level":17}],
+          [{"enemy":7,"level":17},{"enemy":1,"level":17}],
+          [{"enemy":34,"level":17},{"enemy":21,"level":17}]
+        ],
+        "goal_score": 1900,
+        "missions": [{"no_kos":true,"reward":null},{"within_turns":30,"reward":null},{"breaks":3,"reward":null}]
+      },
+      "sources": ["config_bq_main_002_data.bin: battle 66, Hard from battle 485"]
+    },
+    {
+      "quest_id": 2017,
+      "kind": "battle",
+      "name": "Battle 67 (Lv 10)",
+      "hex": [1,3],
+      "revealed_by": 2016,
+      "stage_id": 17,
+      "waves": [[{"enemy":23,"level":10},{"enemy":29,"level":10},{"enemy":50,"level":10}]],
+      "goal_score": 1100,
+      "score_reward": null,
+      "missions": [{"no_kos":true,"reward":null},{"within_turns":30,"reward":null},{"breaks":1,"reward":null}],
+      "hard": {
+        "waves": [[{"enemy":23,"level":18},{"enemy":29,"level":18},{"enemy":50,"level":18}]],
+        "goal_score": 1600
+      },
+      "sources": ["config_bq_main_002_data.bin: battle 67, Hard from battle 486"]
+    },
+    {
+      "quest_id": 2018,
+      "kind": "battle",
+      "name": "Battle 68 (Lv 10)",
+      "hex": [2,3],
+      "revealed_by": 2017,
+      "stage_id": 4,
+      "waves": [
+        [{"enemy":4,"level":10}],
+        [{"enemy":1,"level":10},{"enemy":1,"level":10},{"enemy":1,"level":10}],
+        [{"enemy":7,"level":10},{"enemy":4,"level":10}]
+      ],
+      "goal_score": 1500,
+      "score_reward": null,
+      "missions": [{"no_kos":true,"reward":null},{"within_turns":30,"reward":null},{"breaks":3,"reward":null}],
+      "hard": {
+        "waves": [
+          [{"enemy":4,"level":18}],
+          [{"enemy":1,"level":18},{"enemy":1,"level":18},{"enemy":1,"level":18}],
+          [{"enemy":7,"level":18},{"enemy":4,"level":18}]
+        ],
+        "goal_score": 2200,
+        "missions": [{"no_kos":true,"reward":null},{"within_turns":20,"reward":null},{"breaks":3,"reward":null}]
+      },
+      "sources": ["config_bq_main_002_data.bin: battle 68, Hard from battle 487"]
+    },
+    {
+      "quest_id": 2019,
+      "kind": "battle",
+      "name": "Battle 69 (Lv 10)",
+      "hex": [3,3],
+      "revealed_by": 2018,
+      "stage_id": 4,
+      "waves": [
+        [{"enemy":7,"level":10},{"enemy":1,"level":10},{"enemy":7,"level":10}],
+        [{"enemy":4,"level":10},{"enemy":4,"level":10}]
+      ],
+      "goal_score": 1400,
+      "score_reward": null,
+      "missions": [{"no_kos":true,"reward":null},{"within_turns":30,"reward":null},{"breaks":2,"reward":null}],
+      "hard": {
+        "waves": [
+          [{"enemy":7,"level":18},{"enemy":1,"level":18},{"enemy":7,"level":18}],
+          [{"enemy":4,"level":18},{"enemy":4,"level":18}]
+        ],
+        "goal_score": 2100,
+        "missions": [{"no_kos":true,"reward":null},{"within_turns":20,"reward":null},{"breaks":2,"reward":null}]
+      },
+      "sources": ["config_bq_main_002_data.bin: battle 69, Hard from battle 488"]
+    },
+    {
+      "quest_id": 2020,
+      "kind": "battle",
+      "name": "Battle 70 (Lv 10)",
+      "hex": [4,3],
+      "revealed_by": 2019,
+      "stage_id": 4,
+      "waves": [
+        [{"enemy":1,"level":10},{"enemy":7,"level":10},{"enemy":1,"level":10}],
+        [{"enemy":1,"level":10},{"enemy":1,"level":10}],
+        [{"enemy":7,"level":10},{"enemy":7,"level":10},{"enemy":7,"level":10}]
+      ],
+      "goal_score": 1400,
+      "score_reward": null,
+      "missions": [{"no_kos":true,"reward":null},{"within_turns":30,"reward":null},{"breaks":3,"reward":null}],
+      "hard": {
+        "waves": [
+          [{"enemy":1,"level":18},{"enemy":7,"level":18},{"enemy":1,"level":18}],
+          [{"enemy":1,"level":18},{"enemy":1,"level":18}],
+          [{"enemy":7,"level":18},{"enemy":7,"level":18},{"enemy":7,"level":18}]
+        ],
+        "goal_score": 2100,
+        "missions": [{"no_kos":true,"reward":null},{"within_turns":20,"reward":null},{"breaks":3,"reward":null}]
+      },
+      "sources": ["config_bq_main_002_data.bin: battle 70, Hard from battle 489"]
+    },
+    {
+      "quest_id": 2021,
+      "kind": "battle",
+      "name": "Battle 71 (Lv 10)",
+      "hex": [5,3],
+      "revealed_by": 2020,
+      "stage_id": 4,
+      "waves": [
+        [{"enemy":10,"level":10},{"enemy":10,"level":10},{"enemy":10,"level":10}],
+        [{"enemy":10,"level":10},{"enemy":7,"level":10},{"enemy":10,"level":10}]
+      ],
+      "goal_score": 1300,
+      "score_reward": null,
+      "missions": [{"no_kos":true,"reward":null},{"within_turns":30,"reward":null},{"breaks":2,"reward":null}],
+      "hard": {
+        "waves": [
+          [{"enemy":10,"level":18},{"enemy":10,"level":18},{"enemy":10,"level":18}],
+          [{"enemy":10,"level":18},{"enemy":7,"level":18},{"enemy":10,"level":18}]
+        ],
+        "goal_score": 2000,
+        "missions": [{"no_kos":true,"reward":null},{"within_turns":20,"reward":null},{"breaks":2,"reward":null}]
+      },
+      "sources": ["config_bq_main_002_data.bin: battle 71, Hard from battle 490"]
+    },
+    {
+      "quest_id": 2022,
+      "kind": "battle",
+      "name": "Battle 72 (Lv 11)",
+      "hex": [6,3],
+      "revealed_by": 2021,
+      "stage_id": 4,
+      "waves": [
+        [{"enemy":10,"level":11},{"enemy":10,"level":11}],
+        [{"enemy":7,"level":11},{"enemy":10,"level":11}],
+        [{"enemy":10,"level":11},{"enemy":11,"level":11},{"enemy":10,"level":11}]
+      ],
+      "goal_score": 1200,
+      "score_reward": null,
+      "missions": [{"no_kos":true,"reward":null},{"within_turns":40,"reward":null},{"breaks":3,"reward":null}],
+      "hard": {
+        "waves": [
+          [{"enemy":10,"level":19},{"enemy":10,"level":19}],
+          [{"enemy":7,"level":19},{"enemy":10,"level":19}],
+          [{"enemy":10,"level":19},{"enemy":11,"level":19},{"enemy":10,"level":19}]
+        ],
+        "goal_score": 1900,
+        "missions": [{"no_kos":true,"reward":null},{"within_turns":30,"reward":null},{"breaks":3,"reward":null}]
+      },
+      "sources": ["config_bq_main_002_data.bin: battle 72, Hard from battle 491"]
+    },
+    {
+      "quest_id": 2023,
+      "kind": "battle",
+      "name": "Battle 73 (Lv 11)",
+      "hex": [7,3],
+      "revealed_by": 2022,
+      "stage_id": 4,
+      "waves": [
+        [{"enemy":10,"level":11},{"enemy":10,"level":11},{"enemy":10,"level":11}],
+        [{"enemy":7,"level":11},{"enemy":7,"level":11}],
+        [{"enemy":7,"level":11},{"enemy":10,"level":11},{"enemy":7,"level":11}]
+      ],
+      "goal_score": 1300,
+      "score_reward": null,
+      "missions": [{"no_kos":true,"reward":null},{"within_turns":40,"reward":null},{"breaks":3,"reward":null}],
+      "hard": {
+        "waves": [
+          [{"enemy":10,"level":19},{"enemy":10,"level":19},{"enemy":10,"level":19}],
+          [{"enemy":7,"level":19},{"enemy":7,"level":19}],
+          [{"enemy":7,"level":19},{"enemy":10,"level":19},{"enemy":7,"level":19}]
+        ],
+        "goal_score": 2000
+      },
+      "sources": ["config_bq_main_002_data.bin: battle 73, Hard from battle 492"]
+    },
+    {
+      "quest_id": 2024,
+      "kind": "battle",
+      "name": "Battle 74 (Lv 11)",
+      "hex": [8,3],
+      "revealed_by": 2023,
+      "stage_id": 4,
+      "waves": [
+        [{"enemy":7,"level":11},{"enemy":7,"level":11}],
+        [{"enemy":11,"level":11},{"enemy":10,"level":11}],
+        [{"enemy":4,"level":11},{"enemy":4,"level":11}]
+      ],
+      "goal_score": 1300,
+      "score_reward": null,
+      "missions": [{"no_kos":true,"reward":null},{"within_turns":40,"reward":null},{"breaks":3,"reward":null}],
+      "hard": {
+        "waves": [
+          [{"enemy":7,"level":19},{"enemy":7,"level":19}],
+          [{"enemy":11,"level":19},{"enemy":10,"level":19}],
+          [{"enemy":4,"level":19},{"enemy":4,"level":19}]
+        ],
+        "goal_score": 2000,
+        "missions": [{"no_kos":true,"reward":null},{"within_turns":30,"reward":null},{"breaks":3,"reward":null}]
+      },
+      "sources": ["config_bq_main_002_data.bin: battle 74, Hard from battle 493"]
+    },
+    {
+      "quest_id": 2025,
+      "kind": "battle",
+      "name": "Battle 75 (Lv 13)",
+      "hex": [1,4],
+      "revealed_by": 2024,
+      "stage_id": 4,
+      "waves": [
+        [{"enemy":10,"level":13},{"enemy":10,"level":13}],
+        [{"enemy":7,"level":13},{"enemy":1,"level":13}]
+      ],
+      "goal_score": 1600,
+      "score_reward": null,
+      "missions": [{"no_kos":true,"reward":null},{"within_turns":60,"reward":null},{"breaks":4,"reward":null}],
+      "hard": {
+        "waves": [
+          [{"enemy":10,"level":21},{"enemy":10,"level":21}],
+          [{"enemy":7,"level":21},{"enemy":1,"level":21}]
+        ],
+        "goal_score": 2500
+      },
+      "sources": ["config_bq_main_002_data.bin: battle 75, Hard from battle 494"]
+    },
+    {
+      "quest_id": 2026,
+      "kind": "battle",
+      "name": "Battle 76 (Lv 9)",
+      "hex": [2,4],
+      "revealed_by": 2025,
+      "stage_id": 1,
+      "waves": [
+        [{"enemy":10,"level":9},{"enemy":11,"level":9}],
+        [{"enemy":5,"level":9}],
+        [{"enemy":5,"level":9},{"enemy":10,"level":9},{"enemy":5,"level":9}]
+      ],
+      "goal_score": 1300,
+      "score_reward": null,
+      "missions": [
+        {"no_kos":true,"reward":null},
+        {"within_turns":30,"reward":null},
+        {"no_breaks_taken":true,"reward":null}
+      ],
+      "hard": {
+        "waves": [
+          [{"enemy":10,"level":17},{"enemy":11,"level":17}],
+          [{"enemy":5,"level":17}],
+          [{"enemy":5,"level":17},{"enemy":10,"level":17},{"enemy":5,"level":17}]
+        ],
+        "goal_score": 1800,
+        "missions": [
+          {"no_kos":true,"reward":null},
+          {"within_turns":20,"reward":null},
+          {"no_breaks_taken":true,"reward":null}
+        ]
+      },
+      "sources": ["config_bq_main_002_data.bin: battle 76, Hard from battle 495"]
+    },
+    {
+      "quest_id": 2027,
+      "kind": "battle",
+      "name": "Battle 78 (Lv 10)",
+      "hex": [3,4],
+      "revealed_by": 2026,
+      "stage_id": 1,
+      "waves": [
+        [{"enemy":1,"level":10},{"enemy":5,"level":10},{"enemy":1,"level":10}],
+        [{"enemy":10,"level":10},{"enemy":10,"level":10}],
+        [{"enemy":5,"level":10},{"enemy":5,"level":10},{"enemy":5,"level":10}]
+      ],
+      "goal_score": 1500,
+      "score_reward": null,
+      "missions": [
+        {"no_kos":true,"reward":null},
+        {"within_turns":30,"reward":null},
+        {"no_breaks_taken":true,"reward":null}
+      ],
+      "hard": {
+        "waves": [
+          [{"enemy":1,"level":18},{"enemy":5,"level":18},{"enemy":1,"level":18}],
+          [{"enemy":10,"level":18},{"enemy":10,"level":18}],
+          [{"enemy":5,"level":18},{"enemy":5,"level":18},{"enemy":5,"level":18}]
+        ],
+        "goal_score": 2200,
+        "missions": [
+          {"no_kos":true,"reward":null},
+          {"within_turns":20,"reward":null},
+          {"no_breaks_taken":true,"reward":null}
+        ]
+      },
+      "sources": ["config_bq_main_002_data.bin: battle 78, Hard from battle 497"]
+    },
+    {
+      "quest_id": 2028,
+      "kind": "battle",
+      "name": "Battle 79 (Lv 11)",
+      "hex": [4,4],
+      "revealed_by": 2027,
+      "stage_id": 4,
+      "waves": [
+        [{"enemy":11,"level":11},{"enemy":10,"level":11}],
+        [{"enemy":7,"level":11},{"enemy":7,"level":11}],
+        [{"enemy":7,"level":11},{"enemy":4,"level":11}]
+      ],
+      "goal_score": 1300,
+      "score_reward": null,
+      "missions": [
+        {"no_kos":true,"reward":null},
+        {"within_turns":40,"reward":null},
+        {"no_breaks_taken":true,"reward":null}
+      ],
+      "hard": {
+        "waves": [
+          [{"enemy":11,"level":19},{"enemy":10,"level":19}],
+          [{"enemy":7,"level":19},{"enemy":7,"level":19}],
+          [{"enemy":7,"level":19},{"enemy":4,"level":19}]
+        ],
+        "goal_score": 2000,
+        "missions": [
+          {"no_kos":true,"reward":null},
+          {"within_turns":30,"reward":null},
+          {"no_breaks_taken":true,"reward":null}
+        ]
+      },
+      "sources": ["config_bq_main_002_data.bin: battle 79, Hard from battle 498"]
+    },
+    {
+      "quest_id": 2029,
+      "kind": "battle",
+      "name": "Battle 80 (Lv 11)",
+      "hex": [5,4],
+      "revealed_by": 2028,
+      "stage_id": 4,
+      "waves": [[{"enemy":4,"level":11},{"enemy":4,"level":11},{"enemy":4,"level":11}]],
+      "goal_score": 1200,
+      "score_reward": null,
+      "missions": [
+        {"no_kos":true,"reward":null},
+        {"within_turns":30,"reward":null},
+        {"no_breaks_taken":true,"reward":null}
+      ],
+      "hard": {
+        "waves": [[{"enemy":4,"level":19},{"enemy":4,"level":19},{"enemy":4,"level":19}]],
+        "goal_score": 1900,
+        "missions": [
+          {"no_kos":true,"reward":null},
+          {"within_turns":20,"reward":null},
+          {"no_breaks_taken":true,"reward":null}
+        ]
+      },
+      "sources": ["config_bq_main_002_data.bin: battle 80, Hard from battle 499"]
+    },
+    {
+      "quest_id": 2030,
+      "kind": "battle",
+      "name": "Battle 81 (Lv 12)",
+      "hex": [6,4],
+      "revealed_by": 2029,
+      "stage_id": 4,
+      "waves": [
+        [{"enemy":7,"level":12},{"enemy":10,"level":12}],
+        [{"enemy":4,"level":12}],
+        [{"enemy":10,"level":12},{"enemy":10,"level":12}],
+        [{"enemy":14,"level":12}]
+      ],
+      "goal_score": 1300,
+      "score_reward": null,
+      "missions": [
+        {"no_kos":true,"reward":null},
+        {"within_turns":60,"reward":null},
+        {"no_breaks_taken":true,"reward":null}
+      ],
+      "hard": {
+        "waves": [
+          [{"enemy":7,"level":20},{"enemy":10,"level":20}],
+          [{"enemy":4,"level":20}],
+          [{"enemy":10,"level":20},{"enemy":10,"level":20}],
+          [{"enemy":14,"level":20}]
+        ],
+        "goal_score": 2000,
+        "missions": [
+          {"no_kos":true,"reward":null},
+          {"within_turns":50,"reward":null},
+          {"no_breaks_taken":true,"reward":null}
+        ]
+      },
+      "sources": ["config_bq_main_002_data.bin: battle 81, Hard from battle 500"]
+    },
+    {
+      "quest_id": 2031,
+      "kind": "battle",
+      "name": "Battle 82 (Lv 8)",
+      "hex": [7,4],
+      "revealed_by": 2030,
+      "stage_id": 1,
+      "waves": [
+        [{"enemy":1,"level":8},{"enemy":5,"level":8},{"enemy":1,"level":8}],
+        [{"enemy":5,"level":8},{"enemy":5,"level":8}],
+        [{"enemy":10,"level":8},{"enemy":11,"level":8},{"enemy":10,"level":8}]
+      ],
+      "goal_score": 1200,
+      "score_reward": null,
+      "missions": [{"no_kos":true,"reward":null},{"within_turns":40,"reward":null},{"breaks":3,"reward":null}],
+      "hard": {
+        "waves": [
+          [{"enemy":1,"level":16},{"enemy":5,"level":16},{"enemy":1,"level":16}],
+          [{"enemy":5,"level":16},{"enemy":5,"level":16}],
+          [{"enemy":10,"level":16},{"enemy":11,"level":16},{"enemy":10,"level":16}]
+        ],
+        "goal_score": 1700,
+        "missions": [{"no_kos":true,"reward":null},{"within_turns":30,"reward":null},{"breaks":3,"reward":null}]
+      },
+      "sources": ["config_bq_main_002_data.bin: battle 82, Hard from battle 501"]
+    },
+    {
+      "quest_id": 2032,
+      "kind": "battle",
+      "name": "Battle 83 (Lv 8)",
+      "hex": [8,4],
+      "revealed_by": 2031,
+      "stage_id": 1,
+      "waves": [
+        [{"enemy":10,"level":8},{"enemy":1,"level":8},{"enemy":10,"level":8}],
+        [{"enemy":5,"level":8}],
+        [{"enemy":5,"level":8},{"enemy":10,"level":8},{"enemy":5,"level":8}]
+      ],
+      "goal_score": 1100,
+      "score_reward": null,
+      "missions": [{"no_kos":true,"reward":null},{"within_turns":40,"reward":null},{"breaks":3,"reward":null}],
+      "hard": {
+        "waves": [
+          [{"enemy":10,"level":16},{"enemy":1,"level":16},{"enemy":10,"level":16}],
+          [{"enemy":5,"level":16}],
+          [{"enemy":5,"level":16},{"enemy":10,"level":16},{"enemy":5,"level":16}]
+        ],
+        "goal_score": 1400,
+        "missions": [{"no_kos":true,"reward":null},{"within_turns":30,"reward":null},{"breaks":3,"reward":null}]
+      },
+      "sources": ["config_bq_main_002_data.bin: battle 83, Hard from battle 502"]
+    },
+    {
+      "quest_id": 2033,
+      "kind": "battle",
+      "name": "Battle 84 (Lv 9)",
+      "hex": [1,5],
+      "revealed_by": 2032,
+      "stage_id": 1,
+      "waves": [
+        [{"enemy":10,"level":9},{"enemy":1,"level":9},{"enemy":10,"level":9}],
+        [{"enemy":11,"level":9},{"enemy":10,"level":9}],
+        [{"enemy":1,"level":9},{"enemy":1,"level":9},{"enemy":1,"level":9}],
+        [{"enemy":15,"level":9}]
+      ],
+      "goal_score": 1500,
+      "score_reward": null,
+      "missions": [{"no_kos":true,"reward":null},{"within_turns":60,"reward":null},{"breaks":4,"reward":null}],
+      "hard": {
+        "waves": [
+          [{"enemy":10,"level":17},{"enemy":1,"level":17},{"enemy":10,"level":17}],
+          [{"enemy":11,"level":17},{"enemy":10,"level":17}],
+          [{"enemy":1,"level":17},{"enemy":1,"level":17},{"enemy":1,"level":17}],
+          [{"enemy":15,"level":17}]
+        ],
+        "goal_score": 2100,
+        "missions": [{"no_kos":true,"reward":null},{"within_turns":50,"reward":null},{"breaks":4,"reward":null}]
+      },
+      "sources": ["config_bq_main_002_data.bin: battle 84, Hard from battle 503"]
+    },
+    {
+      "quest_id": 2034,
+      "kind": "battle",
+      "name": "Battle 85 (Lv 9)",
+      "hex": [2,5],
+      "revealed_by": 2033,
+      "stage_id": 4,
+      "waves": [
+        [{"enemy":7,"level":9},{"enemy":1,"level":9},{"enemy":7,"level":9}],
+        [{"enemy":10,"level":9},{"enemy":10,"level":9},{"enemy":10,"level":9}],
+        [{"enemy":10,"level":9},{"enemy":11,"level":9},{"enemy":10,"level":9}]
+      ],
+      "goal_score": 1300,
+      "score_reward": null,
+      "missions": [
+        {"no_kos":true,"reward":null},
+        {"within_turns":40,"reward":null},
+        {"in_party":11,"label":"Y'shtola","reward":null}
+      ],
+      "hard": {
+        "waves": [
+          [{"enemy":7,"level":17},{"enemy":1,"level":17},{"enemy":7,"level":17}],
+          [{"enemy":10,"level":17},{"enemy":10,"level":17},{"enemy":10,"level":17}],
+          [{"enemy":10,"level":17},{"enemy":11,"level":17},{"enemy":10,"level":17}]
+        ],
+        "goal_score": 1900,
+        "missions": [
+          {"no_kos":true,"reward":null},
+          {"within_turns":30,"reward":null},
+          {"in_party":11,"label":"Y'shtola","reward":null}
+        ]
+      },
+      "sources": ["config_bq_main_002_data.bin: battle 85, Hard from battle 504"]
+    },
+    {
+      "quest_id": 2035,
+      "kind": "battle",
+      "name": "Battle 86 (Lv 9)",
+      "hex": [3,5],
+      "revealed_by": 2034,
+      "stage_id": 4,
+      "waves": [
+        [{"enemy":10,"level":9},{"enemy":1,"level":9},{"enemy":10,"level":9}],
+        [{"enemy":7,"level":9},{"enemy":7,"level":9},{"enemy":7,"level":9}]
+      ],
+      "goal_score": 1200,
+      "score_reward": null,
+      "missions": [
+        {"no_kos":true,"reward":null},
+        {"within_turns":30,"reward":null},
+        {"in_party":11,"label":"Y'shtola","reward":null}
+      ],
+      "hard": {
+        "waves": [
+          [{"enemy":10,"level":17},{"enemy":1,"level":17},{"enemy":10,"level":17}],
+          [{"enemy":7,"level":17},{"enemy":7,"level":17},{"enemy":7,"level":17}]
+        ],
+        "goal_score": 1700,
+        "missions": [
+          {"no_kos":true,"reward":null},
+          {"within_turns":20,"reward":null},
+          {"in_party":11,"label":"Y'shtola","reward":null}
+        ]
+      },
+      "sources": ["config_bq_main_002_data.bin: battle 86, Hard from battle 505"]
+    },
+    {
+      "quest_id": 2036,
+      "kind": "battle",
+      "name": "Battle 87 (Lv 10)",
+      "hex": [4,5],
+      "revealed_by": 2035,
+      "stage_id": 4,
+      "waves": [
+        [{"enemy":7,"level":10},{"enemy":1,"level":10}],
+        [{"enemy":10,"level":10},{"enemy":11,"level":10}],
+        [{"enemy":1,"level":10},{"enemy":1,"level":10},{"enemy":1,"level":10}],
+        [{"enemy":14,"level":10}]
+      ],
+      "goal_score": 1400,
+      "score_reward": null,
+      "missions": [
+        {"no_kos":true,"reward":null},
+        {"within_turns":50,"reward":null},
+        {"in_party":11,"label":"Y'shtola","reward":null}
+      ],
+      "hard": {
+        "waves": [
+          [{"enemy":7,"level":18},{"enemy":1,"level":18}],
+          [{"enemy":10,"level":18},{"enemy":11,"level":18}],
+          [{"enemy":1,"level":18},{"enemy":1,"level":18},{"enemy":1,"level":18}],
+          [{"enemy":14,"level":18}]
+        ],
+        "goal_score": 2000,
+        "missions": [
+          {"no_kos":true,"reward":null},
+          {"within_turns":40,"reward":null},
+          {"in_party":11,"label":"Y'shtola","reward":null}
+        ]
+      },
+      "sources": ["config_bq_main_002_data.bin: battle 87, Hard from battle 506"]
+    },
+    {
+      "quest_id": 2037,
+      "kind": "battle",
+      "name": "Battle 88 (Lv 10)",
+      "hex": [5,5],
+      "revealed_by": 2036,
+      "stage_id": 1,
+      "waves": [
+        [{"enemy":10,"level":10},{"enemy":11,"level":10}],
+        [{"enemy":5,"level":10},{"enemy":1,"level":10}],
+        [{"enemy":10,"level":10},{"enemy":5,"level":10},{"enemy":10,"level":10}]
+      ],
+      "goal_score": 1100,
+      "score_reward": null,
+      "missions": [{"no_kos":true,"reward":null},{"within_turns":40,"reward":null},{"breaks":3,"reward":null}],
+      "hard": {
+        "waves": [
+          [{"enemy":10,"level":18},{"enemy":11,"level":18}],
+          [{"enemy":5,"level":18},{"enemy":1,"level":18}],
+          [{"enemy":10,"level":18},{"enemy":5,"level":18},{"enemy":10,"level":18}]
+        ],
+        "goal_score": 1600,
+        "missions": [{"no_kos":true,"reward":null},{"within_turns":30,"reward":null},{"breaks":3,"reward":null}]
+      },
+      "sources": ["config_bq_main_002_data.bin: battle 88, Hard from battle 507"]
+    },
+    {
+      "quest_id": 2038,
+      "kind": "battle",
+      "name": "Battle 89 (Lv 10)",
+      "hex": [6,5],
+      "revealed_by": 2037,
+      "stage_id": 1,
+      "waves": [[{"enemy":13,"level":10}]],
+      "goal_score": 600,
+      "score_reward": null,
+      "missions": [{"no_kos":true,"reward":null},{"within_turns":30,"reward":null},{"breaks":1,"reward":null}],
+      "hard": {
+        "waves": [[{"enemy":13,"level":18}]],
+        "goal_score": 900
+      },
+      "sources": ["config_bq_main_002_data.bin: battle 89, Hard from battle 508"]
+    },
+    {
+      "quest_id": 2039,
+      "kind": "battle",
+      "name": "Battle 90 (Lv 11)",
+      "hex": [7,5],
+      "revealed_by": 2038,
+      "stage_id": 1,
+      "waves": [
+        [{"enemy":10,"level":11},{"enemy":1,"level":11},{"enemy":10,"level":11}],
+        [{"enemy":1,"level":11},{"enemy":1,"level":11},{"enemy":1,"level":11}],
+        [{"enemy":10,"level":11},{"enemy":29,"level":11},{"enemy":10,"level":11}]
+      ],
+      "goal_score": 900,
+      "score_reward": null,
+      "missions": [{"no_kos":true,"reward":null},{"within_turns":50,"reward":null},{"breaks":3,"reward":null}],
+      "hard": {
+        "waves": [
+          [{"enemy":10,"level":19},{"enemy":1,"level":19},{"enemy":10,"level":19}],
+          [{"enemy":1,"level":19},{"enemy":1,"level":19},{"enemy":1,"level":19}],
+          [{"enemy":10,"level":19},{"enemy":29,"level":19},{"enemy":10,"level":19}]
+        ],
+        "goal_score": 1400,
+        "missions": [{"no_kos":true,"reward":null},{"within_turns":40,"reward":null},{"breaks":3,"reward":null}]
+      },
+      "sources": ["config_bq_main_002_data.bin: battle 90, Hard from battle 509"]
+    },
+    {
+      "quest_id": 2040,
+      "kind": "battle",
+      "name": "Battle 418 (Lv 7)",
+      "hex": [8,5],
+      "revealed_by": 2039,
+      "stage_id": 1,
+      "waves": [[{"enemy":10,"level":7},{"enemy":1,"level":7},{"enemy":10,"level":7}]],
+      "goal_score": 1200,
+      "score_reward": null,
+      "missions": [{"no_kos":true,"reward":null},{"within_turns":10,"reward":null},{"breaks":1,"reward":null}],
+      "hard": {
+        "waves": [[{"enemy":10,"level":15},{"enemy":1,"level":15},{"enemy":10,"level":15}]],
+        "goal_score": 1600
+      },
+      "sources": ["config_bq_main_002_data.bin: battle 418, Hard from battle 615"]
+    },
+    {
+      "quest_id": 2041,
+      "kind": "battle",
+      "name": "Battle 419 (Lv 7)",
+      "hex": [1,6],
+      "revealed_by": 2040,
+      "stage_id": 1,
+      "waves": [[{"enemy":10,"level":7},{"enemy":11,"level":7}]],
+      "goal_score": 1100,
+      "score_reward": null,
+      "missions": [{"no_kos":true,"reward":null},{"within_turns":10,"reward":null},{"breaks":1,"reward":null}],
+      "hard": {
+        "waves": [[{"enemy":10,"level":15},{"enemy":11,"level":15}]],
+        "goal_score": 1500
+      },
+      "sources": ["config_bq_main_002_data.bin: battle 419, Hard from battle 616"]
+    },
+    {
+      "quest_id": 2042,
+      "kind": "battle",
+      "name": "Battle 420 (Lv 7)",
+      "hex": [2,6],
+      "revealed_by": 2041,
+      "stage_id": 1,
+      "waves": [[{"enemy":10,"level":7},{"enemy":10,"level":7},{"enemy":10,"level":7}]],
+      "goal_score": 1200,
+      "score_reward": null,
+      "missions": [{"no_kos":true,"reward":null},{"within_turns":20,"reward":null},{"breaks":1,"reward":null}],
+      "hard": {
+        "waves": [[{"enemy":10,"level":15},{"enemy":10,"level":15},{"enemy":10,"level":15}]],
+        "goal_score": 1700,
+        "missions": [{"no_kos":true,"reward":null},{"within_turns":10,"reward":null},{"breaks":1,"reward":null}]
+      },
+      "sources": ["config_bq_main_002_data.bin: battle 420, Hard from battle 617"]
+    },
+    {
+      "quest_id": 2043,
+      "kind": "battle",
+      "name": "Battle 421 (Lv 7)",
+      "hex": [3,6],
+      "revealed_by": 2042,
+      "stage_id": 1,
+      "waves": [[{"enemy":10,"level":7},{"enemy":10,"level":7}]],
+      "goal_score": 900,
+      "score_reward": null,
+      "missions": [{"no_kos":true,"reward":null},{"within_turns":20,"reward":null},{"breaks":1,"reward":null}],
+      "hard": {
+        "waves": [[{"enemy":10,"level":15},{"enemy":10,"level":15}]],
+        "goal_score": 1300,
+        "missions": [{"no_kos":true,"reward":null},{"within_turns":10,"reward":null},{"breaks":1,"reward":null}]
+      },
+      "sources": ["config_bq_main_002_data.bin: battle 421, Hard from battle 618"]
+    },
+    {
+      "quest_id": 2044,
+      "kind": "battle",
+      "name": "Battle 422 (Lv 8)",
+      "hex": [4,6],
+      "revealed_by": 2043,
+      "stage_id": 4,
+      "waves": [[{"enemy":7,"level":8},{"enemy":10,"level":8}]],
+      "goal_score": 1100,
+      "score_reward": null,
+      "missions": [{"no_kos":true,"reward":null},{"within_turns":20,"reward":null},{"breaks":1,"reward":null}],
+      "hard": {
+        "waves": [[{"enemy":7,"level":16},{"enemy":10,"level":16}]],
+        "goal_score": 1500,
+        "missions": [{"no_kos":true,"reward":null},{"within_turns":10,"reward":null},{"breaks":1,"reward":null}]
+      },
+      "sources": ["config_bq_main_002_data.bin: battle 422, Hard from battle 619"]
+    },
+    {
+      "quest_id": 2045,
+      "kind": "battle",
+      "name": "Battle 423 (Lv 9)",
+      "hex": [5,6],
+      "revealed_by": 2044,
+      "stage_id": 4,
+      "waves": [[{"enemy":7,"level":9},{"enemy":7,"level":9}]],
+      "goal_score": 1200,
+      "score_reward": null,
+      "missions": [{"no_kos":true,"reward":null},{"within_turns":20,"reward":null},{"breaks":1,"reward":null}],
+      "hard": {
+        "waves": [[{"enemy":7,"level":17},{"enemy":7,"level":17}]],
+        "goal_score": 1700,
+        "missions": [{"no_kos":true,"reward":null},{"within_turns":10,"reward":null},{"breaks":1,"reward":null}]
+      },
+      "sources": ["config_bq_main_002_data.bin: battle 423, Hard from battle 620"]
+    },
+    {
+      "quest_id": 2046,
+      "kind": "battle",
+      "name": "Battle 473 (Lv 15)",
+      "hex": [6,6],
+      "revealed_by": 2045,
+      "stage_id": 1,
+      "waves": [
+        [{"enemy":10,"level":15},{"enemy":10,"level":15},{"enemy":10,"level":15}],
+        [{"enemy":10,"level":15},{"enemy":11,"level":15},{"enemy":10,"level":15}]
+      ],
+      "goal_score": 1600,
+      "score_reward": null,
+      "missions": [{"no_kos":true,"reward":null},{"within_turns":20,"reward":null},{"breaks":2,"reward":null}],
+      "hard": {
+        "waves": [
+          [{"enemy":10,"level":17},{"enemy":10,"level":17},{"enemy":10,"level":17}],
+          [{"enemy":10,"level":17},{"enemy":11,"level":17},{"enemy":10,"level":17}]
+        ],
+        "goal_score": 1700,
+        "missions": [
+          {"no_kos":true,"reward":null},
+          {"within_turns":20,"reward":null},
+          {"no_breaks_taken":true,"reward":null}
+        ]
+      },
+      "sources": ["config_bq_main_002_data.bin: battle 473, Hard from battle 496"]
+    },
+    {
+      "quest_id": 2047,
+      "kind": "battle",
+      "name": "Battle 645 (Lv 17)",
+      "hex": [7,6],
+      "revealed_by": 2046,
+      "stage_id": 4,
+      "waves": [[{"enemy":118,"level":13}]],
+      "goal_score": 1700,
+      "score_reward": null,
+      "missions": [{"no_kos":true,"reward":null},{"within_turns":10,"reward":null},{"breaks":1,"reward":null}],
+      "sources": ["config_bq_main_002_data.bin: battle 645"]
+    },
+    {
+      "quest_id": 2048,
+      "kind": "battle",
+      "name": "Battle 646 (Lv 17)",
+      "hex": [8,6],
+      "revealed_by": 2047,
+      "stage_id": 4,
+      "waves": [[{"enemy":118,"level":21}]],
+      "goal_score": 1700,
+      "score_reward": null,
+      "missions": [{"no_kos":true,"reward":null},{"within_turns":10,"reward":null},{"breaks":1,"reward":null}],
+      "sources": ["config_bq_main_002_data.bin: battle 646"]
+    }
+  ]
+}

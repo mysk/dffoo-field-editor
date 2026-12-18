@@ -81,14 +81,14 @@ export function Combobox({ label, options, value, onValueChange, description, pl
               <CloseIcon size={16} />
             </BaseCombobox.Clear>
           )}
-          <BaseCombobox.Trigger className={cx(styles.comboButton, styles.comboTrigger)} aria-label="Show options">
+          <BaseCombobox.Trigger className={cx(styles.comboButton, styles.comboTrigger)} aria-label="Show Options">
             <ChevronDownIcon size={16} />
           </BaseCombobox.Trigger>
         </BaseCombobox.InputGroup>
         <BaseCombobox.Portal>
           <BaseCombobox.Positioner className={styles.positioner} sideOffset={6}>
             <BaseCombobox.Popup className={styles.comboPopup}>
-              <BaseCombobox.Empty className={styles.empty}>No matches</BaseCombobox.Empty>
+              <BaseCombobox.Empty className={styles.empty}>No Matches</BaseCombobox.Empty>
               <BaseCombobox.List>
                 {(option: Option) => (
                   <BaseCombobox.Item key={option.value} value={option} className={styles.item}>

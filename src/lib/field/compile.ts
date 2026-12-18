@@ -45,7 +45,7 @@ export function rewardFromFile(file: CutsceneRewardFile): FieldReward {
 }
 
 /** The mission kinds a field file can name, and the mission_type the client expects for each. */
-export const MISSION_TYPES = { no_kos: 2, within_turns: 3, breaks: 4, in_party: 8, use_ability: 28 } as const;
+export const MISSION_TYPES = { no_kos: 2, within_turns: 3, breaks: 4, no_breaks_taken: 5, in_party: 8, use_summon: 10, use_ability: 28 } as const;
 
 /** What a mission pays when its file does not mention a reward. Null in the file is no reward. */
 const UNWRITTEN_MISSION_REWARD: RewardFile = { gems: 20 };
@@ -81,6 +81,12 @@ export function missionFromFile(file: MissionFile): FieldMission {
       description: `Inflict ${file.breaks} or more Breaks`,
       reward,
     };
+  }
+  if ('no_breaks_taken' in file) {
+    return { type: MISSION_TYPES.no_breaks_taken, arg: 0, description: 'Clear without taking any Breaks', reward };
+  }
+  if ('use_summon' in file) {
+    return { type: MISSION_TYPES.use_summon, arg: 0, description: 'Use a summon', reward };
   }
   if ('in_party' in file) {
     return {

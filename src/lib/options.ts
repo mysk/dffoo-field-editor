@@ -5,10 +5,10 @@ export function namedOptions(rows: readonly { id: number; name: string }[]): Opt
   return rows.map((row) => ({ value: String(row.id), label: `${row.name || 'unnamed'} (${row.id})` }));
 }
 
-/** Confirmed names plain, guesses with a question mark, and the rest by id. */
-export function stageOptions(rows: readonly { id: number; name: string; confirmed?: boolean }[]): Option[] {
+/** Stages by name, and by id where there is none. Our own names read the same as those checked in the game. */
+export function stageOptions(rows: readonly { id: number; name: string }[]): Option[] {
   return rows.map((row) => ({
     value: String(row.id),
-    label: row.name ? `${row.name}${row.confirmed ? '' : '?'} (${row.id})` : `Stage ${row.id}`,
+    label: row.name ? `${row.name} (${row.id})` : `Stage ${row.id}`,
   }));
 }
