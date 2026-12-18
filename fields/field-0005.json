@@ -7,7 +7,6 @@
       "kind": "battle",
       "name": "Battle 186 (Lv 30)",
       "hex": [1,1],
-      "revealed_by": null,
       "stage_id": 1,
       "waves": [
         [{"enemy":1,"level":30},{"enemy":10,"level":30}],
@@ -24,7 +23,6 @@
       "kind": "battle",
       "name": "Battle 187 (Lv 30)",
       "hex": [2,1],
-      "revealed_by": 5001,
       "stage_id": 1,
       "waves": [
         [{"enemy":1,"level":30},{"enemy":1,"level":30},{"enemy":1,"level":30}],
@@ -41,7 +39,6 @@
       "kind": "battle",
       "name": "Battle 188 (Lv 30)",
       "hex": [3,1],
-      "revealed_by": 5002,
       "stage_id": 1,
       "waves": [
         [{"enemy":8,"level":30},{"enemy":10,"level":30},{"enemy":8,"level":30}],
@@ -59,7 +56,6 @@
       "kind": "battle",
       "name": "Battle 189 (Lv 30)",
       "hex": [4,1],
-      "revealed_by": 5003,
       "stage_id": 1,
       "waves": [
         [{"enemy":1,"level":30},{"enemy":8,"level":30}],
@@ -77,7 +73,6 @@
       "kind": "battle",
       "name": "Battle 190 (Lv 31)",
       "hex": [5,1],
-      "revealed_by": 5004,
       "stage_id": 1,
       "waves": [
         [{"enemy":8,"level":31},{"enemy":8,"level":31},{"enemy":8,"level":31}],
@@ -96,7 +91,6 @@
       "kind": "battle",
       "name": "Battle 191 (Lv 31)",
       "hex": [6,1],
-      "revealed_by": 5005,
       "stage_id": 8,
       "waves": [
         [{"enemy":5,"level":31},{"enemy":2,"level":31}],
@@ -113,7 +107,6 @@
       "kind": "battle",
       "name": "Battle 192 (Lv 31)",
       "hex": [7,1],
-      "revealed_by": 5006,
       "stage_id": 8,
       "waves": [
         [{"enemy":7,"level":31},{"enemy":7,"level":31},{"enemy":7,"level":31}],
@@ -130,7 +123,6 @@
       "kind": "battle",
       "name": "Battle 193 (Lv 31)",
       "hex": [8,1],
-      "revealed_by": 5007,
       "stage_id": 8,
       "waves": [
         [{"enemy":64,"level":31},{"enemy":7,"level":31}],
@@ -148,7 +140,6 @@
       "kind": "battle",
       "name": "Battle 194 (Lv 31)",
       "hex": [1,2],
-      "revealed_by": 5008,
       "stage_id": 8,
       "waves": [
         [{"enemy":4,"level":31},{"enemy":21,"level":31}],
@@ -166,7 +157,6 @@
       "kind": "battle",
       "name": "Battle 195 (Lv 32)",
       "hex": [2,2],
-      "revealed_by": 5009,
       "stage_id": 8,
       "waves": [
         [{"enemy":64,"level":32},{"enemy":4,"level":32},{"enemy":64,"level":32}],
@@ -185,7 +175,6 @@
       "kind": "battle",
       "name": "Battle 196 (Lv 33)",
       "hex": [3,2],
-      "revealed_by": 5010,
       "stage_id": 2,
       "waves": [
         [{"enemy":10,"level":33},{"enemy":10,"level":33},{"enemy":10,"level":33}],
@@ -202,7 +191,6 @@
       "kind": "battle",
       "name": "Battle 197 (Lv 33)",
       "hex": [4,2],
-      "revealed_by": 5011,
       "stage_id": 2,
       "waves": [
         [{"enemy":7,"level":33},{"enemy":7,"level":33}],
@@ -219,7 +207,6 @@
       "kind": "battle",
       "name": "Battle 198 (Lv 33)",
       "hex": [5,2],
-      "revealed_by": 5012,
       "stage_id": 2,
       "waves": [
         [{"enemy":8,"level":34},{"enemy":20,"level":34},{"enemy":8,"level":34}],
@@ -237,7 +224,6 @@
       "kind": "battle",
       "name": "Battle 199 (Lv 34)",
       "hex": [6,2],
-      "revealed_by": 5013,
       "stage_id": 2,
       "waves": [
         [{"enemy":11,"level":34},{"enemy":33,"level":34},{"enemy":11,"level":34}],
@@ -255,7 +241,6 @@
       "kind": "battle",
       "name": "Battle 200 (Lv 34)",
       "hex": [7,2],
-      "revealed_by": 5014,
       "stage_id": 2,
       "waves": [
         [{"enemy":5,"level":34},{"enemy":10,"level":34},{"enemy":7,"level":34}],
@@ -273,7 +258,6 @@
       "kind": "battle",
       "name": "Battle 201 (Lv 35)",
       "hex": [8,2],
-      "revealed_by": 5015,
       "stage_id": 2,
       "waves": [
         [{"enemy":10,"level":35},{"enemy":8,"level":35},{"enemy":10,"level":35}],
@@ -292,7 +276,6 @@
       "kind": "battle",
       "name": "Battle 202 (Lv 35)",
       "hex": [1,3],
-      "revealed_by": 5016,
       "stage_id": 1,
       "waves": [
         [{"enemy":62,"level":35},{"enemy":1,"level":35}],
@@ -309,7 +292,6 @@
       "kind": "battle",
       "name": "Battle 203 (Lv 35)",
       "hex": [2,3],
-      "revealed_by": 5017,
       "stage_id": 1,
       "waves": [
         [{"enemy":11,"level":35},{"enemy":62,"level":35},{"enemy":24,"level":35}],
@@ -326,7 +308,6 @@
       "kind": "battle",
       "name": "Battle 204 (Lv 36)",
       "hex": [3,3],
-      "revealed_by": 5018,
       "stage_id": 1,
       "waves": [
         [{"enemy":1,"level":36},{"enemy":62,"level":36},{"enemy":1,"level":36}],
@@ -343,7 +324,6 @@
       "kind": "battle",
       "name": "Battle 205 (Lv 36)",
       "hex": [4,3],
-      "revealed_by": 5019,
       "stage_id": 1,
       "waves": [
         [{"enemy":11,"level":36},{"enemy":10,"level":36},{"enemy":11,"level":36}],
@@ -361,7 +341,6 @@
       "kind": "battle",
       "name": "Battle 206 (Lv 36)",
       "hex": [5,3],
-      "revealed_by": 5020,
       "stage_id": 1,
       "waves": [
         [{"enemy":50,"level":36},{"enemy":2,"level":36},{"enemy":62,"level":36}],
@@ -379,7 +358,6 @@
       "kind": "battle",
       "name": "Battle 207 (Lv 37)",
       "hex": [6,3],
-      "revealed_by": 5021,
       "stage_id": 1,
       "waves": [
         [{"enemy":1,"level":37},{"enemy":28,"level":37},{"enemy":21,"level":37}],
@@ -398,7 +376,6 @@
       "kind": "battle",
       "name": "Battle 208 (Lv 37)",
       "hex": [7,3],
-      "revealed_by": 5022,
       "stage_id": 9,
       "waves": [
         [{"enemy":5,"level":37},{"enemy":5,"level":37}],
@@ -416,7 +393,6 @@
       "kind": "battle",
       "name": "Battle 209 (Lv 37)",
       "hex": [8,3],
-      "revealed_by": 5023,
       "stage_id": 9,
       "waves": [
         [{"enemy":1,"level":37},{"enemy":22,"level":37},{"enemy":1,"level":37}],
@@ -434,7 +410,6 @@
       "kind": "battle",
       "name": "Battle 210 (Lv 38)",
       "hex": [1,4],
-      "revealed_by": 5024,
       "stage_id": 9,
       "waves": [
         [{"enemy":10,"level":38},{"enemy":5,"level":38}],
@@ -453,7 +428,6 @@
       "kind": "battle",
       "name": "Battle 211 (Lv 39)",
       "hex": [2,4],
-      "revealed_by": 5025,
       "stage_id": 9,
       "waves": [
         [{"enemy":10,"level":39},{"enemy":35,"level":39},{"enemy":10,"level":38}],
@@ -471,7 +445,6 @@
       "kind": "battle",
       "name": "Battle 212 (Lv 39)",
       "hex": [3,4],
-      "revealed_by": 5026,
       "stage_id": 9,
       "waves": [
         [{"enemy":21,"level":39},{"enemy":67,"level":39}],
@@ -489,7 +462,6 @@
       "kind": "battle",
       "name": "Battle 213 (Lv 40)",
       "hex": [4,4],
-      "revealed_by": 5027,
       "stage_id": 9,
       "waves": [
         [{"enemy":1,"level":40},{"enemy":10,"level":40}],
@@ -508,7 +480,6 @@
       "kind": "battle",
       "name": "Battle 214 (Lv 33)",
       "hex": [5,4],
-      "revealed_by": 5028,
       "stage_id": 2,
       "waves": [
         [{"enemy":1,"level":33},{"enemy":8,"level":33}],
@@ -525,7 +496,6 @@
       "kind": "battle",
       "name": "Battle 215 (Lv 33)",
       "hex": [6,4],
-      "revealed_by": 5029,
       "stage_id": 2,
       "waves": [
         [{"enemy":2,"level":33},{"enemy":2,"level":33}],
@@ -543,7 +513,6 @@
       "kind": "battle",
       "name": "Battle 216 (Lv 34)",
       "hex": [7,4],
-      "revealed_by": 5030,
       "stage_id": 2,
       "waves": [
         [{"enemy":2,"level":34},{"enemy":2,"level":34},{"enemy":2,"level":34}],
@@ -561,7 +530,6 @@
       "kind": "battle",
       "name": "Battle 217 (Lv 39)",
       "hex": [8,4],
-      "revealed_by": 5031,
       "stage_id": 9,
       "waves": [
         [{"enemy":12,"level":39},{"enemy":12,"level":39}],
@@ -578,7 +546,6 @@
       "kind": "battle",
       "name": "Battle 218 (Lv 39)",
       "hex": [1,5],
-      "revealed_by": 5032,
       "stage_id": 9,
       "waves": [
         [{"enemy":4,"level":39},{"enemy":4,"level":39}],
@@ -596,7 +563,6 @@
       "kind": "battle",
       "name": "Battle 219 (Lv 40)",
       "hex": [2,5],
-      "revealed_by": 5033,
       "stage_id": 9,
       "waves": [
         [{"enemy":12,"level":40},{"enemy":12,"level":40}],
@@ -614,7 +580,6 @@
       "kind": "battle",
       "name": "Battle 220 (Lv 32)",
       "hex": [3,5],
-      "revealed_by": 5034,
       "stage_id": 1,
       "waves": [
         [{"enemy":1,"level":32},{"enemy":10,"level":32},{"enemy":1,"level":32}],
@@ -631,7 +596,6 @@
       "kind": "battle",
       "name": "Battle 221 (Lv 32)",
       "hex": [4,5],
-      "revealed_by": 5035,
       "stage_id": 1,
       "waves": [
         [{"enemy":10,"level":32},{"enemy":5,"level":32},{"enemy":10,"level":32}],
@@ -649,7 +613,6 @@
       "kind": "battle",
       "name": "Battle 222 (Lv 33)",
       "hex": [5,5],
-      "revealed_by": 5036,
       "stage_id": 1,
       "waves": [
         [{"enemy":10,"level":33},{"enemy":11,"level":33},{"enemy":10,"level":33}],
@@ -667,7 +630,6 @@
       "kind": "battle",
       "name": "Battle 223 (Lv 33)",
       "hex": [6,5],
-      "revealed_by": 5037,
       "stage_id": 8,
       "waves": [
         [{"enemy":12,"level":33},{"enemy":4,"level":33},{"enemy":12,"level":33}],
@@ -684,7 +646,6 @@
       "kind": "battle",
       "name": "Battle 224 (Lv 33)",
       "hex": [7,5],
-      "revealed_by": 5038,
       "stage_id": 8,
       "waves": [
         [{"enemy":7,"level":33},{"enemy":38,"level":33}],
@@ -702,7 +663,6 @@
       "kind": "battle",
       "name": "Battle 225 (Lv 34)",
       "hex": [8,5],
-      "revealed_by": 5039,
       "stage_id": 8,
       "waves": [
         [{"enemy":7,"level":34},{"enemy":4,"level":34},{"enemy":38,"level":34}],
@@ -720,7 +680,6 @@
       "kind": "battle",
       "name": "Battle 226 (Lv 36)",
       "hex": [1,6],
-      "revealed_by": 5040,
       "stage_id": 2,
       "waves": [
         [{"enemy":1,"level":36},{"enemy":8,"level":36}],
@@ -737,7 +696,6 @@
       "kind": "battle",
       "name": "Battle 227 (Lv 36)",
       "hex": [2,6],
-      "revealed_by": 5041,
       "stage_id": 2,
       "waves": [
         [{"enemy":2,"level":36},{"enemy":2,"level":36}],
@@ -755,7 +713,6 @@
       "kind": "battle",
       "name": "Battle 228 (Lv 37)",
       "hex": [3,6],
-      "revealed_by": 5042,
       "stage_id": 2,
       "waves": [
         [{"enemy":2,"level":37},{"enemy":2,"level":37},{"enemy":2,"level":33}],

@@ -4,9 +4,9 @@ The app carries a few battle tables of its own. They give each battle its stage,
 
 ## Starter fields
 
-[fields](../fields) has a field file for each of chapters 1 to 5 with every battle of its table already filled in, on Normal and Hard. The battles sit in a block at the top left of the map. Load one in the editor, move each battle to its hex, give it its name and rewards, and add the cutscenes, paths and treasures around it.
+[fields](../fields) has a field file for each of chapters 1 to 5 with every battle of its table already filled in, on Normal and Hard. The battles sit in a block at the top left of the map. Load one in the editor, move each battle to its hex, give it its name and rewards, add the cutscenes, paths and treasures around it, and say what reveals each.
 
-Each battle is named after its row, such as "Battle 51 (Lv 7)", and its `sources` names the table and rows it came from. The quest ids are the editor's own, and each battle is revealed by the one before it only so that the file opens cleanly. `npx tsx scripts/starter-fields.ts` writes the files again.
+Each battle is named after its row, such as "Battle 51 (Lv 7)", and its `sources` names the table and rows it came from. The quest ids are the editor's own. The tables do not say what reveals a battle or which one is the start, so no battle has a `revealed_by`, and the editor lists them as one problem until each is chosen. `npx tsx scripts/starter-fields.ts` writes the files again.
 
 Chapter 1's starter holds the app's own table, which is older than the finished Chapter 1 in [examples](../examples): the waves and scores differ. Chapter 5's starter is `main` 5, whose goal scores are placeholders (900, 901, 902 and so on) and which has no Hard rows, so treat its numbers as a rough draft.
 
