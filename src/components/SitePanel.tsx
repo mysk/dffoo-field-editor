@@ -7,7 +7,7 @@ import { rewardKind, type CutsceneRewardFile, type MissionFile, type RewardFile,
 import type { Resources } from '../lib/resources';
 import { KINDS, adjacentPaths, changeKind, clearHex, defaultReveal, extendPath, gateRequirement, levelOf, newSite, questHexes, sameHex, siteAt, siteLabel, type HexAt, type Kind } from '../lib/edit';
 import { fieldClearMarker } from '../lib/field/check';
-import { GAME_HEX_FRAME, battleHelmet, difficultySrc, kindIcon, siteIcon } from '../lib/game-icons';
+import { GAME_HEX_FRAME, battleHelmet, difficultySrc, kindIcon, siteIcon, stairsIcon } from '../lib/game-icons';
 import { HEX_HALF_EDGE, HEX_HALF_HEIGHT, HEX_HALF_WIDTH } from '../lib/field/hex';
 import { mapName } from '../lib/field-map';
 import { labelledOptions, namedOptions, shownValue, stageOptions } from '../lib/options';
@@ -262,17 +262,12 @@ export function SitePanel(props: {
       )}
 
       {site.kind === 'stairs' && (
-        <div className={styles.pair} role="group" aria-label="Direction">
+        <div className={`${styles.battleTypes} ${styles.directions}`} role="group" aria-label="Direction">
           {(['down', 'up'] as const).map((direction) => (
-            <Button
-              key={direction}
-              size="sm"
-              variant={site.direction === direction ? 'primary' : 'secondary'}
-              aria-pressed={site.direction === direction}
-              onClick={() => put({ ...site, direction })}
-            >
+            <button key={direction} type="button" aria-pressed={site.direction === direction} onClick={() => put({ ...site, direction })}>
+              <IconHex name={stairsIcon(direction)} />
               {direction === 'up' ? 'Up' : 'Down'}
-            </Button>
+            </button>
           ))}
         </div>
       )}

@@ -235,6 +235,11 @@
   gap: var(--space-2);
 }
 
+/* Stairs go down or up: two boxes of the same kind. */
+.directions {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
 .battleTypes button {
   display: flex;
   align-items: center;
