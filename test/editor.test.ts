@@ -611,8 +611,13 @@ describe('starter fields', () => {
       expect(file.field).toBe(source.number);
       expect(file.sites).toHaveLength(source.battles.length);
       expect(new Set(file.sites.map((site) => ('hex' in site ? site.hex.join() : ''))).size).toBe(file.sites.length);
-      // Nothing is wrong with them but what is still to do.
-      expect(checkFields([{ name, data }], null).map((problem) => problem.message)).toEqual(['The map has no goal. Tick Goal on its last cutscene or battle.']);
+      // Nothing is wrong with them but what is still to do. What reveals each battle is not known, so none says.
+      expect(file.sites.every((site) => site.revealed_by === undefined)).toBe(true);
+      expect(checkFields([{ name, data }], null).map((problem) => problem.message)).toEqual([
+        'The map has no start. Tick Start on its first cutscene or battle.',
+        'The map has no goal. Tick Goal on its last cutscene or battle.',
+        `${file.sites.length} hexes have no Revealed By yet`,
+      ]);
     }
   });
 });

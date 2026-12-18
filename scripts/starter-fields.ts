@@ -11,6 +11,7 @@ import { GAME_BATTLE_FILES, fillBattle } from '../src/lib/game-battles';
 /**
  * Writes fields/field-000N.json: a chapter's battles as the app's own tables have them, set down in a block at the
  * top left of the map for someone to move into place. The other tables are left out: nothing says which field they belong to.
+ * Nothing says what reveals each battle either, or which one is the start, so every `revealed_by` is left out.
  */
 const PER_ROW = 8;
 const out = resolve(fileURLToPath(new URL('..', import.meta.url)), 'fields');
@@ -21,12 +22,10 @@ async function main() {
     const field = emptyField(source.number);
     source.battles.forEach((battle, index) => {
       const at: [number, number] = [1 + (index % PER_ROW), 1 + Math.floor(index / PER_ROW)];
-      const site = newSite(field, 'battle', at) as Extract<FieldSiteFile, { kind: 'battle' }>;
-      const previous = field.sites.at(-1);
+      const { revealed_by: _, ...site } = newSite(field, 'battle', at) as Extract<FieldSiteFile, { kind: 'battle' }>;
       field.sites.push({
         ...fillBattle(site, battle, { characters, abilities }),
         name: `Battle ${battle.id} (Lv ${battle.level})`,
-        revealed_by: previous && 'quest_id' in previous ? previous.quest_id : null,
         sources: [`${source.file}: battle ${battle.id}${battle.hard ? `, Hard from battle ${battle.hard.id}` : ''}`],
       });
     });
