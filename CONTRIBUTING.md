@@ -1,16 +1,21 @@
 # Contributing
 
-Thanks for helping. You can send in a map, report a problem, or work on the editor.
+Field Editor is a tool I made for my own use, shared in case it is useful to you. Use it for your own projects.
 
-## Send in a map
+If you would like to share a map, report a problem or work on the editor, this page says how.
 
-You need a GitHub account, but no code or Git.
+## Use it for your own project
 
-1. Check the [open issues](https://github.com/mysk/field-editor/issues) to see whether someone is already working on the chapter.
-2. Open the [editor](https://mysk.github.io/field-editor/), choose the map, and click a hex to say what is on it.
-3. Work through the problems listed at the top of the page.
-4. Press **Save** and copy the link, or download the JSON file.
-5. Open a [map issue](https://github.com/mysk/field-editor/issues/new?template=map.yml), paste the link or attach the file, and say where the information came from.
+- A map you make is yours. **Save** gives you a link to share and a JSON file to keep.
+- [Field files](docs/field-files.md) describes what the file holds, so you can read it into whatever you are building. [Importing field files](docs/importing.md) covers what a server reading one has to settle.
+- The code is under the [MIT License](LICENSE). Fork it, change it, or take parts of it. The game's images, names and text are not covered by that licence; the [README](README.md#license) says more.
+- [examples](examples) has a finished Chapter 1, and [fields](fields) has chapters 1 to 5 with their battles filled in and not yet placed.
+
+## Make a map
+
+1. Open the [editor](https://mysk.github.io/field-editor/), choose the map, and click a hex to say what is on it.
+2. Work through the problems listed at the top of the page.
+3. Press **Save** and copy the link, or download the JSON file.
 
 You can work in whichever order suits you:
 
@@ -21,13 +26,13 @@ To select several hexes, hold Ctrl and click them, or press **Select Hexes** and
 
 **Save often.** The editor does not keep your work when the page closes. An unfinished map can be saved and loaded again later.
 
+## Share a map
+
+This is optional. If you have made a map and would like it kept with the project for others to use, open a [map issue](https://github.com/mysk/field-editor/issues/new?template=map.yml), paste the link or attach the file, and say where the information came from. You need a GitHub account, but no code or Git. An unfinished map is welcome.
+
 ### Do not guess
 
-A map should show what was in the game. Work from a video, a screenshot or a guide, and link to it. If you cannot find something, such as a battle's enemies, leave it and say so in the issue. Do not make something up to clear the problem list: an unfinished map is still useful, and someone else may know the rest.
-
-### What to work on
-
-Any chapter helps. The story chapters (Acts 1 to 4) are the best place to start, then the Lost Chapters.
+A shared map should show what was in the game. Work from a video, a screenshot or a guide, and link to it. If you cannot find something, such as a battle's enemies, leave it and say so in the issue. Do not make something up to clear the problem list: an unfinished map is still useful, and someone else may know the rest.
 
 ## Report a problem or suggest something
 
