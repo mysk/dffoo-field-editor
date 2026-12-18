@@ -5,12 +5,12 @@ import { MISSION_TYPES, missionReward } from '../lib/field/compile';
 import { DIFFICULTIES, battleFor, hardKeys, withHard, type Difficulty } from '../lib/field/difficulty';
 import { rewardKind, type CutsceneRewardFile, type MissionFile, type RewardFile, type FieldFile, type FieldSiteFile } from '../lib/field/schema';
 import type { Resources } from '../lib/resources';
-import { KINDS, adjacentPaths, changeKind, clearHex, defaultReveal, extendPath, gateRequirement, newSite, questHexes, sameHex, siteAt, siteLabel, type HexAt, type Kind } from '../lib/edit';
+import { KINDS, adjacentPaths, changeKind, clearHex, defaultReveal, extendPath, gateRequirement, levelOf, newSite, questHexes, sameHex, siteAt, siteLabel, type HexAt, type Kind } from '../lib/edit';
 import { fieldClearMarker } from '../lib/field/check';
 import { GAME_HEX_FRAME, battleHelmet, difficultySrc, kindIcon, siteIcon } from '../lib/game-icons';
 import { HEX_HALF_EDGE, HEX_HALF_HEIGHT, HEX_HALF_WIDTH } from '../lib/field/hex';
 import { mapName } from '../lib/field-map';
-import { namedOptions, stageOptions } from '../lib/options';
+import { labelledOptions, namedOptions, shownValue, stageOptions } from '../lib/options';
 import { StagePicker } from './StagePicker';
 import styles from './SitePanel.module.css';
 
@@ -97,7 +97,7 @@ export function SitePanel(props: {
     summons: namedOptions(resources.summons),
     stages: stageOptions(resources.stages),
     talks: namedOptions(resources.talks),
-    items: resources.items.map((item) => ({ value: `${item.item_type}:${item.item_id}`, label: `${item.name} (${item.item_type}:${item.item_id})` })),
+    items: labelledOptions(resources.items, (item) => item.name, (item) => `${item.item_type}:${item.item_id}`),
   }), [resources]);
   const quests = useMemo(() => questOptions(file, resources.talks), [file, resources.talks]);
 
@@ -127,6 +127,7 @@ export function SitePanel(props: {
           </div>
         </header>
         <div className={styles.body}>
+          <TorsionNote file={file} at={at} talks={resources.talks} onShow={props.onShow} />
           <div className={styles.kinds}>
             {kinds.map(({ kind, label }) => (
               <button key={kind} type="button" onClick={() => props.onChange({ ...file, sites: [...file.sites, newSite(file, kind, at)] })}>
@@ -170,7 +171,7 @@ export function SitePanel(props: {
           <Combobox
             label="Cutscene"
             options={options.talks}
-            value={site.before_talk ? String(site.before_talk) : null}
+            value={site.before_talk ? shownValue(options.talks, String(site.before_talk)) : null}
             onValueChange={(key) => put({ ...site, before_talk: key === null ? 0 : Number(key) })}
             clearable
             placeholder="Search Cutscene Titles"
@@ -314,6 +315,7 @@ export function SitePanel(props: {
 
       {site.kind === 'battle' ? (
         <div className={styles.body}>
+          <TorsionNote file={file} at={at} talks={resources.talks} onShow={props.onShow} />
           {about}
           <Tabs className={styles.tabs} value={props.tab} onValueChange={(value) => props.onTabChange(value as BattleTab)}>
             <div className={styles.pinned}>
@@ -344,6 +346,7 @@ export function SitePanel(props: {
         </div>
       ) : (
         <div className={styles.body}>
+          <TorsionNote file={file} at={at} talks={resources.talks} onShow={props.onShow} />
           {about}
           {site.kind === 'cutscene' && (
             <RewardList
@@ -367,12 +370,29 @@ export function SitePanel(props: {
         </div>
       )}
       <div className={styles.actions}>
-        <Button variant="secondary" onClick={props.onMove}>Move</Button>
+        <Button className="game-button" onClick={props.onMove}>Move</Button>
         <Button variant="danger" className="game-button" data-tone="danger" onClick={() => props.onChange(clearHex(file, at))}>
           Delete
         </Button>
       </div>
     </div>
+  );
+}
+
+/**
+ * The vortex over this hex belongs to the site one hex below it, which is where the game draws it from.
+ * Says so, since clicking the vortex picks the hex under it.
+ */
+function TorsionNote(props: { file: FieldFile; at: HexAt; talks: Resources['talks']; onShow: (hex: HexAt) => void }) {
+  const below: HexAt = [props.at[0], props.at[1] + 1, levelOf(props.at)];
+  const index = siteAt(props.file, below);
+  const site = index >= 0 ? props.file.sites[index] : undefined;
+  if (!site || (site.kind !== 'cutscene' && site.kind !== 'battle') || !site.torsion) return null;
+  return (
+    <p className={styles.torsionNote}>
+      <span>The Torsion here belongs to {siteLabel(props.file, index, props.talks)}.</span>
+      <Button size="sm" variant="outline" onClick={() => props.onShow(below)}>Go There</Button>
+    </p>
   );
 }
 
@@ -454,7 +474,7 @@ function PlacedFields(props: { site: Placed; options: PanelOptions; talks: Resou
       <Combobox
         label="Grants Summon"
         options={options.summons}
-        value={site.grants_summon === undefined ? null : String(site.grants_summon)}
+        value={site.grants_summon === undefined ? null : shownValue(options.summons, String(site.grants_summon))}
         clearable
         onValueChange={(key) => props.onChange({ ...site, grants_summon: optional(key) })}
       />
@@ -615,7 +635,7 @@ function BattleContent(props: { section: BattleTab; site: Battle; resources: Res
                 <Combobox
                   label={<Label text="Enemy" context={`${slot}, wave ${waveIndex + 1}`} />}
                   options={props.options.enemies}
-                  value={String(enemy.enemy)}
+                  value={shownValue(props.options.enemies, String(enemy.enemy))}
                   onValueChange={(key) => {
                     if (key === null) return;
                     const waves = site.waves.map((row) => row.slice());
@@ -703,7 +723,7 @@ function BattleContent(props: { section: BattleTab; site: Battle; resources: Res
                 <Combobox
                   label={<Label text="Character" context={name.toLowerCase()} />}
                   options={props.options.characters}
-                  value={String(mission.in_party)}
+                  value={shownValue(props.options.characters, String(mission.in_party))}
                   onValueChange={(key) => {
                     const character = resources.characters.find((row) => String(row.id) === key);
                     if (character) setMission(slot, { ...mission, in_party: character.id, label: character.name });
@@ -714,7 +734,7 @@ function BattleContent(props: { section: BattleTab; site: Battle; resources: Res
                 <Combobox
                   label={<Label text="Ability" context={name.toLowerCase()} />}
                   options={props.options.abilities}
-                  value={String(mission.use_ability)}
+                  value={shownValue(props.options.abilities, String(mission.use_ability))}
                   onValueChange={(key) => {
                     const ability = resources.abilities.find((row) => String(row.id) === key);
                     if (ability) setMission(slot, { ...mission, use_ability: ability.id, label: ability.name });
@@ -801,7 +821,7 @@ function RewardEditor(props: {
           label={<Label text="Character" context={props.context} />}
           className={styles.rewardAlly}
           options={props.characters ?? []}
-          value={String(reward.ally)}
+          value={shownValue(props.characters ?? [], String(reward.ally))}
           onValueChange={(key) => key !== null && props.onChange({ ally: Number(key) })}
         />
       ) : (
@@ -818,7 +838,7 @@ function RewardEditor(props: {
           label={<Label text="Item" context={props.context} />}
           className={styles.rewardItem}
           options={props.items}
-          value={`${reward.item_type}:${reward.item_id}`}
+          value={shownValue(props.items, `${reward.item_type}:${reward.item_id}`)}
           onValueChange={(key) => {
             if (key === null) return;
             const [type, id] = key.split(':').map(Number);
@@ -849,6 +869,7 @@ function RewardList(props: {
   const kinds = props.rewards.map(rewardKind);
   return (
     <Group legend={props.label} className={props.hideLabel ? `${styles.card} ${styles.unlabelled}` : styles.card}>
+      {props.rewards.length === 0 && <p className={styles.meta}>No rewards yet.</p>}
       {props.rewards.map((reward, index) => (
         <div key={index} className={styles.rewardRow}>
           <span className={styles.letter} aria-hidden="true">{index + 1}</span>

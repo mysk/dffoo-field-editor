@@ -48,7 +48,7 @@ export function SaveField(props: {
       description="Share a link to this map, or download it as JSON."
       actions={
         <>
-          <DialogClose render={<Button className="game-button" />}>Close</DialogClose>
+          <DialogClose render={<Button variant="outline" />}>Cancel</DialogClose>
           <Button
             variant="primary"
             className="game-button"

@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import { GameIcon, TextField } from '../ui';
 import type { FieldFile } from '../lib/field/schema';
 import { emptyField } from '../lib/edit';
@@ -32,8 +32,8 @@ const GROUPS = [...new Set(MAPPED_FIELDS.map((entry) => entry.group))].map((name
   count: MAPPED_FIELDS.filter((entry) => entry.group === name).length,
 }));
 
-/** Every map, by its painting. Choosing one opens its field, empty, on that map. `action` sits beside the search. */
-export function MapPicker(props: { onCreate: (file: FieldFile, level: number) => void; action?: ReactNode }) {
+/** Every map, by its painting. Choosing one opens its field, empty, on that map. */
+export function MapPicker(props: { onCreate: (file: FieldFile, level: number) => void }) {
   const [group, setGroup] = useState(MAPPED_FIELDS[0].group);
   const [search, setSearch] = useState('');
   const query = search.trim().toLowerCase();
@@ -45,7 +45,6 @@ export function MapPicker(props: { onCreate: (file: FieldFile, level: number) =>
       <div className={styles.rail}>
         <div className={styles.search}>
           <TextField label="Search All Maps" type="search" value={search} onChange={(event) => setSearch(event.target.value)} />
-          {props.action}
         </div>
         <div className={styles.groups} role="group" aria-label="Chapter or Event">
           {GROUPS.map(({ name, count }) => (

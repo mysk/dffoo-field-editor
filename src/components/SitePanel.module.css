@@ -24,24 +24,38 @@
   }
 }
 
-/* At least as tall as the panel, so a short tab does not scroll Normal and Hard away from the top. */
 .tabs {
   flex: none;
   gap: var(--space-3);
-  min-height: calc(100% + var(--space-3));
 }
 
+/* The tabs are boxes like the battle types above them: the one chosen has the gold edge. */
 .tabList {
   flex: none;
-  gap: 0;
-  padding-inline: var(--space-2);
-  border-bottom-color: var(--border-strong);
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3) var(--space-1);
+  border-bottom: 0;
+}
+
+.tabList > span {
+  display: none;
 }
 
 .tabList .tab {
   flex: 1;
   justify-content: center;
+  min-height: var(--control-md);
   padding-inline: var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--fg);
+  font-weight: inherit;
+}
+
+.tabList .tab:hover,
+.tabList .tab[data-active] {
+  border-color: var(--gold);
+  background: var(--surface-2);
 }
 
 .tabList .tab[data-active] {
@@ -58,7 +72,7 @@
 
 .header {
   flex: none;
-  padding: var(--space-2) var(--space-3);
+  padding: var(--space-3) var(--space-3) 0;
 }
 
 .headerRow {
@@ -423,8 +437,7 @@
   flex: none;
   align-items: center;
   justify-content: space-between;
-  padding: var(--space-2) var(--space-3);
-  border-top: 1px solid var(--border);
+  padding: var(--space-3);
 }
 
 .requirements {
@@ -543,4 +556,14 @@
   display: inline-flex;
   width: 1rem;
   flex: none;
+}
+
+.torsionNote {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin: 0;
+  color: var(--fg-muted);
+  font-size: var(--text-small);
 }

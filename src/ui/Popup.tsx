@@ -22,13 +22,13 @@ export function Tooltip({ content, children }: { content: ReactNode; children: R
   );
 }
 
-export function Popover(props: { trigger: ReactElement; title: ReactNode; description: ReactNode; align?: 'start' | 'center' | 'end'; children: ReactNode }) {
+export function Popover(props: { trigger: ReactElement; title: ReactNode; description: ReactNode; align?: 'start' | 'center' | 'end'; className?: string; children: ReactNode }) {
   return (
     <BasePopover.Root>
       <BasePopover.Trigger render={props.trigger} />
       <BasePopover.Portal>
         <BasePopover.Positioner className={styles.positioner} side="bottom" align={props.align ?? 'center'} sideOffset={8}>
-          <BasePopover.Popup className={styles.popover}>
+          <BasePopover.Popup className={props.className ? `${styles.popover} ${props.className}` : styles.popover}>
             <BasePopover.Title className={styles.popoverTitle}>{props.title}</BasePopover.Title>
             <BasePopover.Description className={styles.popoverDescription}>{props.description}</BasePopover.Description>
             {props.children}
