@@ -56,11 +56,18 @@ const hexSchema = z.tuple([z.number().int(), z.number().int()]);
  */
 const levelSchema = z.number().int().positive().optional();
 
+/**
+ * The quest id of what makes a site appear. Left out, it is not chosen yet: the map is unfinished, and the editor
+ * lists it as a problem. A path is never named here, because a path reveals nothing.
+ */
+const revealSchema = z.number().int().optional();
+
 const placed = {
   quest_id: z.number().int(),
   hex: hexSchema,
   level: levelSchema,
-  revealed_by: z.number().int().nullable(),
+  /** Null is the start, which shows from the beginning. Only a cutscene or a battle can be it. */
+  revealed_by: z.number().int().nullable().optional(),
   before_talk: z.number().int().nonnegative().optional(),
   grants_summon: z.number().int().positive().optional(),
   goal: z.literal(true).optional(),
@@ -132,7 +139,7 @@ export const treasureSchema = z
     name: z.string().optional(),
     hex: hexSchema,
     level: levelSchema,
-    revealed_by: z.number().int(),
+    revealed_by: revealSchema,
     treasure: z.array(rewardSchema).min(1),
     quest_type: z.number().int().optional(),
     ...provenance,
@@ -145,7 +152,7 @@ export const pathSchema = z
     hexes: z.array(hexSchema).min(1),
     level: levelSchema,
     first_quest_id: z.number().int(),
-    revealed_by: z.number().int(),
+    revealed_by: revealSchema,
     ...provenance,
   })
   .strict();
@@ -157,7 +164,7 @@ export const gateSchema = z
     quest_id: z.number().int(),
     hex: hexSchema,
     level: levelSchema,
-    revealed_by: z.number().int(),
+    revealed_by: revealSchema,
     opens_when: z.array(z.number().int()).min(1, 'choose what has to be cleared to open it'),
     ...provenance,
   })
@@ -173,7 +180,7 @@ export const stairsSchema = z
     quest_id: z.number().int(),
     hex: hexSchema,
     level: levelSchema,
-    revealed_by: z.number().int(),
+    revealed_by: revealSchema,
     direction: z.enum(['up', 'down']),
     to: z.tuple([z.number().int(), z.number().int(), z.number().int().nonnegative()]),
     ...provenance,

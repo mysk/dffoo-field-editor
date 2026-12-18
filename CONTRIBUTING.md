@@ -7,10 +7,17 @@ Thanks for helping. You can send in a map, report a problem, or work on the edit
 You need a GitHub account, but no code or Git.
 
 1. Check the [open issues](https://github.com/mysk/field-editor/issues) to see whether someone is already working on the chapter.
-2. Open the [editor](https://mysk.github.io/field-editor/), choose the map, and click a hex to say what is on it. The first one is the start, so it has to be a cutscene or a battle.
+2. Open the [editor](https://mysk.github.io/field-editor/), choose the map, and click a hex to say what is on it.
 3. Work through the problems listed at the top of the page.
 4. Press **Save** and copy the link, or download the JSON file.
 5. Open a [map issue](https://github.com/mysk/field-editor/issues/new?template=map.yml), paste the link or attach the file, and say where the information came from.
+
+You can work in whichever order suits you:
+
+- **In play order.** Place the first cutscene or battle, which is the start, then each thing after it. Something new is taken to be revealed by what you placed beside it, and a run of path by what it leads from.
+- **Layout first.** Press **Lay Path** and click or drag over every hex the map uses. Then turn hexes into cutscenes and battles, select the hexes each one reveals, and set **Revealed By** for all of them at once.
+
+To select several hexes, hold Ctrl and click them, or press **Select Hexes** and click or drag. Double-click a hex to select everything revealed with it.
 
 **Save often.** The editor does not keep your work when the page closes. An unfinished map can be saved and loaded again later.
 

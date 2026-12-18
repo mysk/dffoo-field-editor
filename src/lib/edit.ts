@@ -67,22 +67,26 @@ function neighbours(file: FieldFile, at: HexAt) {
   });
 }
 
-/** Path strips with a hex next to this one, which a new path hex can extend. */
-export function adjacentPaths(file: FieldFile, at: HexAt): number[] {
-  return [...new Set(neighbours(file, at).map((row) => row.site))].filter((index) => file.sites[index].kind === 'path');
+/**
+ * What a new site on this hex is taken to be revealed by: the newest thing next to it. A path reveals nothing, so
+ * next to a path the new site is revealed with it. With nothing next to it, nothing is chosen.
+ */
+export function defaultReveal(file: FieldFile, at: HexAt): number | undefined {
+  const near = neighbours(file, at);
+  if (near.length === 0) return undefined;
+  const newest = near.reduce((a, b) => (b.questId > a.questId ? b : a));
+  const site = file.sites[newest.site];
+  return site.kind === 'path' ? site.revealed_by : newest.questId;
 }
 
-/** The newest neighbouring quest is the likeliest one to reveal a new site. */
-export function defaultReveal(file: FieldFile, at: HexAt): number | null {
-  const ids = neighbours(file, at).map((row) => row.questId);
-  return ids.length ? Math.max(...ids) : null;
-}
-
-/** Highest quest id on the field apart from these, for a site with no neighbour. */
-function newestOtherQuest(file: FieldFile, skip: readonly number[]): number | null {
-  const own = new Set(skip);
-  const ids = questHexes(file).map((row) => row.questId).filter((id) => !own.has(id));
-  return ids.length ? Math.max(...ids) : null;
+/** The hexes on this map that appear together with this one: everything with the same reveal, chosen or not. */
+export function revealedWith(file: FieldFile, at: HexAt): HexAt[] {
+  const index = siteAt(file, at);
+  if (index < 0) return [];
+  const by = file.sites[index].revealed_by;
+  return questHexes(file)
+    .filter((row) => levelOf(row.hex) === levelOf(at) && file.sites[row.site].revealed_by === by)
+    .map((row) => row.hex);
 }
 
 /** Kind and title, such as "Battle: Dark Forest Pt. 2" or "Path". */
@@ -133,9 +137,9 @@ export function gateRequirement(
 export function newSite(file: FieldFile, kind: Kind, at: HexAt): FieldSiteFile {
   const on: { hex: [number, number]; level?: number } = { hex: [at[0], at[1]], level: levelOf(at) || undefined };
   const questId = suggestId(file);
-  const revealed = defaultReveal(file, at);
-  // A path or treasure cannot be the start, so with no neighbour it follows the newest quest.
-  const follows = revealed ?? newestOtherQuest(file, [questId]) ?? questId;
+  const follows = defaultReveal(file, at);
+  // A cutscene or battle set down away from everything is the start, while the map has none.
+  const revealed = follows ?? (file.sites.some((site) => site.revealed_by === null) ? undefined : null);
   switch (kind) {
     case 'path':
       return { kind, hexes: [on.hex], level: on.level, first_quest_id: questId, revealed_by: follows };
@@ -157,12 +161,23 @@ export function newSite(file: FieldFile, kind: Kind, at: HexAt): FieldSiteFile {
   }
 }
 
-/** Swap a site's kind, keeping its quest id, hex, reveal, name and notes. */
-export function changeKind(file: FieldFile, site: FieldSiteFile, kind: Kind, at: HexAt): FieldSiteFile {
+/**
+ * Swap what is on a hex for another kind, keeping its quest id, reveal, name and notes. What reveals a hex does not
+ * change with what is on it, except that the start becomes not chosen when the new kind cannot be the start.
+ */
+export function changeKind(file: FieldFile, at: HexAt, kind: Kind): FieldFile {
+  const split = alone(file, at);
+  const index = siteAt(split, at);
+  if (index < 0 || split.sites[index].kind === kind) return file;
+  const sites = split.sites.slice();
+  sites[index] = retyped(split, sites[index], kind, at);
+  return tidyPaths({ ...split, sites });
+}
+
+function retyped(file: FieldFile, site: FieldSiteFile, kind: Kind, at: HexAt): FieldSiteFile {
   const fresh = newSite(file, kind, at);
-  const questId = site.kind === 'path' ? site.first_quest_id + site.hexes.findIndex(([x, y]) => x === at[0] && y === at[1]) : site.quest_id;
-  const own = site.kind === 'path' ? site.hexes.map((_, step) => site.first_quest_id + step) : [site.quest_id];
-  const follows = site.revealed_by ?? newestOtherQuest(file, own) ?? questId;
+  const questId = site.kind === 'path' ? site.first_quest_id : site.quest_id;
+  const follows = site.revealed_by ?? undefined;
   const name = site.kind === 'battle' || site.kind === 'treasure' ? site.name : undefined;
   const keep = { notes: site.notes, sources: site.sources };
   if (fresh.kind === 'path') return { ...fresh, ...keep, first_quest_id: questId, revealed_by: follows };
@@ -175,7 +190,7 @@ export function changeKind(file: FieldFile, site: FieldSiteFile, kind: Kind, at:
       ...fresh,
       ...keep,
       quest_id: questId,
-      revealed_by: site.revealed_by ?? follows,
+      revealed_by: follows,
       opens_when: site.kind === 'gate' ? site.opens_when : [],
     };
   }
@@ -184,65 +199,102 @@ export function changeKind(file: FieldFile, site: FieldSiteFile, kind: Kind, at:
 }
 
 /**
- * Remove whatever is on a hex. A path strip loses only that hex, and the hexes
- * left keep their quest ids: a strip cut in the middle becomes two strips.
+ * The file with this hex as a site of its own. The file keeps path hexes in runs, as one site with several hexes
+ * whose quest ids count up; a run is cut around the hex, and every hex keeps its quest id.
  */
-export function clearHex(file: FieldFile, at: HexAt): FieldFile {
+function alone(file: FieldFile, at: HexAt): FieldFile {
   const index = siteAt(file, at);
-  if (index < 0) return file;
   const site = file.sites[index];
-  const sites = file.sites.slice();
-  if (site.kind !== 'path' || site.hexes.length === 1) {
-    sites.splice(index, 1);
-    return { ...file, sites };
-  }
+  if (!site || site.kind !== 'path' || site.hexes.length === 1) return file;
   const step = site.hexes.findIndex(([x, y]) => x === at[0] && y === at[1]);
-  const before = site.hexes.slice(0, step);
-  const after = site.hexes.slice(step + 1);
-  const replacement: FieldSiteFile[] = [];
-  if (before.length) replacement.push({ ...site, hexes: before });
-  if (after.length) {
-    replacement.push({
-      ...site,
-      hexes: after,
-      first_quest_id: site.first_quest_id + step + 1,
-      revealed_by: before.length ? site.first_quest_id + step - 1 : site.revealed_by,
-    });
-  }
-  sites.splice(index, 1, ...replacement);
+  const run = (from: number, to: number): FieldSiteFile[] =>
+    (to > from ? [{ ...site, hexes: site.hexes.slice(from, to), first_quest_id: site.first_quest_id + from }] : []);
+  const sites = file.sites.slice();
+  sites.splice(index, 1, ...run(0, step), ...run(step, step + 1), ...run(step + 1, site.hexes.length));
   return { ...file, sites };
 }
 
 /**
+ * Path hexes joined back into runs: two path sites become one when they are on the same map, have the same reveal
+ * and notes, and their quest ids follow on. Nothing about the map changes; the file is only shorter.
+ */
+export function tidyPaths(file: FieldFile): FieldFile {
+  type Path = Extract<FieldSiteFile, { kind: 'path' }>;
+  const alike = (a: Path, b: Path) =>
+    (a.level ?? 0) === (b.level ?? 0) && a.revealed_by === b.revealed_by && a.notes === b.notes
+    && JSON.stringify(a.sources) === JSON.stringify(b.sources);
+  const sites = file.sites.slice();
+  let changed = false;
+  for (let i = 0; i < sites.length; i += 1) {
+    for (let j = 0; j < sites.length; j += 1) {
+      const a = sites[i];
+      const b = sites[j];
+      if (i === j || a.kind !== 'path' || b.kind !== 'path' || !alike(a, b) || a.first_quest_id + a.hexes.length !== b.first_quest_id) continue;
+      sites[i] = { ...a, hexes: [...a.hexes, ...b.hexes] };
+      sites.splice(j, 1);
+      if (j < i) i -= 1;
+      changed = true;
+      j = -1;
+    }
+  }
+  return changed ? { ...file, sites } : file;
+}
+
+/** Remove whatever is on a hex. A path loses only that hex, and the hexes left keep their quest ids. */
+export function clearHex(file: FieldFile, at: HexAt): FieldFile {
+  const split = alone(file, at);
+  const index = siteAt(split, at);
+  if (index < 0) return file;
+  return { ...split, sites: split.sites.filter((_, i) => i !== index) };
+}
+
+/** Remove what is on each of these hexes. */
+export function clearHexes(file: FieldFile, hexes: readonly HexAt[]): FieldFile {
+  return hexes.reduce(clearHex, file);
+}
+
+/**
+ * Say what reveals each of these hexes, or with `undefined` that it is not chosen yet. This is the one thing that
+ * moves a hex from being revealed with some hexes to being revealed with others. A hex is never revealed by itself.
+ */
+export function setReveal(file: FieldFile, hexes: readonly HexAt[], revealedBy: number | undefined): FieldFile {
+  let next = file;
+  for (const at of hexes) {
+    const split = alone(next, at);
+    const index = siteAt(split, at);
+    const site = split.sites[index];
+    if (!site || site.revealed_by === revealedBy) continue;
+    if ((site.kind === 'path' ? site.first_quest_id : site.quest_id) === revealedBy) continue;
+    const sites = split.sites.slice();
+    sites[index] = { ...site, revealed_by: revealedBy };
+    next = { ...split, sites };
+  }
+  return next === file ? file : tidyPaths(next);
+}
+
+/**
  * Put what is on one hex onto an empty one, on this map or another. Everything else about it stays, and stairs
- * that led to the old hex lead to the new one. A path's hexes share a map, so one hex of a longer path cannot
- * change map. Returns the same file when the move cannot be made.
+ * that led to the old hex lead to the new one. Returns the same file when the move cannot be made.
  */
 export function moveHex(file: FieldFile, from: HexAt, to: HexAt): FieldFile {
-  const index = siteAt(file, from);
-  if (index < 0 || siteAt(file, to) >= 0) return file;
-  const site = file.sites[index];
+  if (siteAt(file, from) < 0 || siteAt(file, to) >= 0) return file;
+  const split = alone(file, from);
+  const index = siteAt(split, from);
+  const site = split.sites[index];
   const level = levelOf(to) || undefined;
   const hex: [number, number] = [to[0], to[1]];
-  let moved: FieldSiteFile;
-  if (site.kind === 'path') {
-    if (site.hexes.length > 1 && levelOf(to) !== levelOf(from)) return file;
-    moved = { ...site, level, hexes: site.hexes.map((own) => (own[0] === from[0] && own[1] === from[1] ? hex : own)) };
-  } else moved = { ...site, level, hex };
-  const sites = file.sites.map((entry, i) => {
+  const moved: FieldSiteFile = site.kind === 'path' ? { ...site, level, hexes: [hex] } : { ...site, level, hex };
+  const sites = split.sites.map((entry, i) => {
     const next = i === index ? moved : entry;
     return next.kind === 'stairs' && sameHex(next.to, from) ? { ...next, to: [to[0], to[1], levelOf(to)] as [number, number, number] } : next;
   });
-  return { ...file, sites };
+  return tidyPaths({ ...split, sites });
 }
 
-/** Add a hex to the end of a path strip. */
-export function extendPath(file: FieldFile, index: number, at: HexAt): FieldFile {
-  const site = file.sites[index];
-  if (site.kind !== 'path') return file;
-  const sites = file.sites.slice();
-  sites[index] = { ...site, hexes: [...site.hexes, [at[0], at[1]]] };
-  return { ...file, sites };
+/** Put a new site of this kind on an empty hex. */
+export function addSite(file: FieldFile, kind: Kind, at: HexAt): FieldFile {
+  if (siteAt(file, at) >= 0) return file;
+  return tidyPaths({ ...file, sites: [...file.sites, newSite(file, kind, at)] });
 }
 
 /**

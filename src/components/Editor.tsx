@@ -28,8 +28,8 @@ import { HEX_EVEN_COLUMN_SHIFT, HEX_HALF_HEIGHT, HEX_HALF_WIDTH, HEX_STEP_X, HEX
 import { allyOf, type FieldFile, type FieldSiteFile } from '../lib/field/schema';
 import { imageSrc } from '../lib/images';
 import { SITE_NAME, tabTitle } from '../lib/site';
-import { gateRequirement, moveHex, questHexes, siteAt, siteLabel, fieldFileName, levelOf, sameHex, type HexAt } from '../lib/edit';
-import { PathHex, SitePanel, type BattleTab } from './SitePanel';
+import { addSite, gateRequirement, moveHex, questHexes, revealedWith, siteAt, siteLabel, fieldFileName, levelOf, sameHex, tidyPaths, type HexAt } from '../lib/edit';
+import { PathHex, SelectionPanel, SitePanel, type BattleTab } from './SitePanel';
 import { MapPicker } from './MapPicker';
 import { NewField } from './NewField';
 import { LoadField, readLink } from './LoadField';
@@ -92,6 +92,12 @@ interface Box {
   height: number;
 }
 
+/**
+ * What a click or a drag on the map does. Picking opens one hex, and a drag moves the map. Laying path puts a path on
+ * every empty hex touched, and selecting gathers hexes to change together; in both, a drag works on hexes instead.
+ */
+type Tool = 'pick' | 'path' | 'select';
+
 const hexClass = (...names: (string | false | undefined)[]) => [styles.hex, ...names].filter(Boolean).join(' ');
 
 /** The hexes that appear together when the quest at `at` is cleared, the hex whose clear made it appear, and where it leads if it is stairs. */
@@ -103,7 +109,7 @@ function revealLinks(file: FieldFile, at: HexAt | null): { reveals: HexAt[]; rev
   const reveals = rows.filter((row) => file.sites[row.site].revealed_by === here.questId).map((row) => row.hex);
   const revealedBy = file.sites[here.site].revealed_by;
   const site = file.sites[here.site];
-  const revealer = revealedBy === null ? null : rows.find((row) => row.questId === revealedBy)?.hex ?? null;
+  const revealer = revealedBy == null ? null : rows.find((row) => row.questId === revealedBy)?.hex ?? null;
   return { reveals, revealer, leadsTo: site.kind === 'stairs' ? site.to : null };
 }
 
@@ -122,10 +128,6 @@ function hexTip(file: FieldFile, at: HexAt, names: Names): string | null {
   if (index < 0) return null;
   const site = file.sites[index];
   const label = siteLabel(file, index, names.talks);
-  if (site.kind === 'path') {
-    const step = site.hexes.findIndex(([x, y]) => x === at[0] && y === at[1]) + 1;
-    return site.hexes.length > 1 ? `${label}, ${step} of ${site.hexes.length}` : label;
-  }
   if (site.kind === 'gate') {
     const requirements = site.opens_when.map((id) => gateRequirement(file, id, names));
     return `Gate · Requirements: ${requirements.join(', ') || 'none'}`;
@@ -200,12 +202,17 @@ export function Editor() {
   const [moving, setMoving] = useState<HexAt | null>(null);
   const [moveError, setMoveError] = useState('');
   const [at, setAt] = useState<HexAt | null>(null);
+  const [tool, setTool] = useState<Tool>('pick');
+  /** Hexes selected together, on the map in view. */
+  const [picked, setPicked] = useState<HexAt[]>([]);
   const [cursor, setCursor] = useState<HexAt | null>(null);
   const [hover, setHover] = useState<HexAt | null>(null);
   const [cursorNote, setCursorNote] = useState('');
   const [showImage, setShowImage] = useState(true);
   const [legendOpen, setLegendOpen] = useState(false);
   const [narrow, setNarrow] = useState(false);
+  /** Too little room for New, Load and Save beside the logo: they fold into one menu. */
+  const [tight, setTight] = useState(false);
   const [past, setPast] = useState<FieldFile[]>([]);
   const [future, setFuture] = useState<FieldFile[]>([]);
   const [camera, setCamera] = useState<Camera | null>(null);
@@ -215,8 +222,11 @@ export function Editor() {
   const mapRef = useRef<HTMLDivElement>(null);
   const cameraRef = useRef<Camera | null>(null);
   const dragged = useRef(false);
-  const pan = useRef<{ id: number; x: number; y: number; cx: number; cy: number; moved: boolean } | null>(null);
+  const pan = useRef<{ id: number; x: number; y: number; cx: number; cy: number; moved: boolean; stroke: boolean } | null>(null);
+  /** The file as the last edit left it, for a drag that edits again before the page has drawn. */
+  const fileRef = useRef<FieldFile | null>(null);
   cameraRef.current = camera;
+  fileRef.current = file;
 
   const fieldMap = file ? fieldMapFor(file.field, level) : null;
   // A map the file uses is listed even when the client has no painting for it.
@@ -241,10 +251,18 @@ export function Editor() {
 
   useEffect(() => {
     const query = window.matchMedia('(max-width: 960px)');
-    const apply = () => setNarrow(query.matches);
+    const tighter = window.matchMedia('(max-width: 1320px)');
+    const apply = () => {
+      setNarrow(query.matches);
+      setTight(tighter.matches);
+    };
     apply();
     query.addEventListener('change', apply);
-    return () => query.removeEventListener('change', apply);
+    tighter.addEventListener('change', apply);
+    return () => {
+      query.removeEventListener('change', apply);
+      tighter.removeEventListener('change', apply);
+    };
   }, []);
 
   const problems = useMemo(
@@ -257,7 +275,7 @@ export function Editor() {
   function open(next: FieldFile, onLevel?: number) {
     // An open map is its own step in the browser's history, so Back leads to the list of maps.
     if (!window.history.state?.map) window.history.pushState({ map: true }, '');
-    show(next, onLevel ?? next.sites.find((site) => site.revealed_by === null)?.level ?? 0);
+    show(tidyPaths(next), onLevel ?? next.sites.find((site) => site.revealed_by === null)?.level ?? 0);
   }
 
   /** Back to the list of maps. A changed map asks first, since nothing keeps it. */
@@ -285,6 +303,8 @@ export function Editor() {
     setCreating(false);
     setLoadErrors([]);
     setAt(null);
+    setTool('pick');
+    setPicked([]);
     setCursor(null);
     setCamera(null);
   }
@@ -323,36 +343,90 @@ export function Editor() {
     if (next === level) return;
     setLevel(next);
     setAt(null);
+    setPicked([]);
     setCursor(null);
     setHover(null);
     setCamera(null);
   }
 
-  /** Select a hex, changing map when it is on another one. Picking where stairs lead ends here too. */
-  function select(hex: HexAt) {
+  /**
+   * Select a hex, changing map when it is on another one. Picking where stairs lead ends here too. With `add`, or
+   * while selecting, the hex joins or leaves the hexes selected together instead.
+   */
+  function select(hex: HexAt, add = false) {
     if (moving && file) {
       const next = moveHex(file, moving, hex);
       if (next === file) {
-        if (!sameHex(moving, hex)) setMoveError(siteAt(file, hex) >= 0 ? 'That hex is taken. Pick an empty one.' : 'A path stays on one map. Pick a hex on its own map.');
+        if (!sameHex(moving, hex)) setMoveError('That hex is taken. Pick an empty one.');
         return;
       }
       setMoving(null);
       edit(next);
-    }
-    if (linking !== null && file) {
+    } else if (linking !== null && file) {
       const site = file.sites.find((entry) => entry.kind === 'stairs' && entry.quest_id === linking);
       setLinking(null);
       if (site?.kind === 'stairs') {
         edit({ ...file, sites: file.sites.map((entry) => (entry === site ? { ...site, to: [hex[0], hex[1], levelOf(hex)] } : entry)) });
       }
+    } else if (file && tool === 'path' && siteAt(file, hex) < 0) {
+      layPath(hex);
+      return;
+    } else if (file && (add || tool === 'select') && levelOf(hex) === level) {
+      if (siteAt(file, hex) < 0) return;
+      // The hex already open counts as selected, so adding a second one gives two.
+      const base = picked.length || !at || siteAt(file, at) < 0 ? picked : [at];
+      setPicked(base.some((own) => sameHex(own, hex)) ? base.filter((own) => !sameHex(own, hex)) : [...base, hex]);
+      setAt(null);
+      setCursor(hex);
+      return;
     }
+    // Clicking something while laying path ends it, and opens what was clicked.
+    setTool('pick');
+    setPicked([]);
     showLevel(levelOf(hex));
     setAt(hex);
     setCursor(hex);
   }
 
+  /** Put a path on an empty hex. */
+  function layPath(hex: HexAt) {
+    const current = fileRef.current;
+    if (!current) return;
+    const next = addSite(current, 'path', hex);
+    if (next === current) return;
+    fileRef.current = next;
+    edit(next);
+  }
+
+  /** What a drag does to the hex under the pointer while laying path or selecting. */
+  function strokeAt(clientX: number, clientY: number) {
+    const [x, y] = document.elementFromPoint(clientX, clientY)?.getAttribute('data-hex')?.split(',').map(Number) ?? [];
+    if (x === undefined || y === undefined) return;
+    const hex: HexAt = [x, y, level];
+    if (tool === 'path') layPath(hex);
+    else if (fileRef.current && siteAt(fileRef.current, hex) >= 0) {
+      setAt(null);
+      setPicked((own) => (own.some((entry) => sameHex(entry, hex)) ? own : [...own, hex]));
+    }
+  }
+
+  function chooseTool(next: Tool) {
+    setLinking(null);
+    setMoving(null);
+    setTool(next);
+    if (next === 'path') {
+      setAt(null);
+      setPicked([]);
+    }
+    if (next === 'select' && file && at && siteAt(file, at) >= 0) {
+      setPicked([at]);
+      setAt(null);
+    }
+  }
+
   function closeInspector() {
     setAt(null);
+    setPicked([]);
     setCursor(null);
     mapRef.current?.querySelector('svg')?.focus();
   }
@@ -432,7 +506,12 @@ export function Editor() {
           setMoving(null);
           return;
         }
-        if (at && !inField) {
+        if (tool !== 'pick' && !inField) {
+          event.preventDefault();
+          setTool('pick');
+          return;
+        }
+        if ((at || picked.length) && !inField) {
           event.preventDefault();
           closeInspector();
         }
@@ -448,7 +527,7 @@ export function Editor() {
     }
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [creating, loading, saving, file, past, future, at, linking, moving]);
+  }, [creating, loading, saving, file, past, future, at, linking, moving, tool, picked]);
 
   useEffect(() => {
     const el = mapRef.current;
@@ -544,9 +623,25 @@ export function Editor() {
 
   const hud = file && (
     <header className={styles.hud}>
-      <button type="button" className={styles.home} title="All Maps" onClick={goHome}>
-        <img src={imageSrc('title/logo-small.png')} alt="All Maps" width={341} height={140} />
-      </button>
+      <div className={styles.lead}>
+        <button type="button" className={styles.home} title="All Maps" onClick={goHome}>
+          <img src={imageSrc('title/logo-small.png')} alt="All Maps" width={341} height={140} />
+        </button>
+        {!narrow && tight && (
+          <Menu trigger={<Button className="game-button">Map</Button>}>
+            <MenuItem onClick={() => setCreating(true)}>New</MenuItem>
+            <MenuItem onClick={() => setLoading(true)}>Load</MenuItem>
+            <MenuItem onClick={() => setSaving(true)}>Save</MenuItem>
+          </Menu>
+        )}
+        {!narrow && !tight && (
+          <div className={styles.tools} role="group" aria-label="This Map">
+            <Button className="game-button" onClick={() => setCreating(true)}>New</Button>
+            <Button className="game-button" onClick={() => setLoading(true)}>Load</Button>
+            <Button variant="primary" className="game-button" onClick={() => setSaving(true)}>Save</Button>
+          </div>
+        )}
+      </div>
       <h1 className={styles.plate} title={identity}>
         <img src={gameIconSrc('name-plate')} alt="" />
         <span className={styles.plateName}>{mapTitle}</span>{' '}
@@ -577,7 +672,7 @@ export function Editor() {
             >
               <ul className={styles.problemList}>
                 {problems.map((problem) => {
-                  const { hex } = problem;
+                  const { hex, hexes } = problem;
                   return (
                     <li key={problem.message}>
                       <button
@@ -587,8 +682,11 @@ export function Editor() {
                           if (!hex) return;
                           setLinking(null);
                           setMoving(null);
+                          setTool('pick');
                           showLevel(levelOf(hex));
-                          setAt(hex);
+                          // A problem about several hexes selects them all, ready to be set together.
+                          setAt(hexes && hexes.length > 1 ? null : hex);
+                          setPicked(hexes && hexes.length > 1 ? hexes : []);
                           setCursor(hex);
                         }}
                       >
@@ -613,6 +711,8 @@ export function Editor() {
             <MenuItem onClick={() => setCreating(true)}>New</MenuItem>
             <MenuItem onClick={() => setLoading(true)}>Load</MenuItem>
             <MenuItem onClick={() => setSaving(true)}>Save</MenuItem>
+            <MenuItem onClick={() => chooseTool('path')}>Lay Path</MenuItem>
+            <MenuItem onClick={() => chooseTool('select')}>Select Hexes</MenuItem>
             <MenuItem disabled={past.length === 0} onClick={undo}>Undo</MenuItem>
             <MenuItem disabled={future.length === 0} onClick={redo}>Redo</MenuItem>
           </Menu>
@@ -620,9 +720,8 @@ export function Editor() {
           <div className={styles.group}>
             <IconButton size="sm" variant="secondary" label="Undo" title="Undo (Ctrl+Z)" icon={<UndoIcon size={16} />} disabled={past.length === 0} onClick={undo} />
             <IconButton size="sm" variant="secondary" label="Redo" title="Redo (Ctrl+Y)" icon={<RedoIcon size={16} />} disabled={future.length === 0} onClick={redo} />
-            <Button className="game-button" onClick={() => setCreating(true)}>New</Button>
-            <Button className="game-button" onClick={() => setLoading(true)}>Load</Button>
-            <Button variant="primary" className="game-button" onClick={() => setSaving(true)}>Save</Button>
+            <Button className="game-button" data-tone={tool === 'path' ? 'danger' : undefined} aria-pressed={tool === 'path'} onClick={() => chooseTool(tool === 'path' ? 'pick' : 'path')}>Lay Path</Button>
+            <Button className="game-button" data-tone={tool === 'select' ? 'danger' : undefined} aria-pressed={tool === 'select'} onClick={() => chooseTool(tool === 'select' ? 'pick' : 'select')}>Select Hexes</Button>
           </div>
         )}
       </div>
@@ -684,10 +783,10 @@ export function Editor() {
   const columns = image ? Math.ceil((image.x + image.width) / HEX_STEP_X) + 2 : COLS;
   const rows = image ? Math.ceil((image.y + image.height) / HEX_STEP_Y) + 2 : ROWS;
   const shown = camera ?? fitCamera(file, level, image, aspect, 0);
-  const viewHeight = shown.width * aspect;
-  const selectedSite = at ? siteAt(file, at) : -1;
-  const links = revealLinks(file, hover ?? at);
   const here = (hex: HexAt) => levelOf(hex) === level;
+  const viewHeight = shown.width * aspect;
+  const chosen = picked.filter((hex) => here(hex) && siteAt(file, hex) >= 0);
+  const links = revealLinks(file, hover ?? at);
   const onLevel = file.sites.filter((site) => (site.level ?? 0) === level);
 
   return (
@@ -701,7 +800,7 @@ export function Editor() {
             onPointerDown={(event) => {
               if (event.button !== 0 || (event.target as HTMLElement).closest('button')) return;
               const current = cameraRef.current ?? shown;
-              pan.current = { id: event.pointerId, x: event.clientX, y: event.clientY, cx: current.cx, cy: current.cy, moved: false };
+              pan.current = { id: event.pointerId, x: event.clientX, y: event.clientY, cx: current.cx, cy: current.cy, moved: false, stroke: tool !== 'pick' && linking === null && !moving };
             }}
             onPointerMove={(event) => {
               const drag = pan.current;
@@ -714,6 +813,11 @@ export function Editor() {
                 // Capturing on press would retarget the click to this element, so a plain click never reaches the hex.
                 drag.moved = true;
                 event.currentTarget.setPointerCapture(event.pointerId);
+                if (drag.stroke) strokeAt(drag.x, drag.y);
+              }
+              if (drag.stroke) {
+                strokeAt(event.clientX, event.clientY);
+                return;
               }
               const current = cameraRef.current ?? shown;
               const height = current.width * (el.clientHeight / Math.max(1, el.clientWidth));
@@ -794,14 +898,22 @@ export function Editor() {
                     key={`${x}-${y}`}
                     points={hexOutline(x, y)}
                     className={hexClass(tint)}
+                    data-hex={`${x},${y}`}
                     onPointerEnter={() => setHover([x, y, level])}
                     onPointerLeave={() => setHover((current) => (current && current[0] === x && current[1] === y ? null : current))}
-                    onClick={() => {
+                    onClick={(event) => {
                       if (dragged.current) {
                         dragged.current = false;
                         return;
                       }
-                      select([x, y, level]);
+                      select([x, y, level], event.ctrlKey || event.metaKey || event.shiftKey);
+                    }}
+                    onDoubleClick={() => {
+                      // Everything revealed with this hex, to change together.
+                      const group = tool === 'pick' ? revealedWith(file, [x, y, level]) : [];
+                      if (group.length < 2) return;
+                      setAt(null);
+                      setPicked(group);
                     }}
                   >
                     {tip && <title>{tip}</title>}
@@ -914,12 +1026,6 @@ export function Editor() {
                   </image>,
                 ];
               })}
-              {selectedSite >= 0 &&
-                questHexes(file)
-                  .filter((row) => row.site === selectedSite && !(at && sameHex(row.hex, at)))
-                  .map(({ hex: [x, y] }) => (
-                    <polygon key={`outline-${x}-${y}`} points={hexOutline(x, y)} className={hexClass(styles.outline, styles.sameSite)} />
-                  ))}
               {[...links.reveals, ...(links.leadsTo ? [links.leadsTo] : [])]
                 .filter((hex) => here(hex) && !(at && sameHex(hex, at)))
                 .map(([x, y]) => (
@@ -934,10 +1040,11 @@ export function Editor() {
               {hover && !(at && sameHex(hover, at)) && (
                 <polygon points={hexOutline(hover[0], hover[1])} className={hexClass(styles.outline, styles.hover)} />
               )}
-              {at && (() => {
-                const { cx, cy } = hexPixel(at[0], at[1]);
+              {[...chosen, ...(at ? [at] : [])].map((hex) => {
+                const { cx, cy } = hexPixel(hex[0], hex[1]);
                 return (
                   <image
+                    key={`selected-${hex[0]}-${hex[1]}`}
                     href={gameIconSrc('hex-selected')}
                     x={cx - FRAME_CENTRE_X}
                     y={cy - FRAME_CENTRE_Y}
@@ -947,10 +1054,10 @@ export function Editor() {
                     className={styles.eventFrame}
                   />
                 );
-              })()}
+              })}
             </svg>
           </div>
-          {(levels.length > 1 || linking !== null || moving) && (
+          {(levels.length > 1 || linking !== null || moving || tool !== 'pick') && (
             <div className={styles.levels}>
               {levels.length > 1 && (
                 <div className={styles.levelList} role="group" aria-label="Maps of This Field">
@@ -974,6 +1081,13 @@ export function Editor() {
                   <GameIcon name="sticker-point" size={32} />
                   Click the hex these stairs lead to.
                   <Button size="sm" variant="ghost" onClick={() => setLinking(null)}>Cancel</Button>
+                </p>
+              )}
+              {tool !== 'pick' && linking === null && !moving && (
+                <p className={styles.linking} role="status">
+                  <GameIcon name="sticker-point" size={32} />
+                  {tool === 'path' ? 'Click or drag over each empty hex to lay path.' : 'Click or drag over hexes to select them.'}
+                  <Button size="sm" variant="ghost" onClick={() => setTool('pick')}>Done</Button>
                 </p>
               )}
             </div>
@@ -1027,9 +1141,31 @@ export function Editor() {
           </div>
           <span className="sr-only" role="status">{cursorNote}</span>
         </div>
-        {at && (
+        {chosen.length > 0 ? (
           <aside ref={inspectorRef} className={`${styles.inspector} game-window`} aria-label="Hex Inspector">
-            <SitePanel file={file} at={at} resources={resources} difficulty={difficulty} onDifficultyChange={setDifficulty} tab={battleTab} onTabChange={setBattleTab} onChange={edit} onClose={closeInspector} onLink={(id) => { setMoving(null); setLinking(id); }} onMove={() => { setLinking(null); setMoveError(''); setMoving(at); }} onShow={select} />
+            <SelectionPanel file={file} hexes={chosen} resources={resources} onChange={edit} onClose={closeInspector} />
+          </aside>
+        ) : at && (
+          <aside ref={inspectorRef} className={`${styles.inspector} game-window`} aria-label="Hex Inspector">
+            <SitePanel
+              file={file}
+              at={at}
+              resources={resources}
+              difficulty={difficulty}
+              onDifficultyChange={setDifficulty}
+              tab={battleTab}
+              onTabChange={setBattleTab}
+              onChange={edit}
+              onClose={closeInspector}
+              onLink={(id) => { setMoving(null); setLinking(id); }}
+              onMove={() => { setLinking(null); setMoveError(''); setMoving(at); }}
+              onAdd={(kind) => {
+                edit(addSite(file, kind, at));
+                // Path keeps going: the next empty hexes clicked are path too.
+                if (kind === 'path') chooseTool('path');
+              }}
+              onShow={select}
+            />
           </aside>
         )}
       </main>
