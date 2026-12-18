@@ -46,7 +46,21 @@ A reward is `{"gems": 20}`, `{"gil": 1000}`, or an item as `{"item_type": 11, "i
 
 Older files have `chara_icon` and `joins` on a cutscene in place of an ally. The editor still opens them and turns the two into one, after the other rewards.
 
-A battle has three missions, each with its own reward. `"reward": null` is no reward, and so is `"score_reward": null`. A mission that leaves `reward` out, as older files do, gives 20 gems. `clear_bonus` is given the first time a site is cleared. Left out, it gives nothing. Before version 0.0.12 a battle without one gave 20 gems, so add them to older maps that relied on it.
+A battle has three missions, each with its own reward. A mission is one of:
+
+| Mission | In the game |
+| --- | --- |
+| `{"no_kos": true}` | Clear without any KO's |
+| `{"within_turns": 12}` | Clear within 12 turns |
+| `{"breaks": 3}` | Inflict 3 or more Breaks |
+| `{"no_breaks_taken": true}` | Clear without taking any Breaks |
+| `{"use_summon": true}` | Use a summon |
+| `{"in_party": 11, "label": "…"}` | Have that character in your party |
+| `{"use_ability": 101, "label": "…"}` | Use that ability |
+
+`no_breaks_taken` and `use_summon` are new. Files without them open as before, and a file that uses them does not open in an older editor.
+
+ `"reward": null` is no reward, and so is `"score_reward": null`. A mission that leaves `reward` out, as older files do, gives 20 gems. `clear_bonus` is given the first time a site is cleared. Left out, it gives nothing. Before version 0.0.12 a battle without one gave 20 gems, so add them to older maps that relied on it.
 
 ## Normal and Hard
 

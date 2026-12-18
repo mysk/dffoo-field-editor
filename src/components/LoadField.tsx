@@ -77,23 +77,23 @@ export function LoadField(props: {
       open={props.open}
       onOpenChange={openChange}
       className="game-window"
-      title="Load a map"
+      title="Load a Map"
       description="Paste a share link, or choose a JSON file."
       actions={
         <>
           <Button className={`${styles.footerStart} game-button`} onClick={() => fileInput.current?.click()}>
-            Choose JSON file…
+            Choose JSON File…
           </Button>
           <DialogClose render={<Button className="game-button" />}>Cancel</DialogClose>
           <Button variant="primary" className="game-button" loading={busy} disabled={!link.trim()} onClick={loadLink}>
-            Load link
+            Load Link
           </Button>
         </>
       }
     >
       <div className={styles.dialogBody}>
         <TextArea
-          label="Share link"
+          label="Share Link"
           description="Enter loads the link; Shift+Enter adds a new line."
           autoFocus
           value={link}

@@ -11,6 +11,7 @@ import { GAME_HEX_FRAME, battleHelmet, difficultySrc, kindIcon, siteIcon } from 
 import { HEX_HALF_EDGE, HEX_HALF_HEIGHT, HEX_HALF_WIDTH } from '../lib/field/hex';
 import { mapName } from '../lib/field-map';
 import { namedOptions, stageOptions } from '../lib/options';
+import { StagePicker } from './StagePicker';
 import styles from './SitePanel.module.css';
 
 type Battle = Extract<FieldSiteFile, { kind: 'battle' }>;
@@ -20,7 +21,7 @@ export type BattleTab = 'enemies' | 'goals' | 'rewards';
 const BATTLE_TABS: { value: BattleTab; label: string }[] = [
   { value: 'enemies', label: 'Enemies' },
   { value: 'goals', label: 'Goals' },
-  { value: 'rewards', label: 'Clear bonus' },
+  { value: 'rewards', label: 'Clear Bonus' },
 ];
 
 type Placed = Extract<FieldSiteFile, { kind: 'cutscene' | 'battle' }>;
@@ -120,7 +121,7 @@ export function SitePanel(props: {
               <h2 className={styles.heading}>Hex {at[0]}, {at[1]}</h2>
               <p className={styles.meta}>What is on this hex?</p>
             </div>
-            <IconButton label="Close inspector" icon={<CloseIcon size={16} />} onClick={props.onClose} />
+            <IconButton label="Close Inspector" icon={<CloseIcon size={16} />} onClick={props.onClose} />
           </div>
         </header>
         <div className={styles.body}>
@@ -170,7 +171,7 @@ export function SitePanel(props: {
             value={site.before_talk ? String(site.before_talk) : null}
             onValueChange={(key) => put({ ...site, before_talk: key === null ? 0 : Number(key) })}
             clearable
-            placeholder="Search cutscene titles"
+            placeholder="Search Cutscene Titles"
           />
         )}
 
@@ -188,7 +189,7 @@ export function SitePanel(props: {
 
         {site.revealed_by !== null && (
           <Combobox
-            label="Revealed by"
+            label="Revealed By"
             options={revealOptions}
             value={String(site.revealed_by)}
             onValueChange={(key) => {
@@ -196,7 +197,7 @@ export function SitePanel(props: {
             }}
           />
         )}
-        {(site.kind === 'cutscene' || site.kind === 'battle') && <PlacedFields site={site} options={options} onChange={put} />}
+        {(site.kind === 'cutscene' || site.kind === 'battle') && <PlacedFields site={site} options={options} talks={resources.talks} onChange={put} />}
         {(site.kind === 'cutscene' || site.kind === 'battle') && (
           <div className={site.kind === 'battle' ? styles.checks : `${styles.checks} ${styles.wide}`}>
             <Checkbox
@@ -220,7 +221,7 @@ export function SitePanel(props: {
       </div>
 
       {site.kind === 'battle' && (
-        <div className={styles.battleTypes} role="group" aria-label="Battle type">
+        <div className={styles.battleTypes} role="group" aria-label="Battle Type">
           {BATTLE_TYPES.map(({ label, flags }) => {
             const icon = battleHelmet(flags);
             return (
@@ -274,17 +275,17 @@ export function SitePanel(props: {
       )}
 
       {site.kind === 'stairs' && (
-        <Group legend="Leads to" className={styles.card}>
+        <Group legend="Leads To" className={styles.card}>
           <p className={styles.meta}>
             {sameHex(site.to, at) ? 'Nowhere yet. Pick a hex, on this map or another one.' : `Hex ${site.to[0]}, ${site.to[1]} on ${mapName(site.to[2])}`}
           </p>
           <div className={styles.pair}>
             <Button size="sm" onClick={() => props.onLink(site.quest_id)}>
-              {sameHex(site.to, at) ? 'Pick a hex' : 'Change'}
+              {sameHex(site.to, at) ? 'Pick a Hex' : 'Change'}
             </Button>
             {!sameHex(site.to, at) && (
               <Button size="sm" variant="secondary" onClick={() => props.onShow(site.to)}>
-                Go there
+                Go There
               </Button>
             )}
           </div>
@@ -305,7 +306,7 @@ export function SitePanel(props: {
               {site.kind === 'path' && site.hexes.length > 1 ? ` · one of ${site.hexes.length} revealed together` : ''}
             </p>
           </div>
-          <IconButton label="Close inspector" icon={<CloseIcon size={16} />} onClick={props.onClose} />
+          <IconButton label="Close Inspector" icon={<CloseIcon size={16} />} onClick={props.onClose} />
         </div>
       </header>
 
@@ -344,7 +345,7 @@ export function SitePanel(props: {
           {about}
           {site.kind === 'cutscene' && (
             <RewardList
-              label="Clear rewards"
+              label="Clear Rewards"
               rewards={site.clear_bonus ?? []}
               items={options.items}
               characters={options.characters}
@@ -377,7 +378,7 @@ function OpensWhen(props: { options: Option[]; selected: readonly string[]; onCh
   const chosen = props.selected.map((id) => props.options.find((option) => option.value === id) ?? { value: id, label: 'Deleted' });
   return (
     <div className={styles.opens}>
-      <span className={styles.opensLabel} id="opens-when-label">Opens when cleared</span>
+      <span className={styles.opensLabel} id="opens-when-label">Opens When Cleared</span>
       <BaseCombobox.Root<Option, true>
         multiple
         items={props.options}
@@ -395,14 +396,14 @@ function OpensWhen(props: { options: Option[]; selected: readonly string[]; onCh
                 </BaseCombobox.ChipRemove>
               </BaseCombobox.Chip>
             ))}
-            <BaseCombobox.Input className={styles.opensInput} aria-label="Opens when cleared" placeholder={chosen.length ? '' : 'Search this map'} />
+            <BaseCombobox.Input className={styles.opensInput} aria-label="Opens When Cleared" placeholder={chosen.length ? '' : 'Search This Map'} />
           </BaseCombobox.Chips>
-          <BaseCombobox.Trigger className={styles.opensTrigger} aria-label="Show options" />
+          <BaseCombobox.Trigger className={styles.opensTrigger} aria-label="Show Options" />
         </BaseCombobox.InputGroup>
         <BaseCombobox.Portal>
           <BaseCombobox.Positioner className={styles.opensPositioner} sideOffset={6}>
             <BaseCombobox.Popup className={styles.opensPopup}>
-              <BaseCombobox.Empty className={styles.opensEmpty}>No matches</BaseCombobox.Empty>
+              <BaseCombobox.Empty className={styles.opensEmpty}>No Matches</BaseCombobox.Empty>
               <BaseCombobox.List>
                 {(option: Option) => (
                   <BaseCombobox.Item key={option.value} value={option} className={styles.opensItem}>
@@ -439,22 +440,16 @@ interface PanelOptions {
   items: Option[];
 }
 
-function PlacedFields(props: { site: Placed; options: PanelOptions; onChange: (site: Placed) => void }) {
+function PlacedFields(props: { site: Placed; options: PanelOptions; talks: Resources['talks']; onChange: (site: Placed) => void }) {
   const { site, options } = props;
   const optional = (key: string | null) => (key === null ? undefined : Number(key));
   return (
     <>
       {site.kind === 'battle' && (
-        <Combobox
-          label="Stage"
-          options={options.stages}
-          value={site.stage_id === undefined ? null : String(site.stage_id)}
-          clearable
-          onValueChange={(key) => props.onChange({ ...site, stage_id: optional(key) })}
-        />
+        <StagePicker options={options.stages} talks={props.talks} value={site.stage_id} onChange={(stage_id) => props.onChange({ ...site, stage_id })} />
       )}
       <Combobox
-        label="Grants summon"
+        label="Grants Summon"
         options={options.summons}
         value={site.grants_summon === undefined ? null : String(site.grants_summon)}
         clearable
@@ -480,14 +475,16 @@ function PlacedChecks({ site, onChange }: { site: Placed; onChange: (site: Place
 /** A battle's types, each with its own helmet on the map. */
 const BATTLE_TYPES: { label: string; flags: Pick<Battle, 'strong_enemy' | 'side_quest'> }[] = [
   { label: 'Regular', flags: {} },
-  { label: 'Strong enemy', flags: { strong_enemy: true } },
-  { label: 'Side quest', flags: { side_quest: true } },
+  { label: 'Strong Enemy', flags: { strong_enemy: true } },
+  { label: 'Side Quest', flags: { side_quest: true } },
 ];
 
 const MISSION_KINDS = [
   { kind: 'no_kos', type: MISSION_TYPES.no_kos, fallback: 'Clear without any KOs' },
   { kind: 'within_turns', type: MISSION_TYPES.within_turns, fallback: 'Clear within %d turns' },
   { kind: 'breaks', type: MISSION_TYPES.breaks, fallback: 'Inflict %d or more Breaks' },
+  { kind: 'no_breaks_taken', type: MISSION_TYPES.no_breaks_taken, fallback: 'Clear without taking any Breaks' },
+  { kind: 'use_summon', type: MISSION_TYPES.use_summon, fallback: 'Use a summon' },
   { kind: 'in_party', type: MISSION_TYPES.in_party, fallback: 'Have %s in your party' },
   { kind: 'use_ability', type: MISSION_TYPES.use_ability, fallback: 'Use %s' },
 ] as const;
@@ -498,6 +495,8 @@ function missionKind(mission: MissionFile): MissionKind {
   if (mission === 'no_kos' || 'no_kos' in mission) return 'no_kos';
   if ('within_turns' in mission) return 'within_turns';
   if ('breaks' in mission) return 'breaks';
+  if ('no_breaks_taken' in mission) return 'no_breaks_taken';
+  if ('use_summon' in mission) return 'use_summon';
   if ('in_party' in mission) return 'in_party';
   return 'use_ability';
 }
@@ -584,6 +583,8 @@ function BattleContent(props: { section: BattleTab; site: Battle; resources: Res
       case 'no_kos': return setMission(slot, Object.keys(extra).length ? { no_kos: true, ...extra } : 'no_kos');
       case 'within_turns': return setMission(slot, { within_turns: 20, ...extra });
       case 'breaks': return setMission(slot, { breaks: 1, ...extra });
+      case 'no_breaks_taken': return setMission(slot, { no_breaks_taken: true, ...extra });
+      case 'use_summon': return setMission(slot, { use_summon: true, ...extra });
       case 'in_party': return setMission(slot, { in_party: firstCharacter?.id ?? 1, label: firstCharacter?.name ?? 'Cloud', ...extra });
       default: return setMission(slot, { use_ability: firstAbility?.id ?? 1, label: firstAbility?.name ?? 'Ability', ...extra });
     }
@@ -600,7 +601,7 @@ function BattleContent(props: { section: BattleTab; site: Battle; resources: Res
               className={styles.cardRemove}
               onClick={() => setWaves(site.waves.filter((_, i) => i !== waveIndex))}
             >
-              Remove wave<span className="sr-only"> {waveIndex + 1}</span>
+              Remove Wave<span className="sr-only"> {waveIndex + 1}</span>
             </Button>
           )}
           {wave.map((enemy, enemyIndex) => {
@@ -646,12 +647,12 @@ function BattleContent(props: { section: BattleTab; site: Battle; resources: Res
             className={styles.add}
             onClick={() => setWaves(site.waves.map((row, i) => (i === waveIndex ? [...row, { ...row[row.length - 1] }] : row)))}
           >
-            Add enemy<span className="sr-only"> to wave {waveIndex + 1}</span>
+            Add Enemy<span className="sr-only"> to wave {waveIndex + 1}</span>
           </Button>
         </Group>
       ))}
       <Button size="sm" className={styles.add} onClick={() => setWaves([...site.waves, [{ enemy: 1, level: 1 }]])}>
-        Add wave
+        Add Wave
       </Button>
     </>
   );
@@ -661,7 +662,7 @@ function BattleContent(props: { section: BattleTab; site: Battle; resources: Res
       <div className={styles.goal}>
         <div className={styles.mission}>
           <TextField
-            label="Goal score"
+            label="Goal Score"
             type="number"
             min="0"
             value={site.goal_score}
@@ -733,7 +734,7 @@ function BattleContent(props: { section: BattleTab; site: Battle; resources: Res
 
   return (
     <RewardList
-      label="Initial clear bonus"
+      label="Initial Clear Bonus"
       hideLabel
       rewards={site.clear_bonus ?? []}
       items={props.options.items}
@@ -866,7 +867,7 @@ function RewardList(props: {
         </div>
       ))}
       <Button size="sm" className={styles.add} onClick={() => props.onChange([...props.rewards, kinds.includes('gems') ? firstItem(props.items, 1) : { gems: 50 }])}>
-        Add reward
+        Add Reward
       </Button>
     </Group>
   );

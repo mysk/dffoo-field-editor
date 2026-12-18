@@ -1,0 +1,128 @@
+/* The whole width of the panel, chosen or not, so the box does not move when a stage is picked. */
+.field {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--field-gap, var(--space-2));
+  min-width: 0;
+}
+
+.label {
+  font-size: var(--text-small);
+  font-weight: var(--weight-semibold);
+}
+
+/* Nothing chosen: a box like the panel's other lists. */
+.empty {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  width: 100%;
+  min-height: var(--input-md);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface-1);
+  color: var(--fg-muted);
+  cursor: pointer;
+}
+
+.empty:hover {
+  border-color: var(--fg-muted);
+}
+
+.empty:focus-visible {
+  outline: 0;
+  border-color: var(--focus);
+  box-shadow: 0 0 0 1px var(--focus);
+}
+
+.chosen {
+  position: relative;
+}
+
+/* Over the corner of the picture. */
+.clear {
+  position: absolute;
+  top: var(--space-1);
+  right: var(--space-1);
+  border-radius: var(--radius-sm);
+  background: rgb(9 11 26 / 80%);
+}
+
+.dialog {
+  width: min(1200px, 100%);
+  height: 100%;
+}
+
+/* The search stays at the top while the pictures scroll under it. */
+.search {
+  position: sticky;
+  top: calc(-1 * var(--space-5));
+  z-index: 1;
+  margin: calc(-1 * var(--space-5)) 0 0;
+  padding-block: var(--space-5) var(--space-3);
+  background: var(--surface-1);
+}
+
+/* The maps' cards from the first page, wider: stages are told apart by the picture alone. */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: var(--space-2);
+  padding: 3px;
+}
+
+@media (max-width: 760px) {
+  .grid {
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  }
+}
+
+.none {
+  color: var(--fg-muted);
+}
+
+.cell {
+  position: relative;
+}
+
+/* Over the corner of the picture: every cutscene set on the stage. */
+.more {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-2);
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: rgb(9 11 26 / 80%);
+  font-size: var(--text-caption);
+  cursor: pointer;
+}
+
+.more:hover,
+.more[data-popup-open] {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+/* A long list to read down: full-size text, space between titles, and room to see a good run of them. */
+.seen {
+  width: 300px;
+  max-width: 100%;
+  max-height: min(55vh, 460px);
+  margin: var(--space-3) calc(-1 * var(--space-2)) 0;
+  padding: 0 var(--space-2);
+  overflow-y: auto;
+  list-style: none;
+  font-size: var(--text-body);
+  line-height: 1.4;
+}
+
+.seen li {
+  padding: var(--space-1) 0;
+}
+
+.match {
+  color: var(--gold);
+}

@@ -4,6 +4,7 @@ import type { FieldFile } from '../lib/field/schema';
 import { emptyField } from '../lib/edit';
 import { MAPPED_FIELDS, mapName } from '../lib/field-map';
 import { imageSrc } from '../lib/images';
+import { PictureCard } from './PictureCard';
 import styles from './MapPicker.module.css';
 
 /**
@@ -43,10 +44,10 @@ export function MapPicker(props: { onCreate: (file: FieldFile, level: number) =>
     <div className={styles.picker}>
       <div className={styles.rail}>
         <div className={styles.search}>
-          <TextField label="Search all maps" type="search" value={search} onChange={(event) => setSearch(event.target.value)} />
+          <TextField label="Search All Maps" type="search" value={search} onChange={(event) => setSearch(event.target.value)} />
           {props.action}
         </div>
-        <div className={styles.groups} role="group" aria-label="Chapter or event">
+        <div className={styles.groups} role="group" aria-label="Chapter or Event">
           {GROUPS.map(({ name, count }) => (
             <button
               key={name}
@@ -76,18 +77,13 @@ export function MapPicker(props: { onCreate: (file: FieldFile, level: number) =>
             const part = entry.maps.length > 1 ? mapName(map.level) : '';
             return (
               <li key={`${entry.field}-${map.level}`}>
-                <button
-                  type="button"
-                  className={styles.card}
-                  aria-label={part ? `${entry.name}, ${part}` : entry.name}
+                <PictureCard
+                  src={map.thumb}
+                  name={entry.name}
+                  detail={`${part && `${part} · `}#${entry.field}`}
+                  label={part ? `${entry.name}, ${part}` : entry.name}
                   onClick={() => props.onCreate(emptyField(entry.field), map.level)}
-                >
-                  <img src={map.thumb} alt="" loading="lazy" />
-                  <span className={styles.caption}>
-                    <span className={styles.name}>{entry.name}</span>
-                    <span className={`${styles.id} gold-text`}>{part && `${part} · `}#{entry.field}</span>
-                  </span>
-                </button>
+                />
               </li>
             );
           }))}

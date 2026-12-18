@@ -44,7 +44,7 @@ export function SaveField(props: {
       open={props.open}
       onOpenChange={props.onOpenChange}
       className="game-window"
-      title="Save map"
+      title="Save Map"
       description="Share a link to this map, or download it as JSON."
       actions={
         <>
@@ -83,7 +83,7 @@ export function SaveField(props: {
         )}
         <p className={styles.note}>Anyone with the link opens this map as it is now.</p>
         {link ? (
-          <CopyField label="Share link" value={link} copyLabel="Copy link" />
+          <CopyField label="Share Link" value={link} copyLabel="Copy Link" />
         ) : (
           <p className={styles.note}>{linkError || 'Preparing the link…'}</p>
         )}

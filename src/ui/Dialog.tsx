@@ -26,7 +26,7 @@ export function Dialog(props: {
                 <Base.Title className={styles.title}>{props.title}</Base.Title>
                 {props.description && <Base.Description className={styles.description}>{props.description}</Base.Description>}
               </div>
-              <Base.Close render={<IconButton label="Close dialog" icon={<CloseIcon />} className={styles.close} />} />
+              <Base.Close render={<IconButton label="Close Dialog" icon={<CloseIcon />} className={styles.close} />} />
             </div>
             {props.children && <div className={styles.body}>{props.children}</div>}
             {props.actions && <div className={styles.footer}>{props.actions}</div>}

@@ -55,6 +55,7 @@ Pull requests are squashed into one commit named after the pull request, so writ
 | `src/lib/` | Editing, links and images |
 | `test/` | The tests |
 | `examples/` | A finished Chapter 1 |
+| `fields/` | Chapters 1 to 5 with their battles filled in and not yet placed |
 
 ## License
 

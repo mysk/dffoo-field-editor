@@ -1,0 +1,772 @@
+{
+  "$schema": "https://mysk.github.io/field-editor/field.schema.json",
+  "field": 5,
+  "sites": [
+    {
+      "quest_id": 5001,
+      "kind": "battle",
+      "name": "Battle 186 (Lv 30)",
+      "hex": [1,1],
+      "revealed_by": null,
+      "stage_id": 1,
+      "waves": [
+        [{"enemy":1,"level":30},{"enemy":10,"level":30}],
+        [{"enemy":1,"level":30},{"enemy":1,"level":30},{"enemy":1,"level":30}],
+        [{"enemy":8,"level":30},{"enemy":36,"level":30}]
+      ],
+      "goal_score": 900,
+      "score_reward": null,
+      "missions": [{"no_kos":true,"reward":null},{"within_turns":30,"reward":null},{"breaks":2,"reward":null}],
+      "sources": ["config_bq_main_005_data.bin: battle 186"]
+    },
+    {
+      "quest_id": 5002,
+      "kind": "battle",
+      "name": "Battle 187 (Lv 30)",
+      "hex": [2,1],
+      "revealed_by": 5001,
+      "stage_id": 1,
+      "waves": [
+        [{"enemy":1,"level":30},{"enemy":1,"level":30},{"enemy":1,"level":30}],
+        [{"enemy":10,"level":30},{"enemy":8,"level":30}],
+        [{"enemy":8,"level":30},{"enemy":36,"level":30},{"enemy":8,"level":30}]
+      ],
+      "goal_score": 900,
+      "score_reward": null,
+      "missions": [{"no_kos":true,"reward":null},{"within_turns":30,"reward":null},{"breaks":2,"reward":null}],
+      "sources": ["config_bq_main_005_data.bin: battle 187"]
+    },
+    {
+      "quest_id": 5003,
+      "kind": "battle",
+      "name": "Battle 188 (Lv 30)",
+      "hex": [3,1],
+      "revealed_by": 5002,
+      "stage_id": 1,
+      "waves": [
+        [{"enemy":8,"level":30},{"enemy":10,"level":30},{"enemy":8,"level":30}],
+        [{"enemy":1,"level":30},{"enemy":1,"level":30}],
+        [{"enemy":8,"level":30},{"enemy":36,"level":30},{"enemy":8,"level":30}],
+        [{"enemy":36,"level":30},{"enemy":36,"level":30}]
+      ],
+      "goal_score": 901,
+      "score_reward": null,
+      "missions": [{"no_kos":true,"reward":null},{"within_turns":30,"reward":null},{"breaks":2,"reward":null}],
+      "sources": ["config_bq_main_005_data.bin: battle 188"]
+    },
+    {
+      "quest_id": 5004,
+      "kind": "battle",
+      "name": "Battle 189 (Lv 30)",
+      "hex": [4,1],
+      "revealed_by": 5003,
+      "stage_id": 1,
+      "waves": [
+        [{"enemy":1,"level":30},{"enemy":8,"level":30}],
+        [{"enemy":10,"level":30},{"enemy":10,"level":30},{"enemy":10,"level":30}],
+        [{"enemy":36,"level":30},{"enemy":8,"level":30}],
+        [{"enemy":1,"level":30},{"enemy":36,"level":30},{"enemy":1,"level":30}]
+      ],
+      "goal_score": 902,
+      "score_reward": null,
+      "missions": [{"no_kos":true,"reward":null},{"within_turns":30,"reward":null},{"breaks":2,"reward":null}],
+      "sources": ["config_bq_main_005_data.bin: battle 189"]
+    },
+    {
+      "quest_id": 5005,
+      "kind": "battle",
+      "name": "Battle 190 (Lv 31)",
+      "hex": [5,1],
+      "revealed_by": 5004,
+      "stage_id": 1,
+      "waves": [
+        [{"enemy":8,"level":31},{"enemy":8,"level":31},{"enemy":8,"level":31}],
+        [{"enemy":1,"level":31},{"enemy":10,"level":31}],
+        [{"enemy":36,"level":31},{"enemy":1,"level":31},{"enemy":36,"level":31}],
+        [{"enemy":10,"level":31},{"enemy":10,"level":31}],
+        [{"enemy":37,"level":31}]
+      ],
+      "goal_score": 903,
+      "score_reward": null,
+      "missions": [{"no_kos":true,"reward":null},{"within_turns":30,"reward":null},{"breaks":2,"reward":null}],
+      "sources": ["config_bq_main_005_data.bin: battle 190"]
+    },
+    {
+      "quest_id": 5006,
+      "kind": "battle",
+      "name": "Battle 191 (Lv 31)",
+      "hex": [6,1],
+      "revealed_by": 5005,
+      "stage_id": 8,
+      "waves": [
+        [{"enemy":5,"level":31},{"enemy":2,"level":31}],
+        [{"enemy":4,"level":31},{"enemy":2,"level":31}],
+        [{"enemy":6,"level":31},{"enemy":6,"level":31}]
+      ],
+      "goal_score": 904,
+      "score_reward": null,
+      "missions": [{"no_kos":true,"reward":null},{"within_turns":30,"reward":null},{"breaks":2,"reward":null}],
+      "sources": ["config_bq_main_005_data.bin: battle 191"]
+    },
+    {
+      "quest_id": 5007,
+      "kind": "battle",
+      "name": "Battle 192 (Lv 31)",
+      "hex": [7,1],
+      "revealed_by": 5006,
+      "stage_id": 8,
+      "waves": [
+        [{"enemy":7,"level":31},{"enemy":7,"level":31},{"enemy":7,"level":31}],
+        [{"enemy":5,"level":31},{"enemy":6,"level":31}],
+        [{"enemy":4,"level":31},{"enemy":2,"level":31},{"enemy":4,"level":31}]
+      ],
+      "goal_score": 905,
+      "score_reward": null,
+      "missions": [{"no_kos":true,"reward":null},{"within_turns":30,"reward":null},{"breaks":2,"reward":null}],
+      "sources": ["config_bq_main_005_data.bin: battle 192"]
+    },
+    {
+      "quest_id": 5008,
+      "kind": "battle",
+      "name": "Battle 193 (Lv 31)",
+      "hex": [8,1],
+      "revealed_by": 5007,
+      "stage_id": 8,
+      "waves": [
+        [{"enemy":64,"level":31},{"enemy":7,"level":31}],
+        [{"enemy":6,"level":31},{"enemy":31,"level":31}],
+        [{"enemy":2,"level":31},{"enemy":5,"level":31},{"enemy":2,"level":31}],
+        [{"enemy":4,"level":31},{"enemy":2,"level":31},{"enemy":7,"level":31}]
+      ],
+      "goal_score": 906,
+      "score_reward": null,
+      "missions": [{"no_kos":true,"reward":null},{"within_turns":30,"reward":null},{"breaks":2,"reward":null}],
+      "sources": ["config_bq_main_005_data.bin: battle 193"]
+    },
+    {
+      "quest_id": 5009,
+      "kind": "battle",
+      "name": "Battle 194 (Lv 31)",
+      "hex": [1,2],
+      "revealed_by": 5008,
+      "stage_id": 8,
+      "waves": [
+        [{"enemy":4,"level":31},{"enemy":21,"level":31}],
+        [{"enemy":7,"level":31},{"enemy":5,"level":31},{"enemy":5,"level":31}],
+        [{"enemy":2,"level":31},{"enemy":2,"level":31}],
+        [{"enemy":4,"level":31},{"enemy":64,"level":31},{"enemy":6,"level":31}]
+      ],
+      "goal_score": 907,
+      "score_reward": null,
+      "missions": [{"no_kos":true,"reward":null},{"within_turns":30,"reward":null},{"breaks":2,"reward":null}],
+      "sources": ["config_bq_main_005_data.bin: battle 194"]
+    },
+    {
+      "quest_id": 5010,
+      "kind": "battle",
+      "name": "Battle 195 (Lv 32)",
+      "hex": [2,2],
+      "revealed_by": 5009,
+      "stage_id": 8,
+      "waves": [
+        [{"enemy":64,"level":32},{"enemy":4,"level":32},{"enemy":64,"level":32}],
+        [{"enemy":6,"level":32},{"enemy":2,"level":32},{"enemy":6,"level":32}],
+        [{"enemy":5,"level":32},{"enemy":24,"level":32}],
+        [{"enemy":4,"level":32},{"enemy":4,"level":32},{"enemy":2,"level":32}],
+        [{"enemy":23,"level":32}]
+      ],
+      "goal_score": 908,
+      "score_reward": null,
+      "missions": [{"no_kos":true,"reward":null},{"within_turns":30,"reward":null},{"breaks":2,"reward":null}],
+      "sources": ["config_bq_main_005_data.bin: battle 195"]
+    },
+    {
+      "quest_id": 5011,
+      "kind": "battle",
+      "name": "Battle 196 (Lv 33)",
+      "hex": [3,2],
+      "revealed_by": 5010,
+      "stage_id": 2,
+      "waves": [
+        [{"enemy":10,"level":33},{"enemy":10,"level":33},{"enemy":10,"level":33}],
+        [{"enemy":7,"level":33},{"enemy":5,"level":33}],
+        [{"enemy":2,"level":33},{"enemy":26,"level":33},{"enemy":10,"level":33}]
+      ],
+      "goal_score": 909,
+      "score_reward": null,
+      "missions": [{"no_kos":true,"reward":null},{"within_turns":30,"reward":null},{"breaks":2,"reward":null}],
+      "sources": ["config_bq_main_005_data.bin: battle 196"]
+    },
+    {
+      "quest_id": 5012,
+      "kind": "battle",
+      "name": "Battle 197 (Lv 33)",
+      "hex": [4,2],
+      "revealed_by": 5011,
+      "stage_id": 2,
+      "waves": [
+        [{"enemy":7,"level":33},{"enemy":7,"level":33}],
+        [{"enemy":8,"level":33},{"enemy":2,"level":33}],
+        [{"enemy":28,"level":33},{"enemy":11,"level":33},{"enemy":10,"level":33}]
+      ],
+      "goal_score": 910,
+      "score_reward": null,
+      "missions": [{"no_kos":true,"reward":null},{"within_turns":30,"reward":null},{"breaks":2,"reward":null}],
+      "sources": ["config_bq_main_005_data.bin: battle 197"]
+    },
+    {
+      "quest_id": 5013,
+      "kind": "battle",
+      "name": "Battle 198 (Lv 33)",
+      "hex": [5,2],
+      "revealed_by": 5012,
+      "stage_id": 2,
+      "waves": [
+        [{"enemy":8,"level":34},{"enemy":20,"level":34},{"enemy":8,"level":34}],
+        [{"enemy":5,"level":34},{"enemy":2,"level":34}],
+        [{"enemy":7,"level":34},{"enemy":10,"level":34}],
+        [{"enemy":29,"level":34},{"enemy":7,"level":34},{"enemy":7,"level":34}]
+      ],
+      "goal_score": 911,
+      "score_reward": null,
+      "missions": [{"no_kos":true,"reward":null},{"within_turns":30,"reward":null},{"breaks":2,"reward":null}],
+      "sources": ["config_bq_main_005_data.bin: battle 198"]
+    },
+    {
+      "quest_id": 5014,
+      "kind": "battle",
+      "name": "Battle 199 (Lv 34)",
+      "hex": [6,2],
+      "revealed_by": 5013,
+      "stage_id": 2,
+      "waves": [
+        [{"enemy":11,"level":34},{"enemy":33,"level":34},{"enemy":11,"level":34}],
+        [{"enemy":2,"level":34},{"enemy":5,"level":34}],
+        [{"enemy":10,"level":34},{"enemy":32,"level":34}],
+        [{"enemy":2,"level":34},{"enemy":2,"level":34},{"enemy":2,"level":34}]
+      ],
+      "goal_score": 912,
+      "score_reward": null,
+      "missions": [{"no_kos":true,"reward":null},{"within_turns":30,"reward":null},{"breaks":2,"reward":null}],
+      "sources": ["config_bq_main_005_data.bin: battle 199"]
+    },
+    {
+      "quest_id": 5015,
+      "kind": "battle",
+      "name": "Battle 200 (Lv 34)",
+      "hex": [7,2],
+      "revealed_by": 5014,
+      "stage_id": 2,
+      "waves": [
+        [{"enemy":5,"level":34},{"enemy":10,"level":34},{"enemy":7,"level":34}],
+        [{"enemy":34,"level":34},{"enemy":2,"level":34}],
+        [{"enemy":7,"level":34},{"enemy":8,"level":34},{"enemy":35,"level":34}],
+        [{"enemy":13,"level":34}]
+      ],
+      "goal_score": 913,
+      "score_reward": null,
+      "missions": [{"no_kos":true,"reward":null},{"within_turns":30,"reward":null},{"breaks":2,"reward":null}],
+      "sources": ["config_bq_main_005_data.bin: battle 200"]
+    },
+    {
+      "quest_id": 5016,
+      "kind": "battle",
+      "name": "Battle 201 (Lv 35)",
+      "hex": [8,2],
+      "revealed_by": 5015,
+      "stage_id": 2,
+      "waves": [
+        [{"enemy":10,"level":35},{"enemy":8,"level":35},{"enemy":10,"level":35}],
+        [{"enemy":5,"level":35},{"enemy":50,"level":35}],
+        [{"enemy":7,"level":35},{"enemy":11,"level":35},{"enemy":20,"level":35}],
+        [{"enemy":2,"level":35},{"enemy":8,"level":35},{"enemy":22,"level":35}],
+        [{"enemy":15,"level":35}]
+      ],
+      "goal_score": 914,
+      "score_reward": null,
+      "missions": [{"no_kos":true,"reward":null},{"within_turns":30,"reward":null},{"breaks":2,"reward":null}],
+      "sources": ["config_bq_main_005_data.bin: battle 201"]
+    },
+    {
+      "quest_id": 5017,
+      "kind": "battle",
+      "name": "Battle 202 (Lv 35)",
+      "hex": [1,3],
+      "revealed_by": 5016,
+      "stage_id": 1,
+      "waves": [
+        [{"enemy":62,"level":35},{"enemy":1,"level":35}],
+        [{"enemy":21,"level":35},{"enemy":1,"level":35},{"enemy":2,"level":35}],
+        [{"enemy":10,"level":35},{"enemy":62,"level":35}]
+      ],
+      "goal_score": 915,
+      "score_reward": null,
+      "missions": [{"no_kos":true,"reward":null},{"within_turns":30,"reward":null},{"breaks":2,"reward":null}],
+      "sources": ["config_bq_main_005_data.bin: battle 202"]
+    },
+    {
+      "quest_id": 5018,
+      "kind": "battle",
+      "name": "Battle 203 (Lv 35)",
+      "hex": [2,3],
+      "revealed_by": 5017,
+      "stage_id": 1,
+      "waves": [
+        [{"enemy":11,"level":35},{"enemy":62,"level":35},{"enemy":24,"level":35}],
+        [{"enemy":1,"level":35},{"enemy":62,"level":35}],
+        [{"enemy":26,"level":35},{"enemy":63,"level":35},{"enemy":10,"level":35}]
+      ],
+      "goal_score": 916,
+      "score_reward": null,
+      "missions": [{"no_kos":true,"reward":null},{"within_turns":30,"reward":null},{"breaks":2,"reward":null}],
+      "sources": ["config_bq_main_005_data.bin: battle 203"]
+    },
+    {
+      "quest_id": 5019,
+      "kind": "battle",
+      "name": "Battle 204 (Lv 36)",
+      "hex": [3,3],
+      "revealed_by": 5018,
+      "stage_id": 1,
+      "waves": [
+        [{"enemy":1,"level":36},{"enemy":62,"level":36},{"enemy":1,"level":36}],
+        [{"enemy":28,"level":36},{"enemy":29,"level":36},{"enemy":31,"level":36}],
+        [{"enemy":2,"level":36},{"enemy":63,"level":36},{"enemy":62,"level":36}]
+      ],
+      "goal_score": 917,
+      "score_reward": null,
+      "missions": [{"no_kos":true,"reward":null},{"within_turns":30,"reward":null},{"breaks":2,"reward":null}],
+      "sources": ["config_bq_main_005_data.bin: battle 204"]
+    },
+    {
+      "quest_id": 5020,
+      "kind": "battle",
+      "name": "Battle 205 (Lv 36)",
+      "hex": [4,3],
+      "revealed_by": 5019,
+      "stage_id": 1,
+      "waves": [
+        [{"enemy":11,"level":36},{"enemy":10,"level":36},{"enemy":11,"level":36}],
+        [{"enemy":62,"level":36},{"enemy":63,"level":36},{"enemy":62,"level":36}],
+        [{"enemy":1,"level":36},{"enemy":33,"level":36}],
+        [{"enemy":32,"level":36},{"enemy":2,"level":36}]
+      ],
+      "goal_score": 918,
+      "score_reward": null,
+      "missions": [{"no_kos":true,"reward":null},{"within_turns":30,"reward":null},{"breaks":2,"reward":null}],
+      "sources": ["config_bq_main_005_data.bin: battle 205"]
+    },
+    {
+      "quest_id": 5021,
+      "kind": "battle",
+      "name": "Battle 206 (Lv 36)",
+      "hex": [5,3],
+      "revealed_by": 5020,
+      "stage_id": 1,
+      "waves": [
+        [{"enemy":50,"level":36},{"enemy":2,"level":36},{"enemy":62,"level":36}],
+        [{"enemy":24,"level":36},{"enemy":35,"level":36}],
+        [{"enemy":10,"level":36},{"enemy":11,"level":36}],
+        [{"enemy":63,"level":36},{"enemy":63,"level":36},{"enemy":63,"level":36}]
+      ],
+      "goal_score": 919,
+      "score_reward": null,
+      "missions": [{"no_kos":true,"reward":null},{"within_turns":30,"reward":null},{"breaks":2,"reward":null}],
+      "sources": ["config_bq_main_005_data.bin: battle 206"]
+    },
+    {
+      "quest_id": 5022,
+      "kind": "battle",
+      "name": "Battle 207 (Lv 37)",
+      "hex": [6,3],
+      "revealed_by": 5021,
+      "stage_id": 1,
+      "waves": [
+        [{"enemy":1,"level":37},{"enemy":28,"level":37},{"enemy":21,"level":37}],
+        [{"enemy":10,"level":37},{"enemy":62,"level":37}],
+        [{"enemy":34,"level":37},{"enemy":63,"level":37},{"enemy":11,"level":37}],
+        [{"enemy":23,"level":37},{"enemy":10,"level":37},{"enemy":2,"level":37}],
+        [{"enemy":59,"level":37}]
+      ],
+      "goal_score": 920,
+      "score_reward": null,
+      "missions": [{"no_kos":true,"reward":null},{"within_turns":30,"reward":null},{"breaks":2,"reward":null}],
+      "sources": ["config_bq_main_005_data.bin: battle 207"]
+    },
+    {
+      "quest_id": 5023,
+      "kind": "battle",
+      "name": "Battle 208 (Lv 37)",
+      "hex": [7,3],
+      "revealed_by": 5022,
+      "stage_id": 9,
+      "waves": [
+        [{"enemy":5,"level":37},{"enemy":5,"level":37}],
+        [{"enemy":31,"level":37},{"enemy":1,"level":37}],
+        [{"enemy":10,"level":37},{"enemy":10,"level":37},{"enemy":24,"level":37}],
+        [{"enemy":1,"level":37},{"enemy":67,"level":37},{"enemy":1,"level":37}]
+      ],
+      "goal_score": 921,
+      "score_reward": null,
+      "missions": [{"no_kos":true,"reward":null},{"within_turns":30,"reward":null},{"breaks":2,"reward":null}],
+      "sources": ["config_bq_main_005_data.bin: battle 208"]
+    },
+    {
+      "quest_id": 5024,
+      "kind": "battle",
+      "name": "Battle 209 (Lv 37)",
+      "hex": [8,3],
+      "revealed_by": 5023,
+      "stage_id": 9,
+      "waves": [
+        [{"enemy":1,"level":37},{"enemy":22,"level":37},{"enemy":1,"level":37}],
+        [{"enemy":10,"level":37},{"enemy":5,"level":37}],
+        [{"enemy":10,"level":37},{"enemy":10,"level":37}],
+        [{"enemy":50,"level":37},{"enemy":32,"level":37},{"enemy":20,"level":37}]
+      ],
+      "goal_score": 922,
+      "score_reward": null,
+      "missions": [{"no_kos":true,"reward":null},{"within_turns":30,"reward":null},{"breaks":2,"reward":null}],
+      "sources": ["config_bq_main_005_data.bin: battle 209"]
+    },
+    {
+      "quest_id": 5025,
+      "kind": "battle",
+      "name": "Battle 210 (Lv 38)",
+      "hex": [1,4],
+      "revealed_by": 5024,
+      "stage_id": 9,
+      "waves": [
+        [{"enemy":10,"level":38},{"enemy":5,"level":38}],
+        [{"enemy":1,"level":38},{"enemy":5,"level":38},{"enemy":28,"level":38}],
+        [{"enemy":34,"level":38},{"enemy":26,"level":38}],
+        [{"enemy":1,"level":38}],
+        [{"enemy":60,"level":38}]
+      ],
+      "goal_score": 923,
+      "score_reward": null,
+      "missions": [{"no_kos":true,"reward":null},{"within_turns":30,"reward":null},{"breaks":2,"reward":null}],
+      "sources": ["config_bq_main_005_data.bin: battle 210"]
+    },
+    {
+      "quest_id": 5026,
+      "kind": "battle",
+      "name": "Battle 211 (Lv 39)",
+      "hex": [2,4],
+      "revealed_by": 5025,
+      "stage_id": 9,
+      "waves": [
+        [{"enemy":10,"level":39},{"enemy":35,"level":39},{"enemy":10,"level":38}],
+        [{"enemy":33,"level":39},{"enemy":10,"level":39},{"enemy":10,"level":38}],
+        [{"enemy":5,"level":39}],
+        [{"enemy":1,"level":39},{"enemy":22,"level":39}]
+      ],
+      "goal_score": 924,
+      "score_reward": null,
+      "missions": [{"no_kos":true,"reward":null},{"within_turns":30,"reward":null},{"breaks":2,"reward":null}],
+      "sources": ["config_bq_main_005_data.bin: battle 211"]
+    },
+    {
+      "quest_id": 5027,
+      "kind": "battle",
+      "name": "Battle 212 (Lv 39)",
+      "hex": [3,4],
+      "revealed_by": 5026,
+      "stage_id": 9,
+      "waves": [
+        [{"enemy":21,"level":39},{"enemy":67,"level":39}],
+        [{"enemy":10,"level":39},{"enemy":5,"level":39}],
+        [{"enemy":1,"level":39},{"enemy":50,"level":39},{"enemy":31,"level":39}],
+        [{"enemy":67,"level":39},{"enemy":67,"level":39},{"enemy":67,"level":39}]
+      ],
+      "goal_score": 925,
+      "score_reward": null,
+      "missions": [{"no_kos":true,"reward":null},{"within_turns":30,"reward":null},{"breaks":2,"reward":null}],
+      "sources": ["config_bq_main_005_data.bin: battle 212"]
+    },
+    {
+      "quest_id": 5028,
+      "kind": "battle",
+      "name": "Battle 213 (Lv 40)",
+      "hex": [4,4],
+      "revealed_by": 5027,
+      "stage_id": 9,
+      "waves": [
+        [{"enemy":1,"level":40},{"enemy":10,"level":40}],
+        [{"enemy":26,"level":40},{"enemy":67,"level":40},{"enemy":32,"level":40}],
+        [{"enemy":5,"level":40},{"enemy":23,"level":40},{"enemy":5,"level":40}],
+        [{"enemy":60,"level":40}],
+        [{"enemy":58,"level":40}]
+      ],
+      "goal_score": 926,
+      "score_reward": null,
+      "missions": [{"no_kos":true,"reward":null},{"within_turns":30,"reward":null},{"breaks":2,"reward":null}],
+      "sources": ["config_bq_main_005_data.bin: battle 213"]
+    },
+    {
+      "quest_id": 5029,
+      "kind": "battle",
+      "name": "Battle 214 (Lv 33)",
+      "hex": [5,4],
+      "revealed_by": 5028,
+      "stage_id": 2,
+      "waves": [
+        [{"enemy":1,"level":33},{"enemy":8,"level":33}],
+        [{"enemy":1,"level":33},{"enemy":8,"level":33},{"enemy":1,"level":33}],
+        [{"enemy":8,"level":33},{"enemy":8,"level":33}]
+      ],
+      "goal_score": 927,
+      "score_reward": null,
+      "missions": [{"no_kos":true,"reward":null},{"within_turns":30,"reward":null},{"breaks":2,"reward":null}],
+      "sources": ["config_bq_main_005_data.bin: battle 214"]
+    },
+    {
+      "quest_id": 5030,
+      "kind": "battle",
+      "name": "Battle 215 (Lv 33)",
+      "hex": [6,4],
+      "revealed_by": 5029,
+      "stage_id": 2,
+      "waves": [
+        [{"enemy":2,"level":33},{"enemy":2,"level":33}],
+        [{"enemy":8,"level":33},{"enemy":2,"level":33},{"enemy":8,"level":33}],
+        [{"enemy":2,"level":33},{"enemy":2,"level":33},{"enemy":2,"level":33}],
+        [{"enemy":8,"level":33},{"enemy":8,"level":33}]
+      ],
+      "goal_score": 928,
+      "score_reward": null,
+      "missions": [{"no_kos":true,"reward":null},{"within_turns":30,"reward":null},{"breaks":2,"reward":null}],
+      "sources": ["config_bq_main_005_data.bin: battle 215"]
+    },
+    {
+      "quest_id": 5031,
+      "kind": "battle",
+      "name": "Battle 216 (Lv 34)",
+      "hex": [7,4],
+      "revealed_by": 5030,
+      "stage_id": 2,
+      "waves": [
+        [{"enemy":2,"level":34},{"enemy":2,"level":34},{"enemy":2,"level":34}],
+        [{"enemy":8,"level":34},{"enemy":8,"level":34}],
+        [{"enemy":8,"level":34},{"enemy":2,"level":34},{"enemy":8,"level":34}],
+        [{"enemy":37,"level":34}]
+      ],
+      "goal_score": 929,
+      "score_reward": null,
+      "missions": [{"no_kos":true,"reward":null},{"within_turns":30,"reward":null},{"breaks":2,"reward":null}],
+      "sources": ["config_bq_main_005_data.bin: battle 216"]
+    },
+    {
+      "quest_id": 5032,
+      "kind": "battle",
+      "name": "Battle 217 (Lv 39)",
+      "hex": [8,4],
+      "revealed_by": 5031,
+      "stage_id": 9,
+      "waves": [
+        [{"enemy":12,"level":39},{"enemy":12,"level":39}],
+        [{"enemy":4,"level":39}],
+        [{"enemy":12,"level":39},{"enemy":4,"level":39}]
+      ],
+      "goal_score": 930,
+      "score_reward": null,
+      "missions": [{"no_kos":true,"reward":null},{"within_turns":30,"reward":null},{"breaks":2,"reward":null}],
+      "sources": ["config_bq_main_005_data.bin: battle 217"]
+    },
+    {
+      "quest_id": 5033,
+      "kind": "battle",
+      "name": "Battle 218 (Lv 39)",
+      "hex": [1,5],
+      "revealed_by": 5032,
+      "stage_id": 9,
+      "waves": [
+        [{"enemy":4,"level":39},{"enemy":4,"level":39}],
+        [{"enemy":12,"level":39},{"enemy":4,"level":39},{"enemy":12,"level":39}],
+        [{"enemy":12,"level":39},{"enemy":4,"level":39}],
+        [{"enemy":12,"level":33},{"enemy":12,"level":39},{"enemy":12,"level":39}]
+      ],
+      "goal_score": 931,
+      "score_reward": null,
+      "missions": [{"no_kos":true,"reward":null},{"within_turns":30,"reward":null},{"breaks":2,"reward":null}],
+      "sources": ["config_bq_main_005_data.bin: battle 218"]
+    },
+    {
+      "quest_id": 5034,
+      "kind": "battle",
+      "name": "Battle 219 (Lv 40)",
+      "hex": [2,5],
+      "revealed_by": 5033,
+      "stage_id": 9,
+      "waves": [
+        [{"enemy":12,"level":40},{"enemy":12,"level":40}],
+        [{"enemy":12,"level":40},{"enemy":4,"level":40}],
+        [{"enemy":4,"level":40},{"enemy":4,"level":40},{"enemy":4,"level":40}],
+        [{"enemy":14,"level":40}]
+      ],
+      "goal_score": 932,
+      "score_reward": null,
+      "missions": [{"no_kos":true,"reward":null},{"within_turns":30,"reward":null},{"breaks":2,"reward":null}],
+      "sources": ["config_bq_main_005_data.bin: battle 219"]
+    },
+    {
+      "quest_id": 5035,
+      "kind": "battle",
+      "name": "Battle 220 (Lv 32)",
+      "hex": [3,5],
+      "revealed_by": 5034,
+      "stage_id": 1,
+      "waves": [
+        [{"enemy":1,"level":32},{"enemy":10,"level":32},{"enemy":1,"level":32}],
+        [{"enemy":10,"level":32},{"enemy":11,"level":32}],
+        [{"enemy":5,"level":32},{"enemy":5,"level":32},{"enemy":5,"level":32}]
+      ],
+      "goal_score": 933,
+      "score_reward": null,
+      "missions": [{"no_kos":true,"reward":null},{"within_turns":30,"reward":null},{"breaks":2,"reward":null}],
+      "sources": ["config_bq_main_005_data.bin: battle 220"]
+    },
+    {
+      "quest_id": 5036,
+      "kind": "battle",
+      "name": "Battle 221 (Lv 32)",
+      "hex": [4,5],
+      "revealed_by": 5035,
+      "stage_id": 1,
+      "waves": [
+        [{"enemy":10,"level":32},{"enemy":5,"level":32},{"enemy":10,"level":32}],
+        [{"enemy":1,"level":32},{"enemy":1,"level":32}],
+        [{"enemy":5,"level":32}],
+        [{"enemy":10,"level":32},{"enemy":11,"level":32},{"enemy":10,"level":32}]
+      ],
+      "goal_score": 934,
+      "score_reward": null,
+      "missions": [{"no_kos":true,"reward":null},{"within_turns":30,"reward":null},{"breaks":2,"reward":null}],
+      "sources": ["config_bq_main_005_data.bin: battle 221"]
+    },
+    {
+      "quest_id": 5037,
+      "kind": "battle",
+      "name": "Battle 222 (Lv 33)",
+      "hex": [5,5],
+      "revealed_by": 5036,
+      "stage_id": 1,
+      "waves": [
+        [{"enemy":10,"level":33},{"enemy":11,"level":33},{"enemy":10,"level":33}],
+        [{"enemy":1,"level":33},{"enemy":5,"level":33}],
+        [{"enemy":11,"level":33},{"enemy":10,"level":33}],
+        [{"enemy":13,"level":33}]
+      ],
+      "goal_score": 935,
+      "score_reward": null,
+      "missions": [{"no_kos":true,"reward":null},{"within_turns":30,"reward":null},{"breaks":2,"reward":null}],
+      "sources": ["config_bq_main_005_data.bin: battle 222"]
+    },
+    {
+      "quest_id": 5038,
+      "kind": "battle",
+      "name": "Battle 223 (Lv 33)",
+      "hex": [6,5],
+      "revealed_by": 5037,
+      "stage_id": 8,
+      "waves": [
+        [{"enemy":12,"level":33},{"enemy":4,"level":33},{"enemy":12,"level":33}],
+        [{"enemy":38,"level":33},{"enemy":38,"level":33}],
+        [{"enemy":7,"level":33},{"enemy":7,"level":33},{"enemy":7,"level":33}]
+      ],
+      "goal_score": 936,
+      "score_reward": null,
+      "missions": [{"no_kos":true,"reward":null},{"within_turns":30,"reward":null},{"breaks":2,"reward":null}],
+      "sources": ["config_bq_main_005_data.bin: battle 223"]
+    },
+    {
+      "quest_id": 5039,
+      "kind": "battle",
+      "name": "Battle 224 (Lv 33)",
+      "hex": [7,5],
+      "revealed_by": 5038,
+      "stage_id": 8,
+      "waves": [
+        [{"enemy":7,"level":33},{"enemy":38,"level":33}],
+        [{"enemy":12,"level":33},{"enemy":4,"level":33},{"enemy":38,"level":33}],
+        [{"enemy":7,"level":33},{"enemy":38,"level":33}],
+        [{"enemy":38,"level":33},{"enemy":4,"level":31},{"enemy":38,"level":33}]
+      ],
+      "goal_score": 937,
+      "score_reward": null,
+      "missions": [{"no_kos":true,"reward":null},{"within_turns":30,"reward":null},{"breaks":2,"reward":null}],
+      "sources": ["config_bq_main_005_data.bin: battle 224"]
+    },
+    {
+      "quest_id": 5040,
+      "kind": "battle",
+      "name": "Battle 225 (Lv 34)",
+      "hex": [8,5],
+      "revealed_by": 5039,
+      "stage_id": 8,
+      "waves": [
+        [{"enemy":7,"level":34},{"enemy":4,"level":34},{"enemy":38,"level":34}],
+        [{"enemy":7,"level":34},{"enemy":7,"level":34}],
+        [{"enemy":12,"level":34},{"enemy":38,"level":34}],
+        [{"enemy":14,"level":34}]
+      ],
+      "goal_score": 938,
+      "score_reward": null,
+      "missions": [{"no_kos":true,"reward":null},{"within_turns":30,"reward":null},{"breaks":2,"reward":null}],
+      "sources": ["config_bq_main_005_data.bin: battle 225"]
+    },
+    {
+      "quest_id": 5041,
+      "kind": "battle",
+      "name": "Battle 226 (Lv 36)",
+      "hex": [1,6],
+      "revealed_by": 5040,
+      "stage_id": 2,
+      "waves": [
+        [{"enemy":1,"level":36},{"enemy":8,"level":36}],
+        [{"enemy":1,"level":36},{"enemy":8,"level":36},{"enemy":1,"level":36}],
+        [{"enemy":8,"level":36},{"enemy":8,"level":36}]
+      ],
+      "goal_score": 939,
+      "score_reward": null,
+      "missions": [{"no_kos":true,"reward":null},{"within_turns":30,"reward":null},{"breaks":2,"reward":null}],
+      "sources": ["config_bq_main_005_data.bin: battle 226"]
+    },
+    {
+      "quest_id": 5042,
+      "kind": "battle",
+      "name": "Battle 227 (Lv 36)",
+      "hex": [2,6],
+      "revealed_by": 5041,
+      "stage_id": 2,
+      "waves": [
+        [{"enemy":2,"level":36},{"enemy":2,"level":36}],
+        [{"enemy":8,"level":36},{"enemy":2,"level":36},{"enemy":8,"level":36}],
+        [{"enemy":2,"level":36},{"enemy":2,"level":36},{"enemy":2,"level":36}],
+        [{"enemy":8,"level":36},{"enemy":8,"level":36}]
+      ],
+      "goal_score": 940,
+      "score_reward": null,
+      "missions": [{"no_kos":true,"reward":null},{"within_turns":30,"reward":null},{"breaks":2,"reward":null}],
+      "sources": ["config_bq_main_005_data.bin: battle 227"]
+    },
+    {
+      "quest_id": 5043,
+      "kind": "battle",
+      "name": "Battle 228 (Lv 37)",
+      "hex": [3,6],
+      "revealed_by": 5042,
+      "stage_id": 2,
+      "waves": [
+        [{"enemy":2,"level":37},{"enemy":2,"level":37},{"enemy":2,"level":33}],
+        [{"enemy":8,"level":37},{"enemy":8,"level":37}],
+        [{"enemy":8,"level":37},{"enemy":2,"level":37},{"enemy":8,"level":37}],
+        [{"enemy":37,"level":37}]
+      ],
+      "goal_score": 900,
+      "score_reward": null,
+      "missions": [{"no_kos":true,"reward":null},{"within_turns":30,"reward":null},{"breaks":2,"reward":null}],
+      "sources": ["config_bq_main_005_data.bin: battle 228"]
+    }
+  ]
+}
